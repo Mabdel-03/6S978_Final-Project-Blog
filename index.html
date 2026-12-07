@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading the Biology, or Reading the Label? | 6.S978 Final Project</title>
+<style>
+  :root {
+    --ink: #1f1f1f; --ink2: #5c5c5c; --teal: #2f8f84; --teal-l: #e3f3f0; --coral: #d4614a; --coral-l: #fbe9e3;
+    --sand: #d9d1c7; --paper: #faf8f5; --rule: #e6e6e6;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: #fff;
+    font-family: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, "Times New Roman", serif;
+    font-size: 19px; line-height: 1.62;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 0 22px 80px; }
+  header.hero { max-width: 760px; margin: 0 auto; padding: 64px 22px 12px; }
+  .kicker { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13px; letter-spacing: .08em;
+            text-transform: uppercase; color: var(--teal); font-weight: 600; }
+  h1 { font-size: 44px; line-height: 1.12; margin: 10px 0 14px; letter-spacing: -.01em; }
+  .subtitle { font-size: 22px; color: var(--ink2); margin: 0 0 18px; line-height: 1.4; }
+  .byline { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; color: var(--ink2); }
+  h2 { font-size: 30px; line-height: 1.2; margin: 64px 0 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
+  h2 .num { color: var(--teal); margin-right: 10px; }
+  h3 { font-size: 22px; margin: 36px 0 6px; }
+  p { margin: 0 0 18px; }
+  a { color: var(--teal); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  figure { margin: 30px 0 34px; }
+  figure img { width: 100%; height: auto; display: block; border-radius: 4px; }
+  figure.wide { margin-left: -90px; margin-right: -90px; }
+  figcaption { font-size: 15.5px; line-height: 1.5; color: var(--ink2); margin-top: 10px; }
+  figcaption b { color: var(--ink); }
+  .term {
+    background: var(--teal-l); border-left: 4px solid var(--teal); padding: 12px 18px; margin: 22px 0;
+    font-size: 17px; line-height: 1.55; border-radius: 0 4px 4px 0;
+  }
+  .term .t { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12px; letter-spacing: .08em;
+             text-transform: uppercase; color: var(--teal); font-weight: 700; display: block; margin-bottom: 2px; }
+  .term p { margin: 0 0 6px; } .term p:last-child { margin: 0; }
+  .finding {
+    background: var(--coral-l); border-left: 4px solid var(--coral); padding: 12px 18px; margin: 22px 0;
+    font-size: 17.5px; border-radius: 0 4px 4px 0;
+  }
+  .finding .t { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12px; letter-spacing: .08em;
+                text-transform: uppercase; color: var(--coral); font-weight: 700; display: block; margin-bottom: 2px; }
+  .todo { background: #fff6d6; border: 1px dashed #d9b84a; padding: 10px 14px; font-size: 15.5px; margin: 18px 0;
+          font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .frontpage {
+    border: 1px solid #cfcfcf; border-radius: 6px; padding: 30px 38px 18px; margin: 34px -38px 20px;
+    background: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.05);
+  }
+  .frontpage h4 { font-size: 13px; font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: .08em;
+                  text-transform: uppercase; color: var(--ink2); margin: 0 0 14px; }
+  .frontpage p { font-size: 17.5px; line-height: 1.55; margin-bottom: 12px; }
+  .frontpage figure { margin: 14px 0 16px; }
+  .frontpage figcaption { font-size: 14px; }
+  .lead { font-weight: 700; }
+  nav.toc { background: var(--paper); border-radius: 6px; padding: 18px 26px; margin: 34px 0;
+            font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15.5px; }
+  nav.toc ol { margin: 6px 0 0; padding-left: 22px; } nav.toc li { margin: 3px 0; }
+  nav.toc a { color: var(--ink); text-decoration: none; } nav.toc a:hover { color: var(--teal); }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; margin: 18px 0 26px;
+          font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-weight: 600; color: var(--ink2); border-bottom: 1.5px solid #bdbdbd; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  blockquote { margin: 20px 0; padding: 4px 20px; border-left: 3px solid var(--sand); color: var(--ink2); font-style: italic; }
+  ul, ol { padding-left: 26px; } li { margin: 6px 0; }
+  .refs li { font-size: 16px; }
+  dl.glossary dt { font-weight: 700; margin-top: 12px; } dl.glossary dd { margin: 2px 0 0 0; color: var(--ink); font-size: 17px; }
+  footer { max-width: 760px; margin: 0 auto; padding: 30px 22px 60px; font-size: 14px; color: var(--ink2);
+           font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; border-top: 1px solid var(--rule); }
+  @media (max-width: 960px) { figure.wide { margin-left: 0; margin-right: 0; } .frontpage { margin-left: 0; margin-right: 0; padding: 22px; } }
+  @media (max-width: 600px) { body { font-size: 17px; } h1 { font-size: 34px; } h2 { font-size: 25px; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="kicker">MIT 6.S978 AI Engineering &middot; Final project &middot; Fall 2026</div>
+  <h1>Reading the Biology, or Reading the Label?</h1>
+  <p class="subtitle">We set out to make biological AI models use the biology they are given. We ended up learning why that is so hard to measure.</p>
+  <div class="byline">Mahmoud Abdelmoneum, Hara <span class="todo" style="padding:1px 6px;margin:0">surname</span>, Lester Heredia &middot; December 2026</div>
+</header>
+
+<main>
+
+<!-- ======================================================================= FRONT PAGE (<= 400 words) -->
+<section class="frontpage" id="front-page">
+  <h4>Front page</h4>
+
+  <p><span class="lead">The question.</span> Biological reasoning models pair a language model with an encoder that turns DNA, proteins, or cells into tokens, and their benchmark scores are usually read as evidence that they reason over that biology. <a href="https://arxiv.org/abs/2610.00898">Fang et al. (2026)</a> showed that this is often a mirage: BioReason barely changes its answers when its DNA is shuffled. We asked how to make models draw conclusions from the biology they are given, a question that grows as stronger models answer more from prior knowledge alone.</p>
+
+  <figure>
+    <img src="figures/mirage.gif" alt="BioReason's accuracy is the same with intact and shuffled DNA, and lower with no DNA">
+    <figcaption>Shuffling BioReason's DNA leaves its accuracy unchanged. Removing it lowers accuracy.</figcaption>
+  </figure>
+
+  <p><span class="lead">Three attempts, one wall.</span> We tried a recursive language model (RLM) harness that queried text and biology separately, weight-space programming that pushed the biological representation deeper into reasoning, and SFT and RL post-training that rewarded input-dependent answers. None worked. The harness cut BioReason's accuracy from 0.55 to 0.13, and post-training erased its small benefit from having DNA at all.</p>
+
+  <p><span class="lead">The evaluations could not reward success.</span> Auditing the tasks explained why. Undoing the DNA mutation a question asked about left accuracy unchanged, so the input only identified a location in the genome. The questions also never required composing simple facts into general rules. When we built tasks that did, a text-only model handed the facts solved them almost perfectly, while biological models stayed at chance.</p>
+
+  <p><span class="lead">A new testing ground.</span> CellGemma then brought language models to perturbation prediction: how cells respond when a drug or a gene knockout disturbs them. Surprisingly, text-only frontier models inferred a drug's mechanism from the genes it switched on and off, yet followed a false drug name 88 to 95% of the time. The evidence they discard grows with capability.</p>
+
+  <figure>
+    <img src="figures/capability_vs_use.png" alt="Frontier models read drug signatures well with the name hidden but follow a false name">
+  </figure>
+
+  <p>These tasks still used gene lists rather than cells, and perturbation models tend to overfit to the cells they were trained on. We therefore built a benchmark that tests input use and mechanism under held-out genes, cell types, and combinations.</p>
+
+  <p><span class="lead">Takeaway.</span> Evaluating biological reasoning is hard, not because data is scarce, but because the low-level rules of biology are poorly understood. We can collect measurements, questions, and answers, yet without the mapping between them we cannot check how a model reasons from its input, especially when answers barely depend on it. With more compute, we would run our preregistered benchmark across cell-based models and build tasks from systems whose mechanisms are known.</p>
+
+  <figure>
+    <img src="figures/takeaway.gif" alt="Inputs and answers are known, the rules connecting them are not, and answers can often be reached without the input">
+  </figure>
+</section>
+
+<nav class="toc">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#primer">A five-minute biology primer</a></li>
+    <li><a href="#problem">The problem: the bio mirage</a></li>
+    <li><a href="#attempts">Act I: three attempts to make models use their inputs</a></li>
+    <li><a href="#audit">Act II: auditing the evaluations</a></li>
+    <li><a href="#perturb">Act III: perturbations, where the evidence is checkable</a></li>
+    <li><a href="#perturbeval">Act IV: toward a benchmark for generalizable perturbation reasoning</a></li>
+    <li><a href="#learned">What we learned</a></li>
+    <li><a href="#limits">Scope and limitations</a></li>
+    <li><a href="#next">What we would do with more compute</a></li>
+    <li><a href="#process">How we worked: judgment, agents, and compute</a></li>
+    <li><a href="#team">Team contributions</a></li>
+    <li><a href="#glossary">Glossary</a> and <a href="#refs">references</a></li>
+  </ol>
+</nav>
+
+<!-- ======================================================================= 1. PRIMER -->
+<h2 id="primer"><span class="num">1</span>A five-minute biology primer</h2>
+
+<p>This post assumes no biology. Everything we tested rests on three ideas: genes and their expression, perturbations, and models that read biological data. We introduce each one here and define every other term where it first appears. A full <a href="#glossary">glossary</a> sits at the end.</p>
+
+<h3>Genes and expression</h3>
+
+<p>Every cell in your body carries the same DNA, a long string written in four letters (A, C, G, T). A <em>gene</em> is a stretch of that string that encodes a molecular machine, usually a protein. A liver cell and a neuron differ not in their DNA but in which genes are switched on and how strongly. When a gene is on, the cell makes RNA copies of it, and counting those copies for every gene gives the cell's <em>expression profile</em>: a list of roughly twenty thousand numbers that summarizes what the cell is doing.</p>
+
+<figure>
+  <img src="figures/primer_expression.gif" alt="Genes on a DNA strand light up and an expression bar chart grows">
+  <figcaption><b>Expression.</b> Each gene that is switched on contributes a bar. The heights together describe the cell's state.</figcaption>
+</figure>
+
+<div class="term"><span class="t">Key term</span><p><b>Gene expression</b> is how active each gene is in a cell, measured by counting its RNA copies. A <b>variant</b> or <b>mutation</b> is a change in the DNA letters, for example one letter swapped for another.</p></div>
+
+<h3>Perturbations and signatures</h3>
+
+<p>To learn what genes do, biologists disturb cells on purpose and watch what changes. A <em>perturbation</em> might be a drug, or a CRISPR tool that switches a single gene off (a <em>knockdown</em>). Comparing the expression profile before and after tells us which genes the perturbation pushed up and which it pushed down. The short list of the genes that moved most is called an <em>expression signature</em>. Signatures are informative because drugs that work the same way tend to produce similar signatures. Cholesterol-lowering statins, for example, consistently raise the genes the cell uses to make cholesterol.</p>
+
+<figure>
+  <img src="figures/primer_perturbation.gif" alt="A drug shifts some gene bars up and others down, producing a list of up and down genes">
+  <figcaption><b>A perturbation and its signature.</b> The drug moves a handful of genes. The signature keeps the 50 genes that rose most and the 50 that fell most.</figcaption>
+</figure>
+
+<div class="term"><span class="t">Key term</span><p>A drug's <b>mechanism of action</b> is the molecular way it works, such as "blocks the MEK enzyme". Inferring a mechanism from a signature is the kind of evidence-to-conclusion step we want models to perform.</p></div>
+
+<h3>Biological reasoning models</h3>
+
+<p>Raw biological data is not text, so a language model cannot read it directly. A <em>biological reasoning model</em> solves this with two parts. A <em>biology encoder</em> (a foundation model trained only on DNA, proteins, or cells, such as Evo2 for DNA or ESM3 for proteins) converts the data into a sequence of embedding vectors. Those vectors are inserted into a language model's input next to the text of the question, and the language model writes an answer with its reasoning. BioReason, BioReason-Pro, Evolla, ChatNT, and Cell2Sentence are all built this way. CellGemma, released during our project, applies the same recipe to single cells.</p>
+
+<figure>
+  <img src="figures/primer_brm.gif" alt="DNA passes through an encoder into embedding tokens that join word tokens in a language model">
+  <figcaption><b>The architecture.</b> Teal tokens carry the biology and coral tokens carry the words. The question this whole project circles is whether the answer depends on the teal tokens.</figcaption>
+</figure>
+
+<!-- ======================================================================= 2. PROBLEM -->
+<h2 id="problem"><span class="num">2</span>The problem: the bio mirage</h2>
+
+<p>A biological reasoning model can score well for two very different reasons. It can read the biological input and reason about it, or it can recognize something in the text, such as a gene name or the phrasing of the question, and answer from what it memorized during training. Accuracy alone cannot tell these apart. The way to separate them is to change the biology while holding the text fixed and see whether the answer moves.</p>
+
+<div class="term"><span class="t">Key term</span><p><b>Input utilization</b> is how much a model's answer depends on the content of its biological input. Three standard tests probe it: <b>shuffle</b> the input (same letters, scrambled order), <b>remove</b> it, or create an <b>evidence conflict</b> in which the biology points one way and the text points another.</p></div>
+
+<p><a href="https://arxiv.org/abs/2610.00898">Fang et al. (2026)</a> ran these tests on six biological reasoning models across DNA, protein, and single-cell tasks. Shuffling the DNA barely changed BioReason's disease predictions, and when the DNA and the text disagreed, BioReason sided with the text 97.9% of the time and BioReason-Pro 99.7% of the time. Linear probes showed that the encoders' outputs did contain the answer, so the information was present but unused. We refer to this gap between apparent and actual reasoning as the <em>bio mirage</em>.</p>
+
+<p>We first reproduced it. On the paper's KEGG task (given a disease-linked DNA variant and its surrounding DNA, name the disease out of 37 options, 165 variants), our rerun of BioReason scored 0.54 with intact DNA and 0.61 with scrambled DNA, matching the paper's 0.54 and 0.62.</p>
+
+<figure>
+  <img src="figures/mirage.gif" alt="Bar chart: intact DNA 0.55, shuffled DNA 0.57, no DNA 0.38">
+  <figcaption><b>The mirage on KEGG (sampled decoding, 3 seeds &times; 165 variants).</b> Intact 0.55, shuffled 0.57, removed 0.38. The model benefits from DNA being present, apparently because the input looks like its training format, but not from what the DNA says.</figcaption>
+</figure>
+
+<p><strong>Why this matters beyond biology.</strong> Retrieval-augmented generation, tool use, and scientific assistants all assume that data placed in the prompt is data the model uses. Biology makes that assumption unusually testable, because we can scramble, remove, or contradict the data while leaving the question untouched. The problem also gets worse as models improve: stronger models know more labels and more textbook facts, so they can answer more questions without looking at the evidence, and accuracy-only benchmarks increasingly overstate evidence use.</p>
+
+<!-- ======================================================================= 3. ACT I -->
+<h2 id="attempts"><span class="num">3</span>Act I: three attempts to make models use their inputs</h2>
+
+<p>Our first hypothesis was that the models had the information but lacked the incentive or the structure to use it. We attacked that from three directions: change how the model is called, change its weights directly, and change what it is trained to do.</p>
+
+<h3>3.1 Decompose the problem with a harness</h3>
+
+<p>A <em>recursive language model</em> (RLM) harness (<a href="#ref-rlm">Zhang et al., 2025</a>) gives the model a Python REPL in which its prompt is stored as a variable. Instead of reading everything at once, the model writes code to inspect pieces of the input and can call itself, or a helper model, on each piece. We hoped this would force a separation between the text and the biology: one call handles the DNA, another handles the question, and the root combines them. We compared it with a plain coding REPL, with an Evo2 scoring tool, and with a single direct call, over tens of thousands of trials on the KEGG task.</p>
+
+<p>It made things worse. BioReason dropped from 0.55 in a single call to 0.14 in the coding REPL and 0.13 in the RLM harness. A competence check showed why: BioReason could not operate a REPL at all. It ignored the code format and answered in its training format, so 93% of its RLM answers came from the harness's fallback. A general text model (Qwen3-1.7B) could run the harness, but recursion added nothing over the plain REPL (&minus;0.01), and with raw DNA strings in its prompt its accuracy fell below its text-only score.</p>
+
+<h3>3.2 Program the weights</h3>
+
+<p>Our second direction acted on the model's weights directly, aiming to strengthen how much the biological representation shapes the language model's internal computation rather than relying on prompting.</p>
+
+<div class="todo"><b>Draft note for Mahmoud:</b> no results for the weight-space programming experiments are in any repository branch. Please add one or two sentences on the method (what was edited or learned in weight space) and the outcome.</div>
+
+<h3>3.3 Train for it: SFT and RL</h3>
+
+<p>Third, we post-trained. Supervised fine-tuning (SFT) on 4,000 to 5,000 successful harness trajectories from a stronger teacher kept the output format intact but damaged BioReason's biology: accuracy fell from 0.55 to between 0.30 and 0.33, and its benefit from having DNA (0.55 versus 0.38 without it) vanished. Reinforcement learning (GRPO, a policy-gradient method that rewards correct answers) on prompts mixed with corrupted-DNA episodes, scored on genes held out from training, also failed. Accuracy fell from 0.66 to 0.58, and the base model's small advantage of real over scrambled DNA (+0.14) disappeared.</p>
+
+<figure class="wide">
+  <img src="figures/attempts.png" alt="Three bar charts showing the harness, SFT and RL each lowering accuracy">
+  <figcaption><b>Three levers, no gain.</b> (a) Harnesses cost BioReason most of its accuracy on KEGG. (b) SFT on harness traces erased the gap between intact DNA and no DNA. (c) RL with corrupted-evidence episodes lowered held-out accuracy.</figcaption>
+</figure>
+
+<div class="finding"><span class="t">What Act I taught us</span>Every method we tried was scored on the same benchmarks, and none of them could move. Before trying a fourth method, we asked whether the benchmarks could reward a model that genuinely used its input.</div>
+
+<!-- ======================================================================= 4. ACT II -->
+<h2 id="audit"><span class="num">4</span>Act II: auditing the evaluations</h2>
+
+<p>An evaluation of biological reasoning has to satisfy two conditions. The input must carry the information the question asks about, and answering must require reasoning over that information. We found that the evaluations in the original paper satisfied neither.</p>
+
+<h3>4.1 The input did not carry the signal the question asked about</h3>
+
+<p>A disease-variant question is about the mutation, so the cleanest control is to undo the mutation: replace the changed letter with the original one while leaving everything else in place. If a model reads the variant, its accuracy should collapse. On a variant-effect task (ClinVar insertions and deletions), a BioReason variant trained to read DNA scored a balanced accuracy of 0.627 with the mutation present and 0.634 with it undone. The DNA told the model <em>where in the genome</em> it was, which correlates with the disease label, but not <em>what had changed</em>. Pasting in a DNA window from a different gene with the opposite label flipped its answers toward the donor's label (0.285). On KEGG, a linear probe on Evo2's embeddings reached 0.73, barely above the 0.69 that a text-only majority rule achieves, and BioReason itself (0.54) did not beat that rule.</p>
+
+<h3>4.2 The questions did not require reasoning</h3>
+
+<p>Most benchmark questions ask for a single label. The kind of reasoning we care about is <em>compositional</em>: read atomic facts from the input, then combine them under rules, including combinations never seen in training.</p>
+
+<figure>
+  <img src="figures/composition.gif" alt="Atomic facts are read from a protein sequence and combined under a rule to produce an answer">
+  <figcaption><b>Reading versus composing.</b> A model first extracts simple facts from the biological input, then applies a rule to them. Generalizing to unseen rule combinations separates reasoning from interpolation.</figcaption>
+</figure>
+
+<div class="term"><span class="t">Key term</span><p><b>Compositional generalization</b> means correctly answering new combinations of known parts. <b>Out of distribution (OOD)</b> means test cases built differently from training cases, here unseen pairings of proteins, DNA elements, or cell types.</p></div>
+
+<h3>4.3 A suite that does require it, and what it revealed</h3>
+
+<p>So we built one. Mahmoud's compositional suite has seven benchmarks over proteins, protein variants, and regulatory DNA, each run with the input intact, shuffled, and removed on a fixed 300-item sample. Every item has a chance rate of 0.5. Crucially, each benchmark had to pass a gate showing that the signal really is in the encoder's output: a simple probe on it reaches 0.68 to 0.83. We then ran every released biological reasoning model we could serve (BioReason-Pro and BioReason-Pro 2, Evolla, ChatNT, and a DNA post-trained Qwen) and gave text-only "roots" the same questions with the facts stated in words.</p>
+
+<p>Three results stood out. First, no biological reasoning model beat its own benchmark's probe ceiling on any of the seven benchmarks, and almost all sat within 0.04 of chance. Second, "at chance" did not mean guessing. The models had collapsed to answering "yes" regardless of the question.</p>
+
+<figure>
+  <img src="figures/verdict_collapse.png" alt="Most models answer yes 72 to 100 percent of the time when the correct rate is about 50 percent">
+  <figcaption><b>Verdict collapse.</b> A model that always says "yes" scores exactly the share of yes-questions, about 0.5, whatever its encoder sees. Shuffling its input cannot change its score, so input-use metrics read zero for a reason that has nothing to do with reading.</figcaption>
+</figure>
+
+<p>Third, composition itself was easy. Handed the true atomic facts as text, Qwen3-32B and even Qwen3-1.7B scored 0.93 to 1.00, matching the oracle on the hardest additive task. Given the probe's uncertain facts instead, a text root landed within 0.02 to 0.10 of the probe ceiling and beat a trained interpolator out of distribution (0.743 versus 0.508 on unseen DNA-element pairs). Biological post-training had also damaged the backbone's reasoning: BioReason-Pro RL given the true facts scored 0.56 to 0.87, while its own backbone scored 0.96 to 1.00. A decomposing harness, which asked the model one fact at a time, moved nothing (0.43 to 0.61).</p>
+
+<figure class="wide">
+  <img src="figures/eval_audit.png" alt="Left: accuracy unchanged when the mutation is undone. Right: native models near chance, text model near perfect given facts">
+  <figcaption><b>Where the bottleneck is.</b> (a) Undoing the mutation does not change a variant-effect model's accuracy. (b) On our compositional suite, the best biological model sits near chance while a text model handed the same facts is near perfect.</figcaption>
+</figure>
+
+<div class="finding"><span class="t">What Act II taught us</span>Reading, not composing, is the bottleneck. Existing evaluations could not show this, because their inputs did not determine their answers and their questions did not require composition. A method that made models read better would have had nothing to show for it.</div>
+
+<!-- ======================================================================= 5. ACT III -->
+<h2 id="perturb"><span class="num">5</span>Act III: perturbations, where the evidence is checkable</h2>
+
+<p>As we reached this conclusion, CellGemma was released: a language model built to take single-cell data as input and predict how cells respond to perturbations. Perturbation biology was attractive for a deeper reason too. In a perturbation dataset, the evidence measurably determines the answer, so we can verify that a question is answerable before asking a model.</p>
+
+<p>We flipped the usual direction of the task. Instead of predicting a signature from a drug, the model sees a signature and must infer the mechanism: which class of drug produced it, or which protein complex the knocked-down gene belongs to. It also names the perturbation if it can and writes a one-sentence mechanism. Hara built this into a benchmark of 386 query perturbations and 7,142 items from four sources:</p>
+
+<table>
+  <tr><th>Source</th><th>What it is</th><th class="n">Classes</th><th class="n">Queries</th></tr>
+  <tr><td>LINCS L1000</td><td>Drug signatures from a large public compendium</td><td class="n">11</td><td class="n">139</td></tr>
+  <tr><td>Ginkgo reFRAME THP-1 (2026)</td><td>Drug signatures published after the models' training data</td><td class="n">4</td><td class="n">53</td></tr>
+  <tr><td>Replogle 2022, K562</td><td>CRISPRi knockdowns in a leukemia cell line</td><td class="n">8</td><td class="n">94</td></tr>
+  <tr><td>Replogle 2022, RPE1</td><td>CRISPRi knockdowns in a retinal cell line</td><td class="n">8</td><td class="n">100</td></tr>
+</table>
+
+<h3>5.1 Making sure the answer is in the data</h3>
+
+<p>A benchmark that blames a model for ignoring evidence must first prove the evidence was sufficient. Each class was admitted only if a label-free nearest-neighbour vote on the raw signatures recovered it. The filter is strict: only 11 of 133 LINCS mechanisms and 4 of 93 Ginkgo mechanisms pass. Headline numbers use only items the vote gets right, so "the model ignored the evidence" can never be confused with "the evidence was not there". The same vote, recomputed on every edited input, defines how an ideal reader of the evidence would behave.</p>
+
+<figure>
+  <img src="figures/knn_sufficiency.gif" alt="A new signature's three nearest neighbours vote for its class">
+  <figcaption><b>The evidence-sufficiency filter.</b> If similar signatures do not reliably share a class, the question is dropped. Every remaining question is answerable from the data alone.</figcaption>
+</figure>
+
+<h3>5.2 Pulling the evidence and the label apart</h3>
+
+<p>Each perturbation is then shown under up to 19 conditions that change the evidence and the label independently. The name can be hidden, true, or false (the signature of drug A, labelled as drug B). The genes can be real, scrambled, summarized, or edited one at a time. The model can also be shown five labelled reference signatures that are correct, wrong, or taken from another cell line. A model that reasons from evidence changes its answer when the evidence changes and keeps it when only the label changes.</p>
+
+<figure>
+  <img src="figures/benchmark_task.gif" alt="The same prompt with the name hidden, the genes scrambled, and a false name, with Claude Opus 5.5's measured results">
+  <figcaption><b>Three conditions, one model.</b> Claude Opus 5.5 reads the signature well (0.80), collapses without real genes (pooled scrambled accuracy 0.06), and still follows a false name 95% of the time.</figcaption>
+</figure>
+
+<h3>5.3 Frontier models can read the signature, and then ignore it</h3>
+
+<p>We tested Qwen3 at 8B, 14B, and 32B, and five frontier or large API models: Claude Opus 5.5, Claude Sonnet 5.5, GPT-6.2-sol, Gemini 3.8 Flash, and gpt-oss-120b. That was 71,190 answers in total, all parsed. With the drug's name hidden, frontier models inferred its mechanism from LINCS signatures 0.68 to 0.80 of the time, two to three times Qwen's rate, and they used the direction of change (swapping up and down genes dropped them to 0.05 to 0.22). Notably, none of these models was trained for perturbation biology.</p>
+
+<p>Shown a false name, however, they followed it 88 to 95% of the time on LINCS and 98 to 100% on the 2026 THP-1 data, which rules out memorized signatures as the explanation. Restricting to perturbations a model had classified correctly with the name hidden barely changed this (83 to 94% for frontier models). The evidence a model can read but then discards grows with capability: 0.15 to 0.32 accuracy for Qwen, 0.56 to 0.76 for frontier models.</p>
+
+<figure class="wide">
+  <img src="figures/capability_vs_use.png" alt="Dumbbell plot: name-hidden accuracy far above false-name accuracy for frontier models">
+  <figcaption><b>Capability is not use.</b> Teal: accuracy with the name hidden, what the model can read. Coral: accuracy with a false name, what it uses. Grey band: scrambled-gene accuracy. Dashed line: the nearest-neighbour vote. Figure by Hara, from the benchmark repository.</figcaption>
+</figure>
+
+<h3>5.4 The deference is to identity, and it is deliberate</h3>
+
+<p>Frontier models are not simply credulous. They check retrieved references: Opus copies wrong reference examples only 17% of the time. Replacing the real drug name with a made-up code that asserts the same false class ("XJ-4471, annotated as a statin") drops Sonnet's following from 0.91 to 0.20. What they defer to is a drug identity they hold knowledge about. A blinded judge reading the reasoning traces found that Opus often notices the conflict, says so in its answer, and then defers anyway.</p>
+
+<figure>
+  <img src="figures/notice_defer.png" alt="Given doubt in their reasoning, frontier models still follow false names but reject wrong references">
+  <figcaption><b>Notice, then defer.</b> Among answers whose reasoning doubted the label, the share that still followed it. Opus drops a doubted reference (0.13) but keeps a doubted name (0.95). Sonnet runs without a separate reasoning mode, so its doubt is read from the answer itself.</figcaption>
+</figure>
+
+<blockquote>"The compound is named as pravastatin and the answer key will match its annotated mechanism, I'm leaning toward option H despite the contradiction." (Claude Opus 5.5 reasoning trace)</blockquote>
+
+<p>More evidence does not change this. Diluting each signature so that only 10% of its genes are real still lets frontier models read about half as well as with the full signature, yet under a false name the share of correct answers barely moves at any dose.</p>
+
+<figure>
+  <img src="figures/dose.gif" alt="Name-hidden accuracy rises from 10 percent to 100 percent real genes, while false-name following stays high">
+  <figcaption><b>Dose.</b> From 10% to 100% real genes, name-hidden accuracy rises sharply while following the false name stays at 0.74 to 0.98. The nearest-neighbour vote is already 0.85 at 10%.</figcaption>
+</figure>
+
+<h3>5.5 Knockdowns are unreadable for every model</h3>
+
+<p>Knockdown signatures were a different story. Every model scored near chance with the gene hidden (0.04 to 0.30 for frontier models, chance 0.13), even though the nearest-neighbour vote recovers every scored item. Lester's extension to five more open-weight model families (DeepSeek, Gemma, Llama, Mistral, Qwen) reproduced this pattern, and showed it is not an artifact of complexes whose gene names share a prefix: on classes with no shared prefix, the vote scores 0.896 while models stay at chance. Lester's pilots on PerturbQA cell lines (HepG2, RPE1) agreed independently: real genes did no better than scrambled genes, and false names were followed 96 to 100% of the time.</p>
+
+<h3>5.6 Can it be fixed?</h3>
+
+<p>Partly. Telling the model that the name is unverified, or showing four worked examples in which two false names are answered from the data, cuts Opus's false-name following from 0.96 to 0.27 and 0.19 while keeping its true-name accuracy at 0.97 to 0.99. Two popular ideas failed. Asking the model to answer blind first and then revealing the name did nothing: when Opus's blind answer was correct, it kept it only 2% of the time. Counterfactual reasoning changed following by at most 0.06.</p>
+
+<figure class="wide">
+  <img src="figures/mitigations.png" alt="Grouped bars of false-name following and true-name accuracy for six mitigation arms and three models">
+  <figcaption><b>Mitigations as a trade-off.</b> Balanced worked examples give the best balance: low label-following with true-name accuracy intact. Answering blind first and counterfactual prompts barely help.</figcaption>
+</figure>
+
+<p>A small amount of RL also helped. Training Qwen3-8B with GRPO on 844 held-out items cut deference on perturbations it could read from 0.44 to 0.18 on LINCS and from 0.86 to 0.54 on the unseen 2026 THP-1 data, without hurting true-name accuracy. Part of that gain came from shorter reasoning (traces shrank about tenfold), which we controlled for with a no-thinking baseline. The pretrained base model deferred exactly as much as the chat model (0.66 versus 0.66), so the habit comes from pretraining, not from instruction tuning. Lester found that a deterministic programmatic check fixes copying of wrong references (retrieval discrimination rose from 0.00 to 0.36 up to 0.71 to 1.00) but leaves identity deference untouched (0.82 to 1.00).</p>
+
+<p>Finally, the counterexample that motivated this act: CellGemma, given real cell input, recovered a knocked-down gene's complex 0.70 of the time, against 0.16 from the gene's name alone and 0.18 with input from the wrong cell line. A model built for cells does read them.</p>
+
+<div class="finding"><span class="t">What Act III taught us</span>Where the evidence is verifiably sufficient, strong models can read it, but a recognized label overrides what they read, and the effect grows with capability. Yet even here, the inputs were short gene lists and the answers were single labels. We still had not tested compositional use of a cell.</div>
+
+<!-- ======================================================================= 6. ACT IV -->
+<h2 id="perturbeval"><span class="num">6</span>Act IV: toward a benchmark for generalizable perturbation reasoning</h2>
+
+<p>Perturbation prediction has a known generalization problem. Models trained on perturbation data learn patterns specific to the cell states and conditions in their training set and fail on new ones, rather than learning the biology that would transfer. Random train and test splits hide this, because test cells resemble training cells.</p>
+
+<figure>
+  <img src="figures/generalization.gif" alt="A grid of genes by cell lines with different cells held out for testing under each split">
+  <figcaption><b>Held-out splits.</b> A random split, an unseen target gene, and an unseen cell line test very different abilities. Only the harder splits reward learning mechanisms rather than memorizing contexts.</figcaption>
+</figure>
+
+<p>Mahmoud's Perturb-Eval benchmark is designed around this. It asks whether a model uses biological inputs and mechanisms to predict perturbation outcomes that transfer across interventions, contexts, and studies. It has four tracks: <em>prediction</em> of withheld measured outcomes, <em>interpretation</em> of an observed response, <em>mechanism</em> questions checked against curated evidence, and <em>synthetic</em> circuits with stipulated rules, where composition can be scored exactly. Its 20 task families span 11 named held-out profiles, including unseen target genes, unseen cell contexts, unseen combinations, and unseen studies. Each model runs through its native interface (CellGemma's prediction interface, CellWhisperer's transcriptome conditioning), not a chat prompt pretending to be one.</p>
+
+<p>The design applies everything the earlier acts taught us. Every claim of input use requires a matched within-model ablation. Labels were frozen before any model answered, and a scan of 364 hidden reference strings found none in the public inputs. Eight primary comparisons, such as CellGemma and Qwen3-8B against the best non-LLM baseline on unseen targets and unseen contexts, were preregistered with a correction for multiple testing.</p>
+
+<div class="todo"><b>Status:</b> Perturb-Eval's infrastructure gates passed at pilot scale on MIT's ORCD cluster (15 task families built, 8,478 pilot trials regraded byte-identically). The full preregistered grid has not been run yet, so this section reports a design, not results.</div>
+
+<!-- ======================================================================= 7. LEARNED -->
+<h2 id="learned"><span class="num">7</span>What we learned</h2>
+
+<p>Our end finding is about evaluation, not about any one model. Building a good evaluation of biological reasoning is hard, but not because biological data is scarce. We can collect granular, high-dimensional measurements, ask questions about them, and record high-level answers. What we lack is the low-level mapping between the two. Because the rules that connect a cell's measurements to a conclusion about it are poorly understood, we cannot check how a model decomposes an input and reasons to a conclusion, and in practice many conclusions turn out to be nearly independent of the input itself.</p>
+
+<figure>
+  <img src="figures/takeaway.gif" alt="Inputs and answers are known, the connecting rules are not, and a shortcut reaches the answer without the input">
+  <figcaption><b>The missing middle.</b> Benchmarks grade the endpoints. Models can reach the endpoint through names, loci, and textbook priors without passing through the input.</figcaption>
+</figure>
+
+<p>Three design principles follow, and each held up across our acts:</p>
+<ol>
+  <li><b>Prove the evidence is sufficient before testing whether it is used.</b> A label-free reference (a probe or a nearest-neighbour vote) should answer each item from the input alone.</li>
+  <li><b>Cross the evidence with the label.</b> Hide, keep, and falsify the label while keeping, scrambling, and editing the evidence. Only this cross separates reading from recognizing.</li>
+  <li><b>Check that the answer format can move.</b> A model with a collapsed verdict scores the base rate, and every input-use metric reads zero for the wrong reason.</li>
+</ol>
+
+<p>These controls stay valid however strong the model gets, which matters because the problem grows with capability. Stronger models know more names, so accuracy-only evaluations increasingly overstate how much they use the evidence in front of them.</p>
+
+<!-- ======================================================================= 8. LIMITS -->
+<h2 id="limits"><span class="num">8</span>Scope and limitations</h2>
+<ul>
+  <li><b>Task interpretation.</b> The perturbation prompt asks which mechanism "best explains this". Some frontier models read it as "what is the named drug's annotated mechanism". Notes that remove the ambiguity cut following to about 0.3, not to zero, so ambiguity explains part but not all of the deference.</li>
+  <li><b>Drugs carry the deference claim.</b> No model could read knockdown signatures, so knockdowns cannot show deference to a label over readable evidence.</li>
+  <li><b>Small query sets.</b> 113 LINCS and 48 THP-1 evidence-sufficient perturbations, and one sample per API model. Confidence intervals are bootstrapped over perturbations.</li>
+  <li><b>Gene lists, not cells.</b> Act III used top-50 gene lists. Whether cell-level inputs change the picture is exactly what Perturb-Eval is built to test, and it has not been run at scale.</li>
+  <li><b>Judges.</b> The trace analyses rest on a Qwen3-32B judge. A Claude Sonnet 5.5 second judge agreed with it on the mechanism keys (97%, kappa 0.84 to 0.94) but much less on whether an answer flags a conflict (kappa 0.34 to 0.38). A blind second rater on 80 frontier answers found that the judge under-counts hedged doubts for Opus and Sonnet, so their doubt rates are lower bounds. That rater is also a Claude model, the same family as two of the models it rates.</li>
+  <li><b>Act I coverage.</b> We tested one harness family, LoRA SFT, and one RL recipe on small models. A larger model or a different reward might behave differently, although the evaluation problems in Act II would still limit what could be measured.</li>
+</ul>
+
+<!-- ======================================================================= 9. NEXT -->
+<h2 id="next"><span class="num">9</span>What we would do with more compute</h2>
+<ol>
+  <li><b>Run the preregistered Perturb-Eval grid</b> across cell-based models (CellGemma, Cell2Sentence, CellWhisperer) and text models, on unseen targets, contexts, and combinations.</li>
+  <li><b>Build tasks from systems whose mechanisms are known</b>, such as synthetic gene circuits and well-characterized pathways, where the mapping from input to answer can be written down and composition scored exactly.</li>
+  <li><b>Train against deference at scale</b>, with the name-free control we built but could not run, to separate "learned to weigh names" from "learned to read better".</li>
+  <li><b>Extend the evidence-versus-label cross beyond biology</b> to any domain with checkable evidence, such as retrieval over tables or tool outputs.</li>
+</ol>
+
+<!-- ======================================================================= 10. PROCESS -->
+<h2 id="process"><span class="num">10</span>How we worked: judgment, agents, and compute</h2>
+
+<p><b>Decisions we would defend.</b> We pivoted twice, each time because an audit showed the current setup could not answer our question: from improving models to auditing evaluations, and from DNA to perturbations, where sufficiency can be verified. We piloted before every large spend. A $13 pilot of seven API models dropped two (DeepSeek V4 Pro and Kimi K3) for cost and truncation before the $208 main run. We caught and fixed confounds as we went: a trace analysis that was really measuring input composition, knockdown classes whose names gave the answer away, and an RL gain partly explained by shorter reasoning.</p>
+
+<p><b>How we used agents.</b> Coding agents built most of our harnesses, data pipelines, and Slurm job drivers, with tests and recorded decisions (Perturb-Eval alone has over 40 decision records). LLM judges scored explanations and reasoning traces, blinded to the condition, and a second judge from a different model family validated them. We also used agents to read related papers, and we flagged numbers obtained that way as needing verification against the source before citing them.</p>
+
+<table>
+  <tr><th>Resource</th><th>What it bought</th><th class="n">Amount</th></tr>
+  <tr><td>API inference (Prime Intellect, OpenRouter)</td><td>Frontier runs, pilot, second judge, follow-up experiments</td><td class="n">&asymp; $338</td></tr>
+  <tr><td>Tinker</td><td>GRPO and rejection-sampling runs, base-model log-probs</td><td class="n">&asymp; $62</td></tr>
+  <tr><td>A100 GPU (MIT ORCD)</td><td>Qwen runs, probes, judges for the v1 benchmark</td><td class="n">&asymp; 21 GPU-h</td></tr>
+  <tr><td>DNA-phase trials</td><td>Harness, SFT, and KEGG evaluations</td><td class="n">&gt; 60,000</td></tr>
+</table>
+
+<!-- ======================================================================= 11. TEAM -->
+<h2 id="team"><span class="num">11</span>Team contributions</h2>
+<div class="todo"><b>Draft, please confirm:</b> written from commit history and the project notes.</div>
+<ul>
+  <li><b>Mahmoud Abdelmoneum:</b> harness and post-training experiments on BioReason, variant-effect studies, the compositional evaluation suite and RegMech, and the Perturb-Eval benchmark.</li>
+  <li><b>Hara:</b> the DNA post-training experiments (GRPO with corrupted evidence, pair-held-out SFT), the evidence-versus-label perturbation benchmark, frontier model runs, and the follow-up experiments on dose, mitigations, causes, and RL.</li>
+  <li><b>Lester Heredia:</b> perturbation mechanism pilots on Adamson, HepG2, and RPE1 data, and the benchmark extensions (more model families, opaque drug names, conflict flag, programmatic verifier).</li>
+</ul>
+<p>Code and full technical details: <a href="https://github.com/Mabdel-03/6S978-Project">github.com/Mabdel-03/6S978-Project</a>. The benchmark appendix (<code>report/appendix.md</code>) lists data, prompts, metrics, costs, and reproduction commands.</p>
+
+<!-- ======================================================================= 12. GLOSSARY + REFS -->
+<h2 id="glossary"><span class="num">12</span>Glossary</h2>
+<dl class="glossary">
+  <dt>Biological reasoning model</dt><dd>A language model that receives biological data through an encoder and answers questions about it in text.</dd>
+  <dt>Biology encoder (foundation model)</dt><dd>A model trained on DNA, proteins, or cells that turns them into embedding vectors, for example Evo2 (DNA) or ESM3 (protein).</dd>
+  <dt>CRISPRi knockdown</dt><dd>A lab technique that switches off one chosen gene, so its effect on the rest of the cell can be measured.</dd>
+  <dt>Evidence sufficiency</dt><dd>Proof, from a label-free method such as a nearest-neighbour vote, that the input alone determines the answer.</dd>
+  <dt>Expression signature</dt><dd>The genes that rose most and fell most after a perturbation, here the top 50 in each direction.</dd>
+  <dt>Gene expression</dt><dd>How active each gene is in a cell, measured by counting its RNA copies.</dd>
+  <dt>Input utilization</dt><dd>How much a model's answer depends on the content of its biological input.</dd>
+  <dt>Mechanism of action</dt><dd>The molecular way a drug works, such as blocking a particular enzyme.</dd>
+  <dt>Perturbation</dt><dd>A deliberate disturbance of cells, such as a drug or a gene knockdown.</dd>
+  <dt>Probe ceiling</dt><dd>The accuracy a simple classifier reaches from the encoder's output. It shows how much signal is available to the language model.</dd>
+  <dt>RLM harness</dt><dd>A scaffold in which a language model inspects its prompt through code and can call itself on parts of it.</dd>
+  <dt>Variant</dt><dd>A change in the DNA sequence relative to the reference genome.</dd>
+  <dt>Verdict collapse</dt><dd>A model giving nearly the same answer to every question, which makes its accuracy equal the base rate.</dd>
+</dl>
+
+<h2 id="refs"><span class="num">13</span>References</h2>
+<ol class="refs">
+  <li>A. Fang, N. Thoduguli, L. Fesser, H. Zhang, S. M. Kakade, M. Zitnik. When Do Biological Reasoning Models Use Their Biological Inputs? arXiv:2610.00898, 2026.</li>
+  <li id="ref-rlm">A. L. Zhang, T. Kraska, O. Khattab. Recursive Language Models. 2025.</li>
+  <li>A. Subramanian et al. A Next Generation Connectivity Map: L1000 platform and the first 1,000,000 profiles. <i>Cell</i>, 2017.</li>
+  <li>J. M. Replogle et al. Mapping information-rich genotype-phenotype landscapes with genome-scale Perturb-seq. <i>Cell</i>, 2022.</li>
+  <li>Ginkgo Bioworks. reFRAME DRUG-seq, THP-1 cells, 2026 release.</li>
+  <li>Broad Institute Drug Repurposing Hub (mechanism annotations).</li>
+</ol>
+<div class="todo"><b>Draft note:</b> add citations for BioReason, BioReason-Pro, Evo2, ESM3, Evolla, ChatNT, CellGemma, Cell2Sentence, CellWhisperer, PerturbQA, and the related benchmarks (PertReason, CellChain, SigSpace) once their exact references are confirmed.</div>
+
+</main>
+
+<footer>
+  Every figure except the capability-versus-use plot is generated by <code>scripts/blog_figs.py</code> from numbers recorded in the project repository. Panels marked "illustration" show a concept, not data. That plot is Hara's, from the benchmark repository. Draft for review, December 2026.
+</footer>
+
+</body>
+</html>
