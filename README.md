@@ -1,6 +1,6 @@
 # Reading the Biology, or Reading the Label?
 
-Final project blog post for MIT 6.S978 (Fall 2026) by Mahmoud Abdelmoneum, Hara, and Lester Heredia.
+Final project blog post for MIT 6.S978 (Fall 2026) by Hara Moraitaki, Lester Heredia, and Mahmoud Abdelmoneum.
 
 - **Full post:** [index.html](index.html), a single self-contained page (no build step, no external scripts).
 - **Front page only:** [front_page.md](front_page.md), the same 400-word front page in Markdown.
