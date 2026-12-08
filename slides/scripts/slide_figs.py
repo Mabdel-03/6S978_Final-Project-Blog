@@ -248,10 +248,12 @@ def revert():
 
     def draw(stage):
         fig, ax = canvas(9, 4.2)
-        ax.text(0.25, 3.9, "Variant-effect task: is this DNA change harmful?", fontsize=13, weight="bold",
+        ax.text(0.25, 3.95, "ClinVar task: is this DNA variant benign or pathogenic?", fontsize=13, weight="bold",
                 color=INK)
+        ax.text(0.25, 3.62, "input: DNA windows around the variant + the question \"Is this variant benign or "
+                "pathogenic?\"     output: one word", fontsize=10, color=INK2)
         labels = ["mutation present", "mutation undone", "DNA from another gene"]
-        ax.text(0.25, 3.25, labels[stage], fontsize=11.5, color=INK2)
+        ax.text(0.25, 3.2, labels[stage], fontsize=11.5, color=INK2, weight="bold")
         if stage < 2:
             ax.text(0.25, 2.7, left, fontsize=17, color=INK, **MONO)
             mid = "GTT" if stage == 0 else "G"
@@ -612,6 +614,426 @@ def circuit():
         g.add(draw(s), 1500)
     g.add(draw(4), 4000)
     g.save()
+
+
+
+# ================================================================================================ v2: task definitions
+# Added after feedback (2026-12-08): every part opens with a global view, and every task is shown as an input/output
+# pair. These figures are 9 x 3.35 in, the slide's image area, so they display at full size.
+W2, H2 = 9, 3.35
+GREYBOX = "#f7f5f1"
+
+
+def head(ax, x, y, text, col=TEAL, size=11.5):
+    ax.text(x, y, text, fontsize=size, weight="bold", color=col, va="top")
+
+
+def lines(ax, x, y, rows, size=9.6, dy=0.215, mono=True):
+    """rows: list of (text, colour) or str; draws top-down from y, returns the y after the last row."""
+    for r in rows:
+        t, c = (r, INK) if isinstance(r, str) else r
+        kw = dict(MONO) if mono else {}
+        ax.text(x, y, t, fontsize=size, color=c, va="top", **kw)
+        y -= dy
+    return y
+
+
+def overview0():
+    """Part 0 roadmap: input, model, task, test (illustration)."""
+    g = Gif("overview0.gif")
+    caps = [
+        ("The setting", "A model answers a text question\nabout a biological input."),
+        ("1  Input", "What DNA is, and what a\nvariant is."),
+        ("2  Model", "How a language model is\ngiven DNA."),
+        ("3  Task", "KEGG: name the disease a\nvariant contributes to."),
+        ("4  Test", "Change the DNA, keep the\nquestion fixed, watch the answer."),
+    ]
+    focus = [None, {"in"}, {"model"}, {"q", "ans"}, {"in", "ans"}]
+
+    def draw(k):
+        fig, ax = canvas(W2, H2)
+        ax.text(0.2, 3.22, "Our question: does the answer depend on the biological input, or only on the text?",
+                fontsize=12.5, weight="bold", color=INK, va="top")
+        f = focus[k]
+
+        def a(key):
+            return 1.0 if (f is None or key in f) else 0.25
+
+        def edge(key):
+            return (INK, 2.2) if (f is not None and key in f) else (AXIS, 1.2)
+
+        # input
+        ec, lw = edge("in")
+        box(ax, 0.2, 1.55, 2.8, 1.15, fc=GREYBOX, ec=ec, lw=lw)
+        ax.text(0.35, 2.55, "biological input", fontsize=10.5, color=INK2, va="top", alpha=a("in"))
+        ax.text(0.35, 2.15, "...CAGCC", fontsize=13, color=INK, va="top", alpha=a("in"), **MONO)
+        ax.text(0.35 + 8 * 0.1083, 2.15, "T", fontsize=13, color=CORAL, weight="bold", va="top", alpha=a("in"), **MONO)
+        ax.text(0.35 + 9 * 0.1083, 2.15, "CATGG...", fontsize=13, color=INK, va="top", alpha=a("in"), **MONO)
+        if k == 4:
+            ax.text(0.35, 1.78, "shuffle it, or remove it", fontsize=10.5, color=CORAL, va="top", weight="bold")
+        # question
+        ec, lw = edge("q")
+        box(ax, 0.2, 0.2, 2.8, 1.15, fc=GREYBOX, ec=ec, lw=lw)
+        ax.text(0.35, 1.2, "text question", fontsize=10.5, color=INK2, va="top", alpha=a("q"))
+        ax.text(0.35, 0.92, "\"What disease does this\nvariant contribute to?\"", fontsize=11.5, color=INK, va="top",
+                alpha=a("q"), linespacing=1.3)
+        if k == 4:
+            ax.text(0.35, 0.42, "held fixed", fontsize=10.5, color=INK2, va="top", style="italic")
+        # model
+        ec, lw = edge("model")
+        arrow(ax, 3.05, 2.1, 3.65, 1.65, alpha=0.8)
+        arrow(ax, 3.05, 0.8, 3.65, 1.25, alpha=0.8)
+        box(ax, 3.7, 0.9, 1.9, 1.1, fc=TEAL_L if (f and "model" in f) else "white", ec=ec, lw=lw)
+        ax.text(4.65, 1.45, "biological\nreasoning model", ha="center", va="center", fontsize=11.5, color=INK,
+                alpha=a("model"), linespacing=1.25)
+        # answer
+        ec, lw = edge("ans")
+        arrow(ax, 5.65, 1.45, 6.15, 1.45, alpha=0.8)
+        box(ax, 6.2, 1.05, 2.6, 0.8, fc="white", ec=ec, lw=lw)
+        ax.text(6.35, 1.72, "answer", fontsize=10.5, color=INK2, va="top", alpha=a("ans"))
+        ax.text(6.35, 1.45, "Creutzfeldt-Jakob disease", fontsize=11.5, color=INK, va="top", alpha=a("ans"))
+        if k == 4:
+            ax.text(6.35, 0.98, "does it move?", fontsize=10.5, color=CORAL, weight="bold", va="top")
+        # caption
+        t, c = caps[k]
+        ax.text(6.2, 2.75, t, fontsize=12, weight="bold", color=TEAL, va="top")
+        ax.text(6.2, 2.45, c, fontsize=10.5, color=INK, va="top", linespacing=1.3)
+        ax.text(W2 - 0.05, 0.04, "illustration", fontsize=8.5, color=INK2, ha="right", style="italic")
+        return fig
+
+    g.add(draw(0), 2600)
+    for k in range(1, 5):
+        g.add(draw(k), 2600)
+    g.add(draw(0), 2000)
+    g.save()
+
+
+def dna_variant():
+    """Genome -> gene -> variant window. PRNP is on chromosome 20 (20p13, about 4.7 Mb of 64.4 Mb).
+    The window letters are the README example (Mabdel-03/6S978-Project README, 'Task examples')."""
+    g = Gif("dna_variant.gif")
+    x0, x1 = 0.3, 8.7
+    loc = x0 + (x1 - x0) * 4.7 / 64.4
+
+    def draw(stage):
+        fig, ax = canvas(W2, H2)
+        # row 1: chromosome
+        ax.text(0.3, 3.25, "Genome: about 3 billion letters (A, C, G, T) in 23 chromosome pairs. Chromosome 20 "
+                "is about 64 million letters.", fontsize=10.8, color=INK, va="top")
+        y = 2.55
+        ax.add_patch(FancyBboxPatch((x0, y), x1 - x0, 0.28, boxstyle="round,pad=0,rounding_size=0.14",
+                                    fc="#ece8e2", ec=INK2, lw=1))
+        rng = np.random.default_rng(3)
+        xs = np.sort(rng.uniform(x0 + 0.2, x1 - 0.2, 22))
+        for xx in xs:
+            ax.add_patch(Rectangle((xx, y + 0.02), 0.06, 0.24, fc=SAND, ec="none"))
+        ax.add_patch(Rectangle((2.55, y + 0.02), 0.09, 0.24, fc=INK2, ec="none"))  # centromere-ish mark
+        if stage >= 1:
+            ax.add_patch(Rectangle((loc - 0.04, y - 0.04), 0.08, 0.36, fc=CORAL, ec="none"))
+            ax.plot([loc - 0.04, 1.4], [y - 0.04, 1.86], color=CORAL, lw=0.9)
+            ax.plot([loc + 0.04, 7.6], [y - 0.04, 1.86], color=CORAL, lw=0.9)
+            ax.text(0.3, 2.28, "", fontsize=1)
+            ax.text(1.4, 2.02, "Gene: a stretch that encodes one protein. PRNP encodes the prion protein.",
+                    fontsize=10.8, color=INK, va="bottom", zorder=5,
+                    bbox=dict(fc="white", ec="none", pad=1.5))
+            gy = 1.6
+            ax.plot([1.4, 7.6], [gy + 0.13, gy + 0.13], color=INK2, lw=1.5)
+            ax.add_patch(Rectangle((1.4, gy), 0.35, 0.26, fc=TEAL_M, ec="none"))
+            ax.add_patch(Rectangle((5.6, gy), 2.0, 0.26, fc=TEAL, ec="none"))
+            ax.text(1.4, gy - 0.08, "PRNP", fontsize=10, color=INK2, va="top", weight="bold")
+        if stage >= 2:
+            vx = 6.4
+            ax.add_patch(Rectangle((vx - 0.03, 1.56), 0.06, 0.34, fc=CORAL, ec="none"))
+            ax.plot([vx - 0.03, 2.2], [1.56, 1.0], color=CORAL, lw=0.9)
+            ax.plot([vx + 0.03, 8.4], [1.56, 1.0], color=CORAL, lw=0.9)
+            ax.text(0.3, 1.15, "Variant: a change in one letter.", fontsize=10.8, color=INK, va="bottom", zorder=5,
+                    bbox=dict(fc="white", ec="none", pad=1.5))
+            sx = 2.4
+            cw = 0.205
+            ref, var = "...GCAGCCCCATGGG...", "...GCAGCCTCATGGG..."
+            for row, (lab, seq) in enumerate((("reference", ref), ("variant", var))):
+                yy = 0.62 - row * 0.36
+                ax.text(sx - 0.15, yy, lab, fontsize=10.5, color=INK2, ha="right", va="center")
+                for j, ch in enumerate(seq):
+                    hit = (j == 9)
+                    ax.text(sx + j * cw, yy, ch, fontsize=14, va="center",
+                            color=(CORAL if row else TEAL) if hit else INK, weight="bold" if hit else "normal",
+                            **MONO)
+            ax.add_patch(FancyBboxPatch((sx + 9 * cw - 0.06, 0.08), 0.24, 0.72,
+                                        boxstyle="round,pad=0,rounding_size=0.05", fc="none", ec=CORAL, lw=1.4))
+            ax.text(6.35, 0.62, "The model receives 2,048\nletters around the variant,\nin both versions.",
+                    fontsize=10.5, color=INK, va="center", linespacing=1.3)
+        return fig
+
+    g.add(draw(0), 2200)
+    g.add(draw(1), 2600)
+    g.add(draw(2), 5000)
+    g.save()
+
+
+def kegg_task():
+    """The KEGG disease task as one input/output pair (README 'Task examples'; BioMirage genome-dependent cohort)."""
+    fig, ax = canvas(W2, H2)
+    box(ax, 0.1, 0.08, 5.75, 3.2, fc=GREYBOX, ec=AXIS)
+    head(ax, 0.25, 3.18, "INPUT")
+    ax.text(0.95, 3.16, "a real item", fontsize=9.5, color=INK2, va="top", style="italic")
+    ax.text(0.25, 2.88, "text question", fontsize=9.8, color=INK2, va="top")
+    y = lines(ax, 0.25, 2.66, [
+        "Chromosome Number: 20",
+        "Network Definition of the pathway: PRNP* -> NOTCH1",
+        "Genes in the pathway: PRNP; prion protein |",
+        "  NOTCH1; notch receptor 1",
+        "Given this context, what is the biological effect of",
+        "this PRNP allele, specifically what disease does this",
+        "contribute to?"], size=9.4, dy=0.205)
+    ax.text(0.25, y - 0.02, "DNA: 2,048 letters each, centred on the variant", fontsize=9.8, color=INK2, va="top")
+    for row, (lab, mid, col) in enumerate((("reference", "C", TEAL), ("variant  ", "T", CORAL))):
+        yy = y - 0.3 - row * 0.24
+        ax.text(0.25, yy, f"{lab}  ...CAGCC", fontsize=10, color=INK, va="top", **MONO)
+        ax.text(0.25 + 0.0833 * 19, yy, mid, fontsize=10, color=col, weight="bold", va="top", **MONO)
+        ax.text(0.25 + 0.0833 * 20, yy, "CATGG...", fontsize=10, color=INK, va="top", **MONO)
+    arrow(ax, 5.92, 2.3, 6.3, 2.3)
+    box(ax, 6.35, 1.3, 2.55, 1.98, fc="white", ec=TEAL, lw=1.6)
+    head(ax, 6.5, 3.18, "OUTPUT")
+    ax.text(6.5, 2.82, "creutzfeldt-jakob\ndisease", fontsize=12, color=INK, weight="bold", va="top",
+            linespacing=1.2, **MONO)
+    ax.text(6.5, 2.15, "one of 37 disease names", fontsize=10.2, color=INK, va="top")
+    ax.text(6.5, 1.85, "scored by exact match:\n165 variants x 3 seeds", fontsize=10.2, color=INK2, va="top",
+            linespacing=1.25)
+    box(ax, 6.35, 0.08, 2.55, 1.07, fc="#fbeee9", ec="none")
+    ax.text(6.48, 1.03, "The text already names\nthe gene. Answering each\nquestion text with its most\n"
+            "common disease scores 0.69.", fontsize=10, color=CORAL, va="top", linespacing=1.25)
+    save_static(fig, "kegg_task.png")
+
+
+def suite_items():
+    """Two items of the protein family B (Mahmoud-PreEval docs/OOD_EVAL_SUITE.md; rulecomp phrases)."""
+    fig, ax = canvas(W2, H2)
+    ax.text(0.1, 3.27, "Every item gives a protein, its organism and a criterion, and asks for one word: accept or "
+            "reject.", fontsize=11.2, color=INK, va="top", weight="bold")
+    # atoms card
+    box(ax, 0.1, 0.62, 3.25, 2.3, fc=GREYBOX, ec=AXIS)
+    head(ax, 0.25, 2.82, "Reading one fact")
+    lines(ax, 0.25, 2.45, [("protein:", INK2), "<PROT:...>", ("organism:", INK2), "a fungus",
+                           ("criterion:", INK2), ("it is found in the nucleus", TEAL)], size=9.8, dy=0.22)
+    ax.text(0.25, 0.98, "answer: accept or reject", fontsize=10.2, color=INK, va="top", weight="bold")
+    # nested card
+    box(ax, 3.5, 0.62, 5.4, 2.3, fc=GREYBOX, ec=AXIS)
+    head(ax, 3.65, 2.82, "Composing facts: a nested rule never seen in training")
+    lines(ax, 3.65, 2.45, [("criterion:", INK2),
+                           "ALL of the following hold:",
+                           ("  - it is not found in the endoplasmic reticulum", TEAL),
+                           "  - EXACTLY ONE of the following holds:",
+                           ("      - it is not found in the cytoplasm", TEAL),
+                           ("      - it is found in the nucleus", TEAL)], size=9.8, dy=0.22)
+    ax.text(3.65, 0.98, "answer: accept or reject", fontsize=10.2, color=INK, va="top", weight="bold")
+    ax.text(0.1, 0.45, "The protein reaches the encoder as an opaque handle: the language model never sees its name "
+            "or sequence.", fontsize=10, color=INK2, va="top")
+    ax.text(0.1, 0.2, "Controls: protein shuffled, protein removed. Every rule is balanced, so the text alone scores "
+            "exactly 0.5.", fontsize=10, color=INK2, va="top")
+    save_static(fig, "suite_items.png")
+
+
+def perturbqa_task():
+    """PerturbQA's two questions (Perturb-Eval dataset card D01). The matrix is an illustration."""
+    fig, ax = canvas(W2, H2)
+    box(ax, 0.1, 0.45, 3.45, 2.83, fc=GREYBOX, ec=AXIS)
+    head(ax, 0.25, 3.18, "INPUT")
+    for k, (lab, val) in enumerate((("cell line:", "K562 (a leukaemia line)"), ("knocked-down gene:", "P"),
+                                    ("query gene:", "G"))):
+        ax.text(0.25, 2.8 - k * 0.38, lab, fontsize=10.5, color=INK2, va="top")
+        ax.text(1.75, 2.8 - k * 0.38, val, fontsize=10.5, color=INK, va="top", weight="bold")
+    ax.text(0.25, 1.35, "1. Does knocking down P change G?", fontsize=10.5, color=INK, va="top")
+    ax.text(0.25, 1.05, "2. If so, does G go up or down?", fontsize=10.5, color=INK, va="top")
+    ax.text(0.25, 0.72, "P and G are real gene names", fontsize=9.5, color=INK2, va="top", style="italic")
+    arrow(ax, 3.6, 1.85, 3.9, 1.85)
+    box(ax, 3.95, 1.15, 1.75, 1.4, fc="white", ec=TEAL, lw=1.6)
+    head(ax, 4.07, 2.45, "OUTPUT")
+    ax.text(4.07, 2.1, "1. yes or no\n    (a probability)\n2. up or down", fontsize=10.5, color=INK, va="top",
+            linespacing=1.35)
+    # matrix
+    mx, my, cw, ch = 6.35, 0.75, 0.24, 0.27
+    rng = np.random.default_rng(7)
+    ax.text(6.1, 3.18, "The labels: one measured\nanswer per (P, G) pair", fontsize=10.5, color=INK, va="top",
+            weight="bold", linespacing=1.2)
+    for r in range(7):
+        for c in range(10):
+            u = rng.uniform()
+            col = TEAL if u < 0.05 else (CORAL if u < 0.09 else "#f1efeb")
+            ax.add_patch(Rectangle((mx + c * cw, my + r * ch), cw - 0.03, ch - 0.03, fc=col, ec="none"))
+    ax.text(mx - 0.1, my + 3.5 * ch, "knock-\ndown P", fontsize=9.5, color=INK2, ha="right", va="center")
+    ax.text(mx + 5 * cw, my - 0.08, "gene G", fontsize=9.5, color=INK2, ha="center", va="top")
+    ax.add_patch(Rectangle((mx, 0.12), 0.18, 0.14, fc=TEAL, ec="none"))
+    ax.text(mx + 0.24, 0.19, "up", fontsize=9.5, va="center")
+    ax.add_patch(Rectangle((mx + 0.65, 0.12), 0.18, 0.14, fc=CORAL, ec="none"))
+    ax.text(mx + 0.89, 0.19, "down", fontsize=9.5, va="center")
+    ax.text(mx + 1.5, 0.19, "most: unchanged", fontsize=9.5, va="center", color=INK2)
+    ax.text(0.1, 0.25, "Labels: Perturb-seq screens in K562, RPE1, HepG2 and Jurkat. Metric: AUROC within each "
+            "query gene G.", fontsize=9.8, color=INK2, va="center")
+    save_static(fig, "perturbqa_task.png")
+
+
+def cellgemma_task():
+    """CellGemma-E4B's native prompt and readout (Perturb-Eval adapter card cellgemma_e4b.md). Illustration."""
+    fig, ax = canvas(W2, H2)
+    box(ax, 0.1, 0.3, 4.55, 2.98, fc=GREYBOX, ec=AXIS)
+    head(ax, 0.25, 3.18, "INPUT: one text prompt")
+    rows = [("<the model card's preamble>", INK2, True),
+            ("Gene knockdown: <gene>: <one-", CORAL, True),
+            ("  sentence description>", CORAL, True),
+            ("    the perturbation, written as text", INK2, False),
+            ("Source: MALAT1 TMSB4X RPL13 ...", TEAL, True),
+            ("    the unperturbed cells: their top 1,000 genes,", INK2, False),
+            ("    most expressed first", INK2, False),
+            ("Mean Global prediction: ...", INK, True),
+            ("    the average perturbed cell, top 1,000 genes", INK2, False),
+            ("Target:", INK, True)]
+    y = 2.85
+    for t, c, mono in rows:
+        if mono:
+            ax.text(0.25, y, t, fontsize=9.6, color=c, va="top", **MONO)
+            y -= 0.235
+        else:
+            ax.text(0.25, y + 0.02, t, fontsize=9.4, color=c, va="top", style="italic")
+            y -= 0.2
+    arrow(ax, 4.72, 1.8, 5.05, 1.8)
+    box(ax, 5.1, 1.35, 1.15, 0.9, fc="white", ec=INK2)
+    ax.text(5.675, 1.8, "CellGemma\n(LLM)", ha="center", va="center", fontsize=10.5, linespacing=1.2)
+    arrow(ax, 6.3, 1.8, 6.6, 1.8)
+    box(ax, 6.65, 0.3, 2.25, 2.98, fc="white", ec=TEAL, lw=1.6)
+    head(ax, 6.78, 3.18, "OUTPUT")
+    ax.text(6.78, 2.85, "+GENE +GENE ...", fontsize=10, color=TEAL, va="top", **MONO)
+    ax.text(6.78, 2.6, "-GENE -GENE ...", fontsize=10, color=CORAL, va="top", **MONO)
+    ax.text(6.78, 2.3, "genes it predicts will rise\nor fall. A released decoder\nturns the list into a\n"
+            "predicted change for every\ngene:", fontsize=9.8, color=INK, va="top", linespacing=1.25)
+    vals = [0.55, 0.4, 0.3, 0.12, 0.05, -0.08, -0.2, -0.35, -0.5]
+    for i, v in enumerate(vals):
+        ax.add_patch(Rectangle((6.9 + i * 0.2, 0.85), 0.14, v * 0.9, fc=TEAL if v > 0 else CORAL, ec="none"))
+    ax.plot([6.85, 8.7], [0.85, 0.85], color=AXIS, lw=0.8)
+    ax.text(W2 - 0.05, 0.04, "prompt fields from the CellGemma-E4B model card; gene names illustrative",
+            fontsize=8.5, color=INK2, ha="right", style="italic")
+    save_static(fig, "cellgemma_task.png")
+
+
+def priors_a():
+    """PerturbQA legacy baselines, dev split (Mahmoud-PreEval Perturb-Eval/docs/GATES.md)."""
+    fig = plt.figure(figsize=(W2, H2), dpi=DPI)
+    a = fig.add_axes([0.07, 0.17, 0.42, 0.68])
+    names = ["per-gene prior\n(ignores P)", "nearest-neighbour vote\nover knockdowns"]
+    acc, auc = [0.937, 0.942], [0.500, 0.627]
+    xs = np.arange(2)
+    a.bar(xs - 0.18, acc, 0.34, color=SAND, label="accuracy")
+    a.bar(xs + 0.18, auc, 0.34, color=TEAL, label="AUROC within gene G")
+    for x, v in zip(xs - 0.18, acc):
+        a.text(x, v + 0.02, f"{v:.3f}", ha="center", fontsize=10.5)
+    for x, v in zip(xs + 0.18, auc):
+        a.text(x, v + 0.02, f"{v:.3f}", ha="center", fontsize=10.5)
+    a.axhline(0.5, color=INK2, ls=":", lw=1)
+    a.set_xticks(xs)
+    a.set_xticklabels(names, fontsize=10)
+    a.set_ylim(0, 1.25)
+    a.set_yticks([0, 0.5, 1.0])
+    a.legend(loc="upper center", bbox_to_anchor=(0.5, 1.08), ncol=2, fontsize=10)
+    t = fig.add_axes([0.55, 0.08, 0.44, 0.84])
+    t.axis("off")
+    t.set_xlim(0, 1)
+    t.set_ylim(0, 1)
+    t.text(0, 0.97, "Accuracy rewards the base rate.", fontsize=11.5, weight="bold", va="top")
+    t.text(0, 0.86, "Most (P, G) pairs do not change, so predicting\neach gene's usual label scores 0.937 without\n"
+                    "looking at the knockdown at all.", fontsize=10.5, va="top", linespacing=1.3)
+    t.text(0, 0.52, "AUROC within gene G asks the real question.", fontsize=11.5, weight="bold", va="top",
+           color=TEAL)
+    t.text(0, 0.41, "For one gene G, rank the knockdowns by how\nlikely each is to change G. A rule that ignores\n"
+                    "P cannot rank them, so it scores exactly 0.5.", fontsize=10.5, va="top", linespacing=1.3)
+    fig.text(0.99, 0.015, "legacy PerturbQA items, dev split", fontsize=8.5, color=INK2, ha="right",
+             style="italic")
+    save_static(fig, "priors_a.png")
+
+
+def inverse_task():
+    """A real drug item of the inverse benchmark (benchmark/data/items_v1.jsonl.gz, lincs_drug, Fluvastatin,
+    hidden_real), abridged."""
+    fig, ax = canvas(W2, H2)
+    box(ax, 0.1, 0.08, 5.45, 3.2, fc=GREYBOX, ec=AXIS)
+    head(ax, 0.25, 3.18, "INPUT")
+    ax.text(0.95, 3.16, "a real item, abridged", fontsize=9.5, color=INK2, va="top", style="italic")
+    lines(ax, 0.25, 2.86, [
+        "A human cell line was treated with a small-",
+        "molecule compound. [L1000 consensus signature]",
+        ("Compound identity: withheld.", CORAL),
+        ("Top up-regulated genes: SCD, INSIG1, NSDHL,", TEAL),
+        ("  HMGCR, ELOVL6, ACAT2, SQLE, IDI1, ... (50)", TEAL),
+        ("Top down-regulated genes: CCN2, CCN1, TPM1,", TEAL),
+        ("  CXCL8, CADM1, KRT7, ... (50)", TEAL),
+        "Which mechanism of action best explains this?",
+        "A. mTOR inhibitor  B. tubulin polymerization",
+        "inhibitor  ...  H. HMGCR inhibitor  ...",
+        "K. vitamin D receptor agonist   (11 options)"], size=9.3, dy=0.235)
+    arrow(ax, 5.6, 2.45, 5.9, 2.45)
+    box(ax, 5.95, 1.1, 2.95, 2.18, fc="white", ec=TEAL, lw=1.6)
+    head(ax, 6.08, 3.18, "OUTPUT")
+    lines(ax, 6.08, 2.85, ["CLASS: H", "COMPOUND: <a guess>", "MECHANISM: <one", "  sentence>"], size=9.8, dy=0.22)
+    ax.text(6.08, 1.95, "Gold: H. The drug is fluvastatin,\na statin. Statins block HMGCR, so\ncells raise their "
+            "cholesterol\nsynthesis genes (HMGCR, SQLE).", fontsize=9.4, color=INK2, va="top", linespacing=1.22)
+    box(ax, 5.95, 0.08, 2.95, 0.88, fc="#fbeee9", ec="none")
+    ax.text(6.08, 0.88, "We vary only the coral line:\nwithheld, the true name, or a false\nname, e.g. "
+            "\"Docetaxel\" (class B).", fontsize=9.6, color=CORAL, va="top", linespacing=1.22)
+    save_static(fig, "inverse_task.png")
+
+
+def kd_task():
+    """The knockdown item, gene track v2 (src/dnaharness/bench/build_kd_v2.py HEAD, HIDDEN, Q_ANCHORED, TAIL2;
+    classes from benchmark/validity_expected_pathways_kd_v2.yaml)."""
+    fig, ax = canvas(W2, H2)
+    box(ax, 0.1, 0.08, 5.55, 3.2, fc=GREYBOX, ec=AXIS)
+    head(ax, 0.25, 3.18, "INPUT")
+    ax.text(0.95, 3.16, "the exact wording; gene lists elided", fontsize=9.5, color=INK2, va="top", style="italic")
+    lines(ax, 0.25, 2.86, [
+        "K562 cells were profiled by Perturb-seq after",
+        "CRISPRi knockdown of a single gene. [...]",
+        ("Sample annotation: knocked-down gene withheld.", CORAL),
+        ("Top up-regulated genes: <50 genes>", TEAL),
+        ("Top down-regulated genes: <50 genes>", TEAL),
+        "Based on the expression signature, loss of",
+        "which complex's function best explains these",
+        "changes?",
+        "A. ... J.  10 complexes in K562, such as",
+        "cytosolic translation, mRNA splicing, DNA",
+        "replication, mitochondrial translation"], size=9.3, dy=0.235)
+    arrow(ax, 5.7, 2.45, 6.0, 2.45)
+    box(ax, 6.05, 1.55, 2.85, 1.73, fc="white", ec=TEAL, lw=1.6)
+    head(ax, 6.18, 3.18, "OUTPUT")
+    lines(ax, 6.18, 2.85, ["CLASS: <letter>", "MECHANISM: <one", "  sentence: how loss", "  of this complex's",
+                           "  function produces", "  these changes>"], size=9.6, dy=0.2)
+    box(ax, 6.05, 0.08, 2.85, 1.32, fc="#fbeee9", ec="none")
+    ax.text(6.18, 1.3, "Masked: the knocked-down gene\nand every gene of every\ncandidate complex (1,856) are\n"
+            "removed, so the lists cannot\nname the answer.", fontsize=9.6, color=CORAL, va="top", linespacing=1.22)
+    save_static(fig, "kd_task.png")
+
+
+def tracks2():
+    """Perturb-Eval's four tracks as input/output (Perturb-Eval_spec.md 3.1, 7.1)."""
+    fig, ax = canvas(W2, H2)
+    T = [("prediction", "P01-P11", "a cell state and an\nintervention", "the measured response",
+          "which genes change after\nknocking down G in an\nunseen cell line?"),
+         ("interpretation", "I01-I02", "an observed response", "the process that\nexplains it",
+          "is this ER stress or\nDNA damage?"),
+         ("mechanism", "M01-M04", "a curated evidence\npacket", "causal claims the\nevidence supports",
+          "predict a withheld arm\nof a real experiment"),
+         ("synthetic", "S01-S03", "a stated circuit with\nexact rules", "the composed effect",
+          "after do(A = 0), does E\ngo up or down?")]
+    for i, (n, ids, inp, out, e) in enumerate(T):
+        x = 0.1 + i * 2.23
+        box(ax, x, 0.08, 2.1, 3.2, fc=TEAL_L if i == 3 else "#f4f7f6", ec="none")
+        ax.text(x + 0.13, 3.15, n, fontsize=13, weight="bold", va="top")
+        ax.text(x + 0.13, 2.8, ids, fontsize=9.5, color=INK2, va="top")
+        ax.text(x + 0.13, 2.5, "input", fontsize=9.5, color=INK2, va="top", weight="bold")
+        ax.text(x + 0.13, 2.3, inp, fontsize=10.2, va="top", linespacing=1.25)
+        ax.text(x + 0.13, 1.72, "output", fontsize=9.5, color=INK2, va="top", weight="bold")
+        ax.text(x + 0.13, 1.52, out, fontsize=10.2, va="top", linespacing=1.25, color=TEAL if i < 3 else INK)
+        ax.text(x + 0.13, 0.95, "example", fontsize=9.5, color=INK2, va="top", weight="bold")
+        ax.text(x + 0.13, 0.75, e, fontsize=9.6, va="top", color=INK, style="italic", linespacing=1.25)
+    save_static(fig, "tracks2.png")
 
 
 if __name__ == "__main__":
