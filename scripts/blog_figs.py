@@ -803,11 +803,109 @@ def takeaway():
     g.save()
 
 
+# ------------------------------------------------------------------------------------------------ methods (front page)
+# ILLUSTRATION of where each Part 1 method acts on a biological reasoning model, with each method's KEGG result:
+# harness 0.55 -> 0.13 (RLM, Mahmoud-PreEval docs/STATUS.md), weight edits 0 of 5 passed the dev rule
+# (6S978-Project integrate/weight-space-programming, report/results/native_weight_edit_audit.md),
+# SFT erased the intact-vs-no-DNA gap (0.55 vs 0.38 -> 0.32 vs 0.33) and RL lowered held-out accuracy 0.66 -> 0.58.
+def methods():
+    g = Gif("methods.gif")
+    cards = [
+        ("1", "Change how it is called", "recursive language model harness",
+         "One call must read the DNA,\nanother reads the question.", "accuracy fell, 0.55 to 0.13"),
+        ("2", "Edit the weights by hand", "weight-space programming",
+         "Amplify the DNA signal or\nsilence gene-name tokens.", "0 of 5 edits passed the rule"),
+        ("3", "Change what is rewarded", "fine-tuning and RL",
+         "Train on successful traces and\nreward answers that survive\ncorrupted DNA.", "benefit from DNA erased"),
+    ]
+
+    def badge(ax, x, y, n, a):
+        ax.add_patch(plt.Circle((x, y), 0.15, fc=CORAL, ec="white", lw=1.2, alpha=a, zorder=6))
+        ax.text(x, y - 0.005, n, ha="center", va="center", fontsize=10, color="white", weight="bold", alpha=a,
+                zorder=7)
+
+    def draw(level, t, show_result, footer=False):
+        """level: number of methods revealed (0-3); t: fade of the newest one; show_result: newest card's result."""
+        fig, ax = canvas(9, 4.7)
+        ax.text(0.2, 4.5, "Three methods to make a biological reasoning model use its DNA", fontsize=12.5,
+                weight="bold", color=INK)
+
+        def alpha(k):  # k = 1, 2, 3
+            if k > level:
+                return 0.0
+            if k == level:
+                return t
+            return 0.35 if not footer else 1.0
+
+        # schematic
+        box(ax, 0.45, 3.2, 1.15, 0.62, fc=PAPER)
+        ax.text(1.025, 3.62, "DNA", fontsize=9.5, ha="center", color=INK2)
+        ax.text(1.025, 3.35, "ATGGCC...", fontsize=8.5, ha="center", family="DejaVu Sans Mono", color=INK)
+        a2 = alpha(2)
+        box(ax, 1.9, 3.15, 1.3, 0.72, fc=TEAL_L, ec=TEAL)
+        ax.text(2.55, 3.51, "DNA encoder", fontsize=10, ha="center", va="center", weight="bold")
+        arrow(ax, 1.62, 3.51, 1.88, 3.51)
+        box(ax, 3.5, 3.24, 0.95, 0.54, fc="white", ec=CORAL if a2 > 0.3 else INK2, lw=1.3 + 1.4 * a2)
+        ax.text(3.975, 3.51, "projector", fontsize=9.5, ha="center", va="center")
+        arrow(ax, 3.22, 3.51, 3.48, 3.51)
+        box(ax, 4.75, 2.95, 1.45, 1.12, fc=WARM2, ec=CORAL if a2 > 0.3 else INK2, lw=1.3 + 1.4 * a2)
+        ax.text(5.475, 3.51, "language\nmodel", fontsize=10.5, ha="center", va="center", weight="bold")
+        arrow(ax, 4.47, 3.51, 4.73, 3.51)
+        box(ax, 2.6, 2.62, 1.85, 0.42, fc=PAPER)
+        ax.text(3.525, 2.83, "question text", fontsize=9.5, ha="center", va="center", color=INK2)
+        arrow(ax, 4.47, 2.83, 4.73, 3.05)
+        box(ax, 6.5, 3.2, 1.05, 0.62, fc="white", ec=INK2)
+        ax.text(7.025, 3.51, "answer", fontsize=10, ha="center", va="center")
+        arrow(ax, 6.22, 3.51, 6.48, 3.51)
+        # 1: harness around the whole call
+        a1 = alpha(1)
+        if a1 > 0:
+            box(ax, 0.3, 2.5, 7.45, 1.7, fc="none", ec=CORAL, lw=2.0, ls=(0, (5, 3)), z=5)
+            ax.patches[-1].set_alpha(a1)
+            badge(ax, 0.3, 4.2, "1", a1)
+        if a2 > 0:
+            badge(ax, 4.75, 4.07, "2", a2)
+        # 3: training loop from the answer back to the weights
+        a3 = alpha(3)
+        if a3 > 0:
+            arrow(ax, 7.6, 3.3, 6.0, 2.95, c=CORAL, lw=2.0, rad=-0.55, alpha=a3, z=5)
+            ax.text(6.95, 3.0, "reward", fontsize=9.5, color=CORAL, ha="center", alpha=a3)
+            badge(ax, 7.85, 3.45, "3", a3)
+        # cards
+        for k, (n, head, name, body, res) in enumerate(cards, start=1):
+            a = alpha(k)
+            if a == 0:
+                continue
+            x = 0.2 + (k - 1) * 2.9
+            box(ax, x, 0.5, 2.75, 1.8, fc=WARM1, ec=WARM1)
+            ax.patches[-1].set_alpha(min(1, a + 0.2))
+            badge(ax, x + 0.3, 2.0, n, a)
+            ax.text(x + 0.55, 2.0, head, fontsize=11, weight="bold", va="center", color=INK, alpha=a)
+            ax.text(x + 0.2, 1.65, name, fontsize=9.5, style="italic", va="center", color=INK2, alpha=a)
+            ax.text(x + 0.2, 1.43, body, fontsize=9.8, va="top", color=INK, alpha=a, linespacing=1.3)
+            if k < level or show_result or footer:
+                ax.text(x + 0.2, 0.68, res, fontsize=10.5, weight="bold", va="center", color=CORAL,
+                        alpha=max(a, 0.6))
+        if footer:
+            ax.text(4.5, 0.18, "None of the three made BioReason use its DNA on the KEGG disease task.",
+                    fontsize=11, ha="center", style="italic", color=INK)
+        return fig
+
+    g.add(draw(0, 0, False), 1500)
+    for lv in (1, 2, 3):
+        for t in np.linspace(0.2, 1, 5):
+            g.add(draw(lv, t, False), 90)
+        g.add(draw(lv, 1, False), 1600)
+        g.add(draw(lv, 1, True), 1800)
+    g.add(draw(3, 1, True, footer=True), 5000)
+    g.save()
+
+
 if __name__ == "__main__":
     which = sys.argv[2:] or ["all"]
     fns = [primer_expression, primer_perturbation, primer_brm, mirage, attempts, composition, eval_audit,
            verdict_collapse, benchmark_task, knn_sufficiency, notice_defer, dose, mitigations, generalization,
-           takeaway]
+           takeaway, methods]
     for fn in fns:
         if "all" in which or fn.__name__ in which:
             fn()
