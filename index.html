@@ -109,27 +109,27 @@
 <section class="frontpage" id="front-page">
   <h4>Front page</h4>
 
-  <p><span class="lead">Starting question.</span> Biological reasoning models pass DNA, protein or cell data through a biology encoder into a language model, which should answer from that data. Can we engineer them to do so, and how would we know?</p>
+  <p><span class="lead">Starting question.</span> Biological reasoning models pass biological data (DNA, protein or cells) through a biological encoder into a language model, to answer biological questions by reasoning about that data. We ask whether these systems use their biological inputs, and if not, how can we engineer systems that do so better?</p>
 
   <figure>
     <img src="figures/primer_brm.gif" alt="Animation: DNA letters pass through a biology encoder into embedding tokens, which join the word tokens of a question inside a language model that writes an answer.">
   </figure>
 
-  <p><span class="lead">Part 0. The problem.</span> A correct answer does not show that the input was read. On KEGG, BioReason (Evo2 encoder, Qwen3) names a DNA variant's disease at 0.55 accuracy with real DNA and 0.57 with shuffled letters, replicating <a href="https://arxiv.org/abs/2610.00898">Fang et al. (2026)</a>. Models ignoring their data fail where they matter most: new variants, drugs or cells no text describes.</p>
+  <p><span class="lead">Part 0. The problem.</span> Matching <a href="https://arxiv.org/abs/2610.00898">Fang et al. (2026)</a>, we find that biological reasoning models appear not to use their biological input on standard DNA and protein evaluations. On KEGG, BioReason names a DNA variant's disease at 0.55 accuracy with real DNA and 0.57 with shuffled letters. Without their data, the models fail where it matters most, on unseen variants, drugs or cells.</p>
 
   <figure>
     <img src="figures/mirage.gif" alt="Animation: the DNA is shuffled and removed. BioReason's KEGG accuracy is 0.55 with intact DNA, 0.57 with shuffled DNA and 0.38 with no DNA.">
   </figure>
 
-  <p><span class="lead">Part 1. Three engineering methods.</span> We intervened on BioReason's harness (code that calls the model), weights and training objective. Success required higher accuracy and a larger drop when DNA is shuffled. None succeeded.</p>
+  <p><span class="lead">Part 1. Three methods to make the models use their input.</span> We tried a recursive language model (RLM) harness, weight-space programming and post-training (fine-tuning and RL). None raised accuracy while increasing reliance on DNA.</p>
 
   <figure>
     <img src="figures/methods.gif" alt="Animation: a biological reasoning model diagram with three interventions highlighted in turn. 1, a recursive harness around the whole call: accuracy fell from 0.55 to 0.13. 2, hand edits to the projector and language model weights: 0 of 5 edits passed the rule. 3, fine-tuning and RL with a reward loop: the benefit from DNA was erased.">
   </figure>
 
-  <p><span class="lead">Part 2. Why the benchmark could not show a gain.</span> When all three failed, we asked whether KEGG could reward reading at all. That needs inputs that determine answers and questions composing facts. Neither holds: restoring the original DNA letter leaves ClinVar accuracy unchanged, and each KEGG answer is one memorized label. We built seven protein and regulatory-DNA benchmarks where a probe confirms the encoder holds each fact and most questions combine facts in held-out ways. Biological reasoning models mostly answered "yes"; a text-only LLM given the facts scored 0.99 (a). Reading, not reasoning, is the bottleneck.</p>
+  <p><span class="lead">Part 2. Why the benchmark could not show a gain.</span> Rewarding reading needs two properties that these tasks lack. First, the input must carry useful signal, yet restoring the original DNA letter leaves ClinVar accuracy unchanged and KEGG embeddings barely beat a text-only rule (0.73 versus 0.69). Second, answers must require composing facts, yet each KEGG answer is one memorized label, so multi-step reasoning cannot help. We built seven new benchmarks with both. Biological reasoning models mostly answered "yes", while a text-only LLM given the facts scored 0.99 (a). Reading, not reasoning, is the bottleneck.</p>
 
-  <p><span class="lead">Parts 3 and 4. The same shortcut in perturbation biology.</span> On PerturbQA, a rule that ignores the perturbation scores 0.937. So we built a benchmark designed to isolate the data: an LLM sees which genes rose and fell after a drug or gene knockdown and names the mechanism, told the true name, a false one, or none. Matching signatures to references, without names, recovers a knockdown's class at 0.83; its name alone, 0.60. Yet frontier LLMs follow false gene names 95% of the time (open models 56 to 69%), false drug names 88 to 95% (b). Tools help only if used; given a false name, Sonnet seldom did.</p>
+  <p><span class="lead">Parts 3 and 4. The same shortcut in perturbation biology.</span> On PerturbQA, a rule that ignores the perturbation scores 0.937. So we built a benchmark designed to isolate the data: an LLM sees which genes rose and fell after a drug or gene knockdown and names the mechanism, told the true name, a false one, or none. Matching signatures to references, without names, recovers a knockdown's class at 0.83; its name alone, 0.60. Yet frontier LLMs follow false gene names 95% of the time, false drug names 88 to 95% (b).</p>
 
   <figure>
     <img src="figures/front_findings.png" alt="Two bar charts. (a) The best biological model per benchmark averages 0.53, at chance 0.5, on the six benchmarks with a text-only run, while a text-only LLM handed the facts scores 0.99. (b) Claude Opus 5.5 is correct 0.80 with the drug name hidden, 0.04 with scrambled genes, and follows a false name 0.95 of the time.">
