@@ -267,3 +267,11 @@ combine facts in held-out ways" follows the Part 2 suite table: 3 atom and 4 com
 0.83. BioReason-Pro 2 is cited from the citation block in its repository's README (Nainani, Fallahpour et al.,
 Goodfire Research 2026; github.com/NVIDIA-BioNeMo/BioReason-Pro-2, MIT licence). Its paper is listed there as
 "coming soon".
+
+## Front-page audit fixes (2026-12-09)
+
+- Part 0: 0.55 / 0.57 are this project's rerun (docs/STATUS.md:157), so the text now says "replicating Fang et al.
+  (2026)" instead of attributing the numbers to Fang et al.
+- Panel (a): its six dots are the six GO benchmarks that have a text-only run (M singles has none;
+  MPE:docs/FINAL_EVAL.md section 5.2). They include the two atom benchmarks, so the caption and alt text no longer
+  call them "compositional".
