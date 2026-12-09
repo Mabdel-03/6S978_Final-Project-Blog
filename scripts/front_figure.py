@@ -6,7 +6,8 @@ Numbers:
   (a) Compositional suite, six benchmarks: best biological reasoning model reading its input vs a text-only
       LLM handed the true atomic facts (blog Part 2, figures/compose_gap.png). Bars are means, dots are benchmarks.
   (b) LINCS drugs, evidence-sufficient items, Claude Opus 5.5 (6S978-Project benchmark/README.md, table at
-      line ~525: hidden accuracy 0.80, follows false name 0.95; pooled scrambled-gene accuracy 0.06).
+      line ~525: hidden accuracy 0.80, follows false name 0.95; Opus's own LINCS scrambled-gene accuracy 0.04,
+      from $B/results/score_report.txt, hidden_scramble column; 0.06 was the mean over all 8 models).
 """
 import sys
 from pathlib import Path
@@ -67,6 +68,6 @@ axes[0].set_ylabel("accuracy", fontsize=10.5, color=INK2)
 
 panel(axes[1], "(b)  PART 4", "Frontier LLMs read a drug's signature,\nthen follow a false drug name",
       ["correct,\nname hidden", "correct,\ngenes scrambled", "follows a\nfalse name"],
-      [0.80, 0.06, 0.95], [DARK, LIGHT, ORANGE])
+      [0.80, 0.04, 0.95], [DARK, LIGHT, ORANGE])
 fig.savefig(OUT / "front_findings.png", facecolor="white", bbox_inches="tight", pad_inches=0.15)
 print(OUT / "front_findings.png")
