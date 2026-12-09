@@ -8,6 +8,7 @@ Figures marked ILLUSTRATION show a concept with made-up positions or values and 
 
 Usage: python blog_figs.py <out_dir>
 """
+import os
 import sys
 from pathlib import Path
 
@@ -27,6 +28,23 @@ CORAL, CORAL_M, CORAL_L = "#d4614a", "#ee9479", "#f6c9ba"
 SAND = "#d9d1c7"
 BLUE_X, LILAC_X, GOLD_X = "#7ea9dc", "#b49fd8", "#e2b45c"
 INK, INK2, GRID, AXIS, PAPER = "#1f1f1f", "#5c5c5c", "#e6e6e6", "#bdbdbd", "#faf8f5"
+
+# Talk deck variant: FIG_PALETTE=csail recolours every figure to the MIT CSAIL theme of the slides
+# (theme accents: orange #BA4600, gold #F0B323, grey #898D8D, dark grey #444444). The blog keeps the default.
+WARM1, WARM2, WARM3, WARM4 = "#f7f5f1", "#f1efe9", "#ece8e2", "#f1efeb"
+MINT1, MINT2, CTINT1, CTINT2 = "#eef3f1", "#f4f7f6", "#fbeee9", "#fff3ee"
+BOX_STYLE = "round"
+EVID_NAME, LABEL_NAME = "teal", "coral"
+if os.environ.get("FIG_PALETTE") == "csail":
+    TEAL, TEAL_M, TEAL_L = "#444444", "#898d8d", "#e2e2e2"
+    CORAL, CORAL_M, CORAL_L = "#ba4600", "#d98a55", "#f2d7c4"
+    SAND = "#c4c6c6"
+    BLUE_X, LILAC_X, GOLD_X = "#5e6a71", "#a9abab", "#f0b323"
+    PAPER = "#f5f5f5"
+    WARM1, WARM2, WARM3, WARM4 = "#f5f5f5", "#efefef", "#e8e8e8", "#f0f0f0"
+    MINT1, MINT2, CTINT1, CTINT2 = "#f2f2f2", "#f2f2f2", "#f7e6da", "#f7e6da"
+    BOX_STYLE = "square"
+    EVID_NAME, LABEL_NAME = "grey", "orange"
 
 plt.rcParams.update({
     "font.family": "serif", "font.serif": ["STIXGeneral", "DejaVu Serif"], "mathtext.fontset": "stix",
@@ -72,7 +90,7 @@ def canvas(w=9, h=4.2):
 
 
 def box(ax, x, y, w, h, fc="white", ec=AXIS, lw=1.3, ls="-", r=0.08, z=1):
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle=f"round,pad=0.0,rounding_size={r}", fc=fc, ec=ec,
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle=(f"round,pad=0.0,rounding_size={r}" if BOX_STYLE == "round" else "square,pad=0.0"), fc=fc, ec=ec,
                                 lw=lw, ls=ls, zorder=z))
 
 
@@ -152,7 +170,7 @@ def primer_perturbation():
         ax.text(0.3, 3.85, "A perturbation: treat the cells, then measure which genes moved.",
                 fontsize=12.5, weight="bold", color=INK)
         # drug pill
-        box(ax, 0.3, 2.6, 1.55, 0.7, fc="#fff3ee" if t > 0 else "white", ec=CORAL if t > 0 else AXIS)
+        box(ax, 0.3, 2.6, 1.55, 0.7, fc=CTINT2 if t > 0 else "white", ec=CORAL if t > 0 else AXIS)
         ax.text(1.075, 2.95, "drug: a statin", fontsize=10.5, ha="center", va="center", color=INK)
         ax.text(0.3, 2.2, "or: switch one gene off\n(a CRISPRi knockdown)", fontsize=9.5, color=INK2, va="top")
         arrow(ax, 1.95, 2.95, 2.6, 2.95, c=CORAL if t > 0 else AXIS)
@@ -220,7 +238,7 @@ def primer_brm():
         ax.text(0.45, 1.35, "text question", fontsize=10, color=INK2)
         ax.text(0.45, 0.98, "“Which disease is this variant linked to?”", fontsize=10, color=INK)
         # LLM
-        box(ax, 5.4, 1.2, 1.7, 1.6, fc="#f1efe9", ec=INK2)
+        box(ax, 5.4, 1.2, 1.7, 1.6, fc=WARM2, ec=INK2)
         ax.text(6.25, 2.15, "language\nmodel", fontsize=11.5, ha="center", va="center", weight="bold")
         # answer
         box(ax, 7.45, 1.55, 1.3, 0.9, fc="white", ec=INK2)
@@ -240,7 +258,7 @@ def primer_brm():
         ax.text(4.25, 2.82, "embedding tokens", fontsize=8.8, color=TEAL)
         ax.text(4.25, 0.9, "word tokens", fontsize=8.8, color=CORAL)
         if question:
-            ax.text(4.5, 0.25, "The open question: does the answer actually depend on the teal tokens?",
+            ax.text(4.5, 0.25, f"The open question: does the answer actually depend on the {EVID_NAME} tokens?",
                     fontsize=11.5, ha="center", color=INK, style="italic")
         return fig
 
@@ -386,7 +404,7 @@ def composition():
                 arrow(ax, 2.02, 2.2, 2.86, y, c=TEAL, lw=1.0, alpha=0.6, ms=9)
         ax.text(5.95, 3.42, "2. Composing: apply a rule", fontsize=11, color=INK, weight="bold")
         if stage >= 2:
-            box(ax, 5.9, 2.15, 2.85, 0.95, fc="#f1efe9", ec=INK2)
+            box(ax, 5.9, 2.15, 2.85, 0.95, fc=WARM2, ec=INK2)
             ax.text(6.02, 2.82, "rule:", fontsize=9.5, color=INK2)
             ax.text(6.02, 2.42, "membrane AND NOT kinase", fontsize=10.5)
             arrow(ax, 5.55, 2.25, 5.88, 2.5, c=INK2, lw=1.0, ms=9)
@@ -770,8 +788,8 @@ def takeaway():
         if short > 0:
             ax.add_patch(FancyArrowPatch((2.6, 1.68), (6.45, 1.68), connectionstyle="arc3,rad=0.33",
                                          arrowstyle="-|>", mutation_scale=16, lw=2.2, color=CORAL, alpha=short))
-            ax.text(4.5, 0.35, "Models should reason through the input (teal), but the answer is often reachable\n"
-                               "without it (coral): from names, loci, and textbook priors.", ha="center",
+            ax.text(4.5, 0.35, f"Models should reason through the input ({EVID_NAME}), but the answer is often reachable\n"
+                               f"without it ({LABEL_NAME}): from names, loci, and textbook priors.", ha="center",
                     va="center", fontsize=10.5, alpha=short)
         return fig
 

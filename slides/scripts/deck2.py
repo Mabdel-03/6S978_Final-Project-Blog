@@ -18,8 +18,12 @@ SHA = sys.argv[1] if len(sys.argv) > 1 else "SHA"
 RAW = f"https://raw.githubusercontent.com/Mabdel-03/6S978_Final-Project-Blog/{SHA}/"
 LOCAL = "/home/user/6s978_final-project-blog/"
 
-BG, INK, MUTED, TEAL, CORAL, DARK, CARD = "#FFFFFF", "#1F2937", "#6B7280", "#2F8F84", "#D4614A", "#1D2B30", "#EEF4F2"
-STRIP = "#9CA3AF"
+# MIT CSAIL theme of the deck (theme accents: orange #BA4600, gold #F0B323, grey #898D8D, dark grey #444444).
+# TEAL and CORAL keep their old names as roles: TEAL = main accent, CORAL = second accent.
+BG, INK, MUTED, TEAL, CORAL, DARK, CARD = "#FFFFFF", "#1A1A1A", "#6E7171", "#BA4600", "#BA4600", "#2D2D2D", "#F2F2F2"
+STRIP = "#898D8D"
+GOLD, CHAR = "#F0B323", "#444444"
+DK_TEXT, DK_MUTED = "#D4D4D4", "#9A9A9A"
 HFONT, BFONT = "Merriweather", "Lato"
 EMU = 914400
 IMG_BOX = (0.5, 1.42, 9.0, 3.33)
@@ -67,7 +71,7 @@ def cards(prefix, items, y=1.45, h=3.25):
     els = []
     for i, (hd, line, body, bottom) in enumerate(items):
         x = 0.5 + i * (w + gap)
-        els += [dict(id=f"{prefix}_card{i}", type="round_rect", x=x, y=y, w=w, h=h, fill=CARD),
+        els += [dict(id=f"{prefix}_card{i}", type="rect", x=x, y=y, w=w, h=h, fill=CARD),
                 dict(id=f"{prefix}_hd{i}", type="text", x=x + 0.15, y=y + 0.1, w=w - 0.3, h=0.8, text=hd, size=18,
                      bold=True, color=INK, font=HFONT)]
         if line:
@@ -121,8 +125,8 @@ content("v2_0_model", 0, 2, "The model: a DNA encoder turns letters into vectors
         "Cell2Sentence share this design; ESM3 is the protein counterpart of Evo2.",
         "A language model cannot read raw DNA well, so a biological reasoning model adds an encoder: a foundation "
         "model trained only on DNA, here Evo2. The encoder turns the letters into vectors, a projection maps them "
-        "into the language model's token space, and they sit next to the question's word tokens. Teal tokens carry "
-        "the biology, coral tokens carry the words. Our question, restated: does the answer depend on the teal "
+        "into the language model's token space, and they sit next to the question's word tokens. Dark grey tokens carry "
+        "the biology, orange tokens carry the words. Our question, restated: does the answer depend on the grey "
         "tokens? To measure that we need a task with known answers.")
 content("v2_0_task", 0, 3, "The task (KEGG): name the disease that a DNA variant contributes to",
         "slides/figures/kegg_task.png",
@@ -131,7 +135,7 @@ content("v2_0_task", 0, 3, "The task (KEGG): name the disease that a DNA variant
         "Here is one real item. The text gives the chromosome, the pathway the gene sits in, and the gene's name, "
         "then asks which disease the allele contributes to. The DNA is the two 2,048-letter windows from the "
         "previous slide. The answer is one of 37 disease names, scored by exact match over 165 variants and three "
-        "seeds. Notice the coral box: the text already names the gene, and simply answering each question text "
+        "seeds. Notice the orange box: the text already names the gene, and simply answering each question text "
         "with its most common disease scores 0.69. So how do we tell whether a model read the DNA?")
 content("v2_0_test", 0, 4, "The test: change the DNA, keep the question fixed, and see whether the answer moves",
         "slides/figures/input_tests.gif",
@@ -205,7 +209,7 @@ VERDICT = [["Method", "What it changed", "Result on KEGG"],
 content("v2_1_verdict", 1, 4, "All three methods failed on KEGG, so we asked whether KEGG could reward reading at all",
         elements=[dict(id="v2_1v_table", type="table", x=0.5, y=1.45, w=9.0, size=15, rows=VERDICT, header=True,
                        col_widths=[2.3, 3.2, 3.5], row_h=0.45, font=BFONT, color=INK),
-                  dict(id="v2_1v_card", type="round_rect", x=0.5, y=3.55, w=9.0, h=1.05, fill=CARD),
+                  dict(id="v2_1v_card", type="rect", x=0.5, y=3.55, w=9.0, h=1.05, fill=CARD),
                   dict(id="v2_1v_q", type="text", x=0.7, y=3.62, w=8.6, h=0.9, text="Before trying a fourth method: "
                        "could any method, even a perfect one, have shown a gain on this benchmark?", size=18,
                        bold=True, color=TEAL, font=HFONT)],
@@ -366,7 +370,7 @@ content("v2_4_task", 4, 0, "Our benchmark inverts the task: given a signature, n
         "Here is a real item. The model sees the 50 genes that rose most and the 50 that fell most after a drug, and "
         "picks the mechanism from 11 options. This one is fluvastatin, a statin. Statins block the enzyme HMGCR, so "
         "cells compensate by raising their cholesterol-synthesis genes, and you can see them at the top of the list. "
-        "The coral line is the one we manipulate: the drug's name can be withheld, true, or false. The 2026 THP-1 "
+        "The orange line is the one we manipulate: the drug's name can be withheld, true, or false. The 2026 THP-1 "
         "drugs were published after the models' training data, so they cannot be memorized. Before scoring any "
         "model, we check that the evidence is enough.")
 content("v2_4_knn", 4, 1, "Every question is answerable from the signature alone", "figures/knn_sufficiency.gif",
@@ -529,6 +533,11 @@ def fit(path, x, y, w, h):
     return x + (w - iw) / 2, y, iw, ih
 
 
+for _s in slides:
+    if _s.get("img"):
+        _s["img"] = "slides/figures_csail/" + _s["img"].rsplit("/", 1)[-1]
+
+
 def emu(v):
     return int(round(v * EMU))
 
@@ -571,16 +580,16 @@ def build_spec(sl):
     if k == "title":
         extra.append(bg_req(sid, DARK))
         els = [dict(id=f"{sid}_kick", type="text", x=0.7, y=1.05, w=8.6, h=0.4, text="MIT 6.S978 AI Engineering, "
-                    "final project", size=14, color="#7CC7BD", font=BFONT, bold=True),
+                    "final project", size=14, color=GOLD, font=BFONT, bold=True),
                dict(id=f"{sid}_t", type="text", x=0.7, y=1.45, w=8.6, h=1.45, text="Reading the Biology, or Reading "
                     "the Label?", size=36, bold=True, color="#FFFFFF", font=HFONT),
                dict(id=f"{sid}_sub", type="text", x=0.7, y=2.85, w=8.6, h=0.8, text="When do biological reasoning "
-                    "models use their biological input, and how would we know?", size=18, color="#C9D4D7",
+                    "models use their biological input, and how would we know?", size=18, color=DK_TEXT,
                     font=BFONT),
                dict(id=f"{sid}_auth", type="text", x=0.7, y=4.1, w=8.6, h=0.48, text="Hara Moraitaki, Lester "
                     "Heredia, Mahmoud Abdelmoneum", size=16, bold=True, color="#FFFFFF", font=BFONT),
                dict(id=f"{sid}_date", type="text", x=0.7, y=4.55, w=8.6, h=0.4, text="December 9, 2026", size=14,
-                    color="#8FA0A6", font=BFONT)]
+                    color=DK_MUTED, font=BFONT)]
     elif k == "contents":
         extra.append(bg_req(sid, BG))
         left = [f"Part {i}     {n}" for i, (n, _) in enumerate(PARTS)]
@@ -598,25 +607,25 @@ def build_spec(sl):
         extra.append(bg_req(sid, DARK))
         lines = [f"{i}   {n}" for i, (n, _) in enumerate(PARTS)]
         els = [dict(id=f"{sid}_p", type="text", x=0.6, y=0.95, w=4.4, h=0.4, text=f"Part {p} of 5", size=15,
-                    bold=True, color="#7CC7BD", font=BFONT),
+                    bold=True, color=GOLD, font=BFONT),
                dict(id=f"{sid}_t", type="text", x=0.6, y=1.35, w=4.4, h=1.8, text=PARTS[p][0], size=26, bold=True,
                     color="#FFFFFF", font=HFONT),
                dict(id=f"{sid}_s", type="text", x=0.6, y=3.2, w=4.4, h=1.4, text=PARTS[p][1], size=16,
-                    color="#C9D4D7", font=BFONT),
+                    color=DK_TEXT, font=BFONT),
                dict(id=f"{sid}_list", type="text", x=5.3, y=1.0, w=4.2, h=3.6, text="\n".join(lines), size=14,
-                    color="#7E9096", font=BFONT, space_below=8)]
+                    color=DK_MUTED, font=BFONT, space_below=8)]
         start = sum(len(l) + 1 for l in lines[:p])
         extra.append(style_range(f"{sid}_list", start, start + len(lines[p]), {"bold": True, "foregroundColor": {
             "opaqueColor": {"rgbColor": rgb("#FFFFFF")}}}, "bold,foregroundColor"))
         extra.append(style_range(f"{sid}_list", start, start + 1, {"foregroundColor": {"opaqueColor": {
-            "rgbColor": rgb("#7CC7BD")}}}, "foregroundColor"))
+            "rgbColor": rgb(GOLD)}}}, "foregroundColor"))
     elif k == "end":
         extra.append(bg_req(sid, DARK))
         els = [dict(id=f"{sid}_t", type="text", x=0.7, y=1.3, w=8.6, h=0.9, text="Thank you. Questions?",
                     size=34, bold=True, color="#FFFFFF", font=HFONT),
                dict(id=f"{sid}_b", type="text", x=0.7, y=2.5, w=8.6, h=1.3,
                     text="Blog post: mabdel-03.github.io/6S978_Final-Project-Blog\n"
-                         "Code: github.com/Mabdel-03/6S978-Project", size=16, color="#C9D4D7", font=BFONT,
+                         "Code: github.com/Mabdel-03/6S978-Project", size=16, color=DK_TEXT, font=BFONT,
                     space_below=8),
                dict(id=f"{sid}_a", type="text", x=0.7, y=4.15, w=8.6, h=0.4, text="Hara Moraitaki, Lester Heredia, "
                     "Mahmoud Abdelmoneum", size=15, bold=True, color="#FFFFFF", font=BFONT)]
@@ -639,8 +648,8 @@ def build_spec(sl):
         if sid == "v2_5_status":
             for i, (g, w, st) in enumerate(GATES):
                 r, c = divmod(i, 5)
-                fill = {"pass": "#DCEFEC", "blocked": "#F8DDD5", "next": "#ECECEC"}[st]
-                col = {"pass": TEAL, "blocked": CORAL, "next": MUTED}[st]
+                fill = {"pass": "#F2F2F2", "blocked": "#F6E1D3", "next": "#FDF0CF"}[st]
+                col = {"pass": CHAR, "blocked": TEAL, "next": "#8A6A00"}[st]
                 extra.append({"updateTableCellProperties": {"objectId": "v2_5g_table", "tableRange": {
                     "location": {"rowIndex": r, "columnIndex": c}, "rowSpan": 1, "columnSpan": 1},
                     "tableCellProperties": {"tableCellBackgroundFill": {"solidFill": {"color": {"rgbColor": rgb(

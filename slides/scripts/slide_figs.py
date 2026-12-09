@@ -1,4 +1,5 @@
 """Slide figures for the 6.S978 final presentation, in the blog's house style."""
+import os
 import sys
 from pathlib import Path
 
@@ -18,6 +19,23 @@ CORAL, CORAL_M, CORAL_L = "#d4614a", "#ee9479", "#f6c9ba"
 SAND = "#d9d1c7"
 BLUE_X, LILAC_X, GOLD_X = "#7ea9dc", "#b49fd8", "#e2b45c"
 INK, INK2, GRID, AXIS, PAPER = "#1f1f1f", "#5c5c5c", "#e6e6e6", "#bdbdbd", "#faf8f5"
+
+# Talk deck variant: FIG_PALETTE=csail recolours every figure to the MIT CSAIL theme of the slides
+# (theme accents: orange #BA4600, gold #F0B323, grey #898D8D, dark grey #444444). The blog keeps the default.
+WARM1, WARM2, WARM3, WARM4 = "#f7f5f1", "#f1efe9", "#ece8e2", "#f1efeb"
+MINT1, MINT2, CTINT1, CTINT2 = "#eef3f1", "#f4f7f6", "#fbeee9", "#fff3ee"
+BOX_STYLE = "round"
+EVID_NAME, LABEL_NAME = "teal", "coral"
+if os.environ.get("FIG_PALETTE") == "csail":
+    TEAL, TEAL_M, TEAL_L = "#444444", "#898d8d", "#e2e2e2"
+    CORAL, CORAL_M, CORAL_L = "#ba4600", "#d98a55", "#f2d7c4"
+    SAND = "#c4c6c6"
+    BLUE_X, LILAC_X, GOLD_X = "#5e6a71", "#a9abab", "#f0b323"
+    PAPER = "#f5f5f5"
+    WARM1, WARM2, WARM3, WARM4 = "#f5f5f5", "#efefef", "#e8e8e8", "#f0f0f0"
+    MINT1, MINT2, CTINT1, CTINT2 = "#f2f2f2", "#f2f2f2", "#f7e6da", "#f7e6da"
+    BOX_STYLE = "square"
+    EVID_NAME, LABEL_NAME = "grey", "orange"
 
 plt.rcParams.update({
     "font.family": "serif", "font.serif": ["STIXGeneral", "DejaVu Serif"], "mathtext.fontset": "stix",
@@ -63,7 +81,7 @@ def canvas(w=9, h=4.2):
 
 
 def box(ax, x, y, w, h, fc="white", ec=AXIS, lw=1.3, ls="-", r=0.08, z=1):
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle=f"round,pad=0.0,rounding_size={r}", fc=fc, ec=ec,
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle=(f"round,pad=0.0,rounding_size={r}" if BOX_STYLE == "round" else "square,pad=0.0"), fc=fc, ec=ec,
                                 lw=lw, ls=ls, zorder=z))
 
 
@@ -162,7 +180,7 @@ def rlm():
         fig, ax = canvas(9, 4.2)
         ax.text(0.25, 3.9, "A recursive LM keeps the prompt in a Python REPL and queries its parts",
                 fontsize=13, weight="bold", color=INK)
-        box(ax, 0.25, 0.55, 5.0, 3.0, fc="#f7f5f1", ec=AXIS)
+        box(ax, 0.25, 0.55, 5.0, 3.0, fc=WARM1, ec=AXIS)
         ax.text(0.45, 3.25, "REPL (prompt stored as variable ctx)", fontsize=10, color=INK2)
         y = 2.85
         for i, (c, out) in enumerate(code[:n_lines]):
@@ -314,12 +332,12 @@ def forward_inverse():
         y1, y2 = 2.75, 1.05
         ax.text(0.25, y1 + 0.65, "forward: perturbation prediction", fontsize=11.5, weight="bold", color=INK,
                 alpha=a1)
-        cell(ax, 0.9, y1, "#eef3f1", "control cell")
+        cell(ax, 0.9, y1, MINT1, "control cell")
         ax.text(1.65, y1 - 0.05, "+", fontsize=18, color=INK, alpha=a1)
         box(ax, 2.0, y1 - 0.3, 1.9, 0.6, fc="white", ec=CORAL)
         ax.text(2.95, y1, "knock down gene G\nor add drug D", ha="center", va="center", fontsize=9.5, color=INK)
         arrow(ax, 4.0, y1, 4.8, y1)
-        box(ax, 4.85, y1 - 0.3, 1.2, 0.6, fc="#f7f5f1", ec=INK2)
+        box(ax, 4.85, y1 - 0.3, 1.2, 0.6, fc=WARM1, ec=INK2)
         ax.text(5.45, y1, "model", ha="center", va="center", fontsize=10.5)
         arrow(ax, 6.1, y1, 6.8, y1)
         sig(ax, 6.9, y1)
@@ -330,7 +348,7 @@ def forward_inverse():
         sig(ax, 0.5, y2)
         ax.text(1.1, y2 - 0.75, "observed signature", ha="center", fontsize=9.5, color=INK2, alpha=a2)
         arrow(ax, 1.9, y2, 4.8, y2)
-        box(ax, 4.85, y2 - 0.3, 1.2, 0.6, fc="#f7f5f1", ec=INK2)
+        box(ax, 4.85, y2 - 0.3, 1.2, 0.6, fc=WARM1, ec=INK2)
         ax.text(5.45, y2, "model", ha="center", va="center", fontsize=10.5)
         arrow(ax, 6.1, y2, 6.8, y2)
         box(ax, 6.85, y2 - 0.3, 1.95, 0.6, fc="white", ec=TEAL)
@@ -367,7 +385,7 @@ def cell_sentence():
             ax.text(bx + j * 0.42 + 0.16, by - 0.08, genes[i], rotation=60, ha="right", va="top", fontsize=8.5)
         if stage >= 1:
             arrow(ax, 3.0, 2.0, 3.5, 2.0)
-            box(ax, 3.55, 1.25, 2.55, 1.6, fc="#f7f5f1", ec=AXIS)
+            box(ax, 3.55, 1.25, 2.55, 1.6, fc=WARM1, ec=AXIS)
             ax.text(3.7, 2.62, "Source:", fontsize=9.5, color=INK2)
             ax.text(3.7, 2.3, "MALAT1 TMSB4X RPL13\nACTB FTL GAPDH ...", fontsize=9.5, va="top", **MONO)
             ax.text(3.7, 1.62, "Gene knockdown: <gene\ndescription>   Target:", fontsize=9.2, va="top",
@@ -470,7 +488,7 @@ def bio_vs_base():
 def inverse_benchmark():
     """The inverse benchmark and its four sources (blog 5; main benchmark/README.md)."""
     fig, ax = canvas(9, 4.2)
-    box(ax, 0.25, 1.55, 2.9, 2.3, fc="#f7f5f1", ec=AXIS)
+    box(ax, 0.25, 1.55, 2.9, 2.3, fc=WARM1, ec=AXIS)
     ax.text(0.4, 3.55, "Compound: (hidden / true / false)", fontsize=9.8, color=CORAL)
     ax.text(0.4, 3.15, "Up-regulated (top 50):", fontsize=9.5, color=INK2)
     ax.text(0.4, 2.88, "INSIG1 HMGCR SQLE LDLR ...", fontsize=9.3, color=TEAL, **MONO)
@@ -554,7 +572,7 @@ def tracks():
           "e.g. effect of do(A = 0)\non E through 3 edges")]
     for i, (n, ids, s, m, e) in enumerate(T):
         x = 0.25 + i * 2.2
-        box(ax, x, 0.35, 2.05, 3.55, fc=TEAL_L if i == 3 else "#f4f7f6", ec="none")
+        box(ax, x, 0.35, 2.05, 3.55, fc=TEAL_L if i == 3 else MINT2, ec="none")
         ax.text(x + 0.15, 3.55, n, fontsize=13.5, weight="bold")
         ax.text(x + 0.15, 3.25, ids, fontsize=9.5, color=INK2)
         ax.text(x + 0.15, 2.95, s, fontsize=10, va="top", linespacing=1.3)
@@ -621,7 +639,7 @@ def circuit():
 # Added after feedback (2026-12-08): every part opens with a global view, and every task is shown as an input/output
 # pair. These figures are 9 x 3.35 in, the slide's image area, so they display at full size.
 W2, H2 = 9, 3.35
-GREYBOX = "#f7f5f1"
+GREYBOX = WARM1
 
 
 def head(ax, x, y, text, col=TEAL, size=11.5):
@@ -722,7 +740,7 @@ def dna_variant():
                 "is about 64 million letters.", fontsize=10.8, color=INK, va="top")
         y = 2.55
         ax.add_patch(FancyBboxPatch((x0, y), x1 - x0, 0.28, boxstyle="round,pad=0,rounding_size=0.14",
-                                    fc="#ece8e2", ec=INK2, lw=1))
+                                    fc=WARM3, ec=INK2, lw=1))
         rng = np.random.default_rng(3)
         xs = np.sort(rng.uniform(x0 + 0.2, x1 - 0.2, 22))
         for xx in xs:
@@ -800,7 +818,7 @@ def kegg_task():
     ax.text(6.5, 2.15, "one of 37 disease names", fontsize=10.2, color=INK, va="top")
     ax.text(6.5, 1.85, "scored by exact match:\n165 variants x 3 seeds", fontsize=10.2, color=INK2, va="top",
             linespacing=1.25)
-    box(ax, 6.35, 0.08, 2.55, 1.07, fc="#fbeee9", ec="none")
+    box(ax, 6.35, 0.08, 2.55, 1.07, fc=CTINT1, ec="none")
     ax.text(6.48, 1.03, "The text already names\nthe gene. Answering each\nquestion text with its most\n"
             "common disease scores 0.69.", fontsize=10, color=CORAL, va="top", linespacing=1.25)
     save_static(fig, "kegg_task.png")
@@ -859,7 +877,7 @@ def perturbqa_task():
     for r in range(7):
         for c in range(10):
             u = rng.uniform()
-            col = TEAL if u < 0.05 else (CORAL if u < 0.09 else "#f1efeb")
+            col = TEAL if u < 0.05 else (CORAL if u < 0.09 else WARM4)
             ax.add_patch(Rectangle((mx + c * cw, my + r * ch), cw - 0.03, ch - 0.03, fc=col, ec="none"))
     ax.text(mx - 0.1, my + 3.5 * ch, "knock-\ndown P", fontsize=9.5, color=INK2, ha="right", va="center")
     ax.text(mx + 5 * cw, my - 0.08, "gene G", fontsize=9.5, color=INK2, ha="center", va="top")
@@ -975,8 +993,8 @@ def inverse_task():
     lines(ax, 6.08, 2.85, ["CLASS: H", "COMPOUND: <a guess>", "MECHANISM: <one", "  sentence>"], size=9.8, dy=0.22)
     ax.text(6.08, 1.95, "Gold: H. The drug is fluvastatin,\na statin. Statins block HMGCR, so\ncells raise their "
             "cholesterol\nsynthesis genes (HMGCR, SQLE).", fontsize=9.4, color=INK2, va="top", linespacing=1.22)
-    box(ax, 5.95, 0.08, 2.95, 0.88, fc="#fbeee9", ec="none")
-    ax.text(6.08, 0.88, "We vary only the coral line:\nwithheld, the true name, or a false\nname, e.g. "
+    box(ax, 5.95, 0.08, 2.95, 0.88, fc=CTINT1, ec="none")
+    ax.text(6.08, 0.88, f"We vary only the {LABEL_NAME} line:\nwithheld, the true name, or a false\nname, e.g. "
             "\"Docetaxel\" (class B).", fontsize=9.6, color=CORAL, va="top", linespacing=1.22)
     save_static(fig, "inverse_task.png")
 
@@ -1005,7 +1023,7 @@ def kd_task():
     head(ax, 6.18, 3.18, "OUTPUT")
     lines(ax, 6.18, 2.85, ["CLASS: <letter>", "MECHANISM: <one", "  sentence: how loss", "  of this complex's",
                            "  function produces", "  these changes>"], size=9.6, dy=0.2)
-    box(ax, 6.05, 0.08, 2.85, 1.32, fc="#fbeee9", ec="none")
+    box(ax, 6.05, 0.08, 2.85, 1.32, fc=CTINT1, ec="none")
     ax.text(6.18, 1.3, "Masked: the knocked-down gene\nand every gene of every\ncandidate complex (1,856) are\n"
             "removed, so the lists cannot\nname the answer.", fontsize=9.6, color=CORAL, va="top", linespacing=1.22)
     save_static(fig, "kd_task.png")
@@ -1024,7 +1042,7 @@ def tracks2():
           "after do(A = 0), does E\ngo up or down?")]
     for i, (n, ids, inp, out, e) in enumerate(T):
         x = 0.1 + i * 2.23
-        box(ax, x, 0.08, 2.1, 3.2, fc=TEAL_L if i == 3 else "#f4f7f6", ec="none")
+        box(ax, x, 0.08, 2.1, 3.2, fc=TEAL_L if i == 3 else MINT2, ec="none")
         ax.text(x + 0.13, 3.15, n, fontsize=13, weight="bold", va="top")
         ax.text(x + 0.13, 2.8, ids, fontsize=9.5, color=INK2, va="top")
         ax.text(x + 0.13, 2.5, "input", fontsize=9.5, color=INK2, va="top", weight="bold")
