@@ -230,3 +230,15 @@ Items 1 to 4 are the four unverifiable rows. Items 5 and 6 are flagged for a che
    and no file states it in words. It is listed as verified (derived) above, but a teammate should confirm it.
 6. Licences for LINCS L1000, the Drug Repurposing Hub and KEGG. They are not recorded in the repository, so the
    appendix makes no licence claim for them.
+
+## Merged from Lester's commit 93223d1 (2026-12-09)
+
+Merged into this branch. These numbers are taken as written by Lester and were not independently re-traced:
+Sonnet tool loop with sample-sheet framing on drugs (code execution 0.12 to 0.55, following 0.90 to 0.07); programmatic
+verifier plus claim framing plus balanced examples for Sonnet (retrieval discrimination 0.92 to 0.94, following 0.13 to
+0.17, rationalization 0.00); explicit conflict flag (0.00 for Opus and Sonnet); GO-BP terms (0.771 LOOCV; Sonnet evidence
+sensitivity +0.30 to -0.09); reasoning tokens (rationalization 0.48 to 0.71 for Qwen3.8-27B); rephrased drug question
+(Sonnet 0.87 to 1.00, Llama-3.3-70B 0.79 to 0.91); sample-sheet notes (0.11 to 0.30); cross-family judges (n = 558,
+kappa 0.974 to 0.989; direction flags 0.0 to 0.2% vs 16.8%). His knockdown paragraph's older numbers (frontier
+"69 to 96%", gpt-oss tool 0.86/0.12) were superseded by the gene track v2 text already on this branch (0.95 to 0.96;
+0.84/0.13 over three samples). The "97%" judge figure stays removed (see above).
