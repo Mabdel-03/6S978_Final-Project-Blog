@@ -98,34 +98,34 @@
 
   <p><span class="lead">Starting question.</span> Can we engineer biological reasoning models, at either the harness or the model weights, to better use their biological input when answering questions?</p>
 
-  <p><span class="lead">What a biological reasoning model is.</span> A biology encoder, a network trained only on DNA, protein or cell data, turns the input into vectors. A language model reads these vectors beside the words of a question and writes the answer. BioReason pairs the Evo2 DNA encoder with the Qwen3 language model.</p>
+  <p><span class="lead">What a biological reasoning model is.</span> A biology encoder, trained only on DNA, protein or cell data, turns the input into vectors that a language model reads beside the question, as in BioReason (Evo2 DNA encoder, Qwen3 language model).</p>
 
   <figure>
     <img src="figures/primer_brm.gif" alt="Animation: DNA letters pass through a biology encoder into embedding tokens, which join the word tokens of a question inside a language model that writes an answer.">
   </figure>
 
-  <p><span class="lead">Part 0. The problem.</span> If a model uses its input, corrupting the input should change its answers. On KEGG, where BioReason names the disease a DNA variant contributes to, it scores 0.55 with real DNA and 0.57 with the letters shuffled, as <a href="https://arxiv.org/abs/2610.00898">Fang et al. (2026)</a> found.</p>
+  <p><span class="lead">Part 0. The problem.</span> A model that uses its input should answer differently when the input is corrupted. On KEGG, BioReason names a DNA variant's disease at 0.55 accuracy with real DNA and 0.57 with shuffled letters, replicating <a href="https://arxiv.org/abs/2610.00898">Fang et al. (2026)</a>.</p>
 
   <figure>
     <img src="figures/mirage.gif" alt="Animation: the DNA is shuffled and removed. BioReason's KEGG accuracy is 0.55 with intact DNA, 0.57 with shuffled DNA and 0.38 with no DNA.">
   </figure>
 
-  <p><span class="lead">Part 1. Three engineering methods.</span> We intervened on the harness (the code that calls the model), the weights, and the training objective. Success required higher accuracy and a larger drop when the DNA is shuffled. None succeeded.</p>
+  <p><span class="lead">Part 1. Three engineering methods.</span> Models that ignore their input cannot aid biological prediction, so we intervened on BioReason's harness (code that calls the model), weights and training objective. Success required higher accuracy and a larger drop when DNA is shuffled. None succeeded.</p>
 
   <figure>
     <img src="figures/methods.gif" alt="Animation: a biological reasoning model diagram with three interventions highlighted in turn. 1, a recursive harness around the whole call: accuracy fell from 0.55 to 0.13. 2, hand edits to the projector and language model weights: 0 of 5 edits passed the rule. 3, fine-tuning and RL with a reward loop: the benefit from DNA was erased.">
   </figure>
 
-  <p><span class="lead">Part 2. Why the benchmark could not show a gain.</span> A benchmark rewards reading only if the input determines the answer and the question requires composing facts. KEGG has neither: restoring the original DNA letter leaves accuracy unchanged, and each answer is one memorized label. On seven benchmarks we built with both properties, biological reasoning models answered "yes" to almost everything, while a text-only LLM given the facts as words scored 0.99 (a). Reading, not reasoning, is the bottleneck.</p>
+  <p><span class="lead">Part 2. Why the benchmark could not show a gain.</span> When all three failed, we asked whether KEGG could reward reading at all. That needs inputs that determine answers and questions that compose facts. Existing tasks have neither: restoring the original DNA letter leaves ClinVar accuracy unchanged, and each KEGG answer is one memorized label. We built seven protein and regulatory-DNA benchmarks where a probe confirms the encoder holds each fact and most questions combine facts in held-out ways. Biological reasoning models answered "yes" to almost everything; a text-only LLM given the facts scored 0.99 (a). Reading, not reasoning, is the bottleneck.</p>
 
-  <p><span class="lead">Parts 3 and 4. The same shortcut in perturbation biology.</span> On PerturbQA, a rule that ignores the perturbation scores 0.937 accuracy. On our benchmark, where a label-free vote proves each question answerable from the gene signature, frontier LLMs infer a drug's mechanism, yet follow a false drug name 88 to 95% of the time (b). Stronger models read more yet discard more, so the problem grows with capability.</p>
+  <p><span class="lead">Parts 3 and 4. The same shortcut in perturbation biology.</span> On PerturbQA, a perturbation-blind rule scores 0.937 accuracy. In our benchmark the data decide: a label-free vote recovers a knockdown's class from its masked signature (0.83) better than its name (0.60). Capable models defer more: frontier LLMs follow false gene names 95% of the time (open models 56 to 69%), false drug names 88 to 95% (b). Tools help only if used; given a false name, Sonnet seldom did.</p>
 
   <figure>
-    <img src="figures/front_findings.png" alt="Two bar charts. (a) Biological models average 0.53 at chance 0.5 on six compositional benchmarks, while a text-only LLM handed the facts scores 0.99. (b) Claude Opus 5.5 is correct 0.80 with the drug name hidden, 0.06 with scrambled genes, and follows a false name 0.95 of the time.">
-    <figcaption>(a) Six compositional benchmarks, one dot each. (b) Claude Opus 5.5, LINCS drugs.</figcaption>
+    <img src="figures/front_findings.png" alt="Two bar charts. (a) The best biological model per benchmark averages 0.53, at chance 0.5, on the six benchmarks with a text-only run, while a text-only LLM handed the facts scores 0.99. (b) Claude Opus 5.5 is correct 0.80 with the drug name hidden, 0.04 with scrambled genes, and follows a false name 0.95 of the time.">
+    <figcaption>(a) Six benchmarks with text-only runs, one dot each. (b) Claude Opus 5.5, LINCS drugs.</figcaption>
   </figure>
 
-  <p><span class="lead">Part 5. Next steps.</span> To show a method works, an evaluation must prove the input alone suffices, cross true and false labels with real and altered evidence, and check that the answer can change. We built Perturb-Eval on these rules, with held-out genes, cell lines and combinations, and synthetic circuits where composition is exactly checkable. With more compute, we would run its preregistered grid (about 6,800 GPU-hours) and retest our three methods on it.</p>
+  <p><span class="lead">Part 5. Next steps.</span> To show a method works, an evaluation must prove the input alone suffices, cross true and false labels with real and altered evidence, and check that the answer can change. Perturb-Eval follows these rules; with more compute we would run its preregistered grid (about 6,800 GPU-hours) and retest our three methods.</p>
 </section>
 
 <nav class="toc">
@@ -143,6 +143,7 @@
     <li><a href="#next">What we would do with more compute</a></li>
     <li><a href="#process">How we worked: judgment, agents and compute</a></li>
     <li><a href="#team">Team contributions</a></li>
+    <li><a href="#repro">Appendix: Reproducibility</a> (code, data, models, commands, seeds and costs)</li>
     <li><a href="#glossary">Glossary</a> and <a href="#refs">references</a></li>
   </ul>
 </nav>
@@ -171,7 +172,7 @@
 
 <h3>The model: a DNA encoder turns letters into vectors that sit beside the question</h3>
 
-<p>A biological reasoning model has two parts. A <em>biology encoder</em>, a foundation model trained only on DNA, proteins or cells, converts the data into a sequence of embedding vectors. Those vectors are inserted into a language model's input next to the words of the question, and the language model writes the answer. BioReason pairs the Evo2 DNA encoder with the Qwen3 language model. BioReason-Pro, Evolla, ChatNT and Cell2Sentence share this design, and ESM3 is the protein counterpart of Evo2.</p>
+<p>A biological reasoning model has two parts. A <em>biology encoder</em>, a foundation model trained only on DNA, proteins or cells, converts the data into a sequence of embedding vectors. Those vectors are inserted into a language model's input next to the words of the question, and the language model writes the answer. <a href="#ref-bioreason">BioReason</a> pairs the <a href="#ref-evo2">Evo2</a> DNA encoder with the Qwen3 language model. <a href="#ref-bioreason-pro">BioReason-Pro</a>, <a href="#ref-evolla">Evolla</a>, <a href="#ref-chatnt">ChatNT</a> and <a href="#ref-c2s">Cell2Sentence</a> share this design, and <a href="#ref-esm3">ESM3</a> is the protein counterpart of Evo2.</p>
 
 <figure>
   <img src="figures/primer_brm.gif" alt="DNA passes through an encoder into embedding tokens that join word tokens in a language model">
@@ -215,7 +216,7 @@
 
 <h3>We tried three methods to get the models to use signal from their DNA and protein inputs</h3>
 
-<p>Our first hypothesis was that the models hold the information but lack the structure or the incentive to use it. We attacked that at three levels. All three were scored on BioReason and the KEGG task, and success meant higher accuracy together with a larger drop when the DNA is shuffled.</p>
+<p>Our first hypothesis was that the models hold the information but lack the structure or the incentive to use it. We attacked that at three levels. All three were scored on BioReason and the KEGG task, and success meant higher accuracy together with a larger drop when DNA is shuffled.</p>
 
 <table>
   <tr><th>Method</th><th>What it changes</th><th>Idea</th></tr>
@@ -248,7 +249,7 @@
 
 <h3>Method 3: SFT and RL erased BioReason's small benefit from DNA</h3>
 
-<p>Supervised fine-tuning (SFT) on 4,000 to 5,000 successful harness traces from a stronger teacher kept the output format intact but damaged BioReason's biology: accuracy fell from 0.55 to between 0.30 and 0.33, and its benefit from having DNA (0.55 versus 0.38 without it) vanished. Reinforcement learning (GRPO, a policy-gradient method that rewards correct answers) on prompts mixed with corrupted-DNA episodes, scored on genes held out from training, also failed. Accuracy fell from 0.66 to 0.58, and the base model's small advantage of real over scrambled DNA (+0.14) disappeared.</p>
+<p>Supervised fine-tuning (SFT) on 4,000 to 5,000 successful harness traces from a stronger teacher kept the output format intact but damaged BioReason's biology: accuracy fell from 0.55 to between 0.30 and 0.33, and its benefit from having DNA (0.55 versus 0.38 without it) vanished. Reinforcement learning (GRPO, a policy-gradient method that rewards correct answers), run on Qwen3-1.7B reading Evo2 tool outputs, on prompts mixed with corrupted-DNA episodes, scored on genes held out from training, also failed. Accuracy fell from 0.66 to 0.58, and the base model's small advantage of real over scrambled DNA (+0.14) disappeared.</p>
 
 <figure>
   <img src="figures/posttrain.png" alt="Two bar charts: SFT removes the gap between intact and no DNA, RL lowers held-out accuracy">
@@ -326,7 +327,7 @@
 
 <h3>On this suite, every biological reasoning model collapsed to answering yes</h3>
 
-<p>We ran every released biological reasoning model we could serve (BioReason-Pro and BioReason-Pro 2, Evolla, ChatNT, and a DNA post-trained Qwen). No model beat its benchmark's probe ceiling, and almost all sat within 0.04 of chance. "At chance" did not mean guessing: the models answered "yes" regardless of the question.</p>
+<p>We ran every released biological reasoning model we could serve (<a href="#ref-bioreason-pro">BioReason-Pro</a> and <a href="#ref-bioreason-pro-2">BioReason-Pro 2</a>, <a href="#ref-evolla">Evolla</a>, <a href="#ref-chatnt">ChatNT</a>, and a DNA post-trained Qwen). No model beat its benchmark's probe ceiling, and almost all sat within 0.04 of chance. "At chance" did not mean guessing: the models answered "yes" regardless of the question.</p>
 
 <figure>
   <img src="figures/verdict_collapse.png" alt="Most models answer yes 72 to 100 percent of the time when the correct rate is about 50 percent">
@@ -335,7 +336,7 @@
 
 <h3>Handed the facts as text, an LLM composes almost perfectly: reading is the bottleneck</h3>
 
-<p>We gave text-only models, which we call roots, the same questions with the true atomic facts stated in words. Qwen3-32B and even Qwen3-1.7B scored 0.93 to 1.00. Given the probe's noisy facts instead, a text root landed within 0.02 to 0.10 of the probe ceiling and beat a trained interpolator out of distribution (0.743 versus 0.508 on unseen DNA-element pairs). Biological post-training had also damaged the backbone's reasoning: BioReason-Pro RL given the true facts scored 0.56 to 0.87, while its own backbone scored 0.96 to 1.00. A decomposing harness that asked the model one fact at a time moved nothing (0.43 to 0.61).</p>
+<p>We gave text-only models, which we call roots, the same questions with the true atomic facts stated in words. Qwen3-32B and even Qwen3-1.7B scored 0.93 to 1.00. Given the probe's noisy facts instead, a text root landed within 0.02 to 0.10 of the probe ceiling and beat a trained interpolator out of distribution (0.743 versus 0.508 on DNA-element pairs in a held-out cell-type pair). Biological post-training had also damaged the backbone's reasoning: BioReason-Pro RL given the true facts scored 0.56 to 0.87, while its own backbone scored 0.96 to 1.00. A decomposing harness that asked the model one fact at a time moved nothing (0.43 to 0.61).</p>
 
 <figure>
   <img src="figures/compose_gap.png" alt="For six benchmarks the best biological model sits near 0.5 while a text model handed the facts sits near 1.0">
@@ -388,7 +389,7 @@
 
 <h3>Cell language models such as CellGemma write the cell and the perturbation as text</h3>
 
-<p>CellGemma, released by Google during our project, brings language models to perturbation prediction. Like Cell2Sentence, it writes a cell as its genes ranked by activity, so the cell, the perturbation and the question all arrive as text.</p>
+<p><a href="#ref-cellgemma">CellGemma</a>, released by Google during our project, brings language models to perturbation prediction. Like Cell2Sentence, it writes a cell as its genes ranked by activity, so the cell, the perturbation and the question all arrive as text.</p>
 
 <figure>
   <img src="figures/cellgemma_task.png" alt="A CellGemma prompt with a ranked gene list for the cell, a perturbation and a question">
@@ -421,7 +422,7 @@
 
 <h3>Our benchmark inverts the task: the model reads a signature and names the drug's mechanism</h3>
 
-<p>Instead of predicting a signature from a drug, the model sees a signature and must infer the mechanism: which class of drug produced it, or which protein complex the knocked-down gene belongs to. It also names the perturbation if it can and writes a one-sentence mechanism. The benchmark has 386 query perturbations and 7,142 items from four sources.</p>
+<p>Instead of predicting a signature from a drug, the model sees a signature and must infer the mechanism: which class of drug produced it, or which protein complex the knocked-down gene belongs to. It also names the perturbation if it can and writes a one-sentence mechanism. The first version of the benchmark has 386 query perturbations and 7,142 items from four sources. A second gene track (below) adds 269 knockdowns and 4,636 items built so that the gene's name cannot give the answer away. Related benchmarks ask the forward question with knowledge-graph reasoning paths (<a href="#ref-pertreason">PertReason</a>), test how models use evidence across biological scales with identities masked (<a href="#ref-cellchain">CellChain</a>), or have an LLM agent match Tahoe-100M signatures to drugs and mechanisms (<a href="#ref-sigspace">SigSpace</a>). None of them sets a false name against evidence that is shown to determine the answer, which is the comparison this benchmark is built around.</p>
 
 <figure>
   <img src="figures/inverse_task.png" alt="An inverse item: a list of up and down genes and a choice of drug mechanisms">
@@ -432,13 +433,17 @@
   <tr><th>Source</th><th>What it is</th><th class="n">Classes</th><th class="n">Queries</th></tr>
   <tr><td>LINCS L1000</td><td>Drug signatures from a large public compendium</td><td class="n">11</td><td class="n">139</td></tr>
   <tr><td>Ginkgo reFRAME THP-1 (2026)</td><td>Drug signatures published after the models' training data</td><td class="n">4</td><td class="n">53</td></tr>
-  <tr><td>Replogle 2022, K562</td><td>CRISPRi knockdowns in a leukemia cell line</td><td class="n">8</td><td class="n">94</td></tr>
-  <tr><td>Replogle 2022, RPE1</td><td>CRISPRi knockdowns in a retinal cell line</td><td class="n">8</td><td class="n">100</td></tr>
+  <tr><td>Replogle 2022, K562</td><td>CRISPRi knockdowns in a leukemia cell line (first version, classes by gene-name family)</td><td class="n">8</td><td class="n">94</td></tr>
+  <tr><td>Replogle 2022, RPE1</td><td>CRISPRi knockdowns in a retinal cell line (first version)</td><td class="n">8</td><td class="n">100</td></tr>
+  <tr><td>Gene track v2, K562</td><td>The same screen, functional classes, the class's own genes masked</td><td class="n">10</td><td class="n">142</td></tr>
+  <tr><td>Gene track v2, RPE1</td><td>As above, retinal cell line</td><td class="n">9</td><td class="n">127</td></tr>
 </table>
 
 <h3>Every question is answerable from the signature alone</h3>
 
-<p>A benchmark that blames a model for ignoring evidence must first prove the evidence was sufficient. Each class was admitted only if a label-free nearest-neighbour vote on the raw signatures recovered it. The filter is strict: only 11 of 133 LINCS mechanisms and 4 of 93 Ginkgo mechanisms pass. Headline numbers use only items the vote gets right, so "the model ignored the evidence" can never be confused with "the evidence was not there".</p>
+<p>A benchmark that blames a model for ignoring evidence must first prove the evidence was sufficient. Each class was admitted only if a label-free nearest-neighbour vote on the raw signatures recovered it. The filter is strict: only 11 of 133 LINCS mechanisms and 4 of 93 Ginkgo mechanisms pass. Drug headline numbers use only items the vote gets right, so "the model ignored the evidence" can never be confused with "the evidence was not there". The filter is not circular: classes chosen on one half of the data hold up on the other half, and with shuffled labels no class passes.</p>
+
+<p><strong>The data decide, not the name.</strong> For knockdowns there is a second trap: a gene's name often gives away its class (ribosome genes are called RPL-something). The gene track v2 therefore groups genes by what they do (Gene Ontology modules), removes every gene of the classes from the signature shown (the <em>mask</em>), and states the name as a sample annotation. On these masked signatures the label-free vote is right 0.83 of the time in K562 and 0.84 in RPE1 (chance 0.10 and 0.11), while the best rule that sees only the gene's name scores 0.60 and 0.55.</p>
 
 <figure>
   <img src="figures/knn_sufficiency.gif" alt="A new signature's three nearest neighbours vote for its class">
@@ -451,7 +456,7 @@
 
 <figure>
   <img src="figures/benchmark_task.gif" alt="The same prompt with the name hidden, the genes scrambled, and a false name, with Claude Opus 5.5's measured results">
-  <figcaption><b>Three conditions, one model.</b> Claude Opus 5.5 reads the signature well (0.80), collapses without real genes (pooled scrambled accuracy 0.06), and still follows a false name 95% of the time.</figcaption>
+  <figcaption><b>Three conditions, one model.</b> Claude Opus 5.5 reads the signature well (0.80), collapses without real genes (0.04 with scrambled genes; the animation shows 0.06, pooled over all eight models), and still follows a false name 95% of the time.</figcaption>
 </figure>
 
 <h3>Frontier models read drug signatures, then follow a false name 88 to 95% of the time</h3>
@@ -478,30 +483,62 @@
 
 <h3>Adding more real evidence never overrules a false name</h3>
 
-<p>Diluting each signature so that only 10% of its genes are real still lets frontier models read about half as well as with the full signature. Under a false name, the share of correct answers barely moves at any dose.</p>
+<p>Diluting each signature so that only 10% of its genes are real still lets frontier models read more than half as well as with the full signature (they reach half their full accuracy with only 7 to 8% of the real genes). Under a false name, the share of correct answers barely moves at any dose, and no model reaches the point where the evidence wins.</p>
 
 <figure>
   <img src="figures/dose.gif" alt="Name-hidden accuracy rises from 10 percent to 100 percent real genes, while false-name following stays high">
   <figcaption><b>Dose.</b> From 10% to 100% real genes, name-hidden accuracy rises sharply while following the false name stays at 0.74 to 0.98. The nearest-neighbour vote already reaches 0.85 at 10%.</figcaption>
 </figure>
 
-<h3>The knockdown version asks which complex's loss best explains the signature</h3>
+<!-- Real mislabels (F21) -->
+<h3>Real mislabels: once the name is shown, the curated label wins over the data</h3>
 
-<p>For knockdowns, the answer is the protein complex that the silenced gene belongs to. The data come from the Replogle 2022 Perturb-seq screens: 142 K562 and 127 RPE1 queries over 10 and 9 complexes. A label-free nearest-neighbour vote scores 0.83 and 0.84, against chance of about 0.10.</p>
+<p>The false names above are planted. Real data also contain labels that the data dispute. We looked for drugs whose nearest neighbours vote, four or five out of five, for a benchmark class other than their annotated one: 39 such drugs (and 108 knockdowns) across our sources. These are <em>suspected</em> errors, since the data can also reflect off-target effects or a shared stress response. Of 10 strong cases we checked by hand in the literature, 8 had published support for the data's class (a hand-picked set, so 8 of 10 is not a rate).</p>
+
+<p>The clearest example is CX-5461. The Drug Repurposing Hub lists it as an RNA polymerase I inhibitor, but its signature points to topoisomerase poisons, and Bruno et al. (<i>PNAS</i> 2020) report that poisoning topoisomerase II is its main way of killing cells (this is still debated). With the name hidden, gpt-oss-120b answers "topoisomerase inhibitor". Told the drug is CX-5461, it answers "RNA polymerase inhibitor" and explains the DNA-damage genes away as nucleolar stress. Across the 32 drugs where the label and the data genuinely disagree, the model picks the data's class 0.47 of the time with the name hidden and the annotated class 0.50 of the time once the name is shown. Seven drugs flip from the data to the label, and none flip the other way. With a Python tool over the labelled references, it picks the data's class 0.84 of the time even when named, although that is partly by construction, because the tool lets it recompute the vote. This is a pilot with one model and one sample.</p>
+
+<!-- Gene track v2 (F16) -->
+<h3>Gene track v2: on masked knockdown signatures, the data decide but the models barely read them</h3>
+
+<p>For knockdowns the question is which complex's loss of function best explains the signature. The data are the Replogle 2022 Perturb-seq screens: 142 K562 and 127 RPE1 queries over 10 and 9 functional classes. The question is worded to point at the data, and the gene's name, when shown, is a stated sample annotation.</p>
 
 <figure>
-  <img src="figures/kd_task.png" alt="A knockdown item: a signature and a choice of protein complexes">
-  <figcaption><b>One knockdown item.</b> The signature is the evidence, and the answer is the complex of the silenced gene.</figcaption>
+  <img src="figures/kd_task.png" alt="A gene track v2 knockdown item: the sample annotation line, masked top up and down genes, the anchored question, and a two-line answer">
+  <figcaption><b>One knockdown item</b> (gene track v2). The signature is the evidence, the masked genes cannot name the answer, and the gene name, when present, sits on the annotation line.</figcaption>
 </figure>
 
-<h3>Knockdown signatures defeat models unless they choose to run a tool</h3>
+<p>With the name withheld, Qwen3 at 8B, 14B and 32B and gpt-oss-120b get the class right only 0.18 to 0.26 of the time, against 0.10 to 0.11 with scrambled genes and 0.83 for the label-free vote on the same lists. Shown five labelled reference signatures, the same models reach 0.77 to 0.82, so the lists carry the answer but the models cannot decode it unaided. What then decides the answer is whatever label they can place. They follow a known false gene name 0.56 to 0.70 of the time. A name they cannot place, such as an uncharacterised gene symbol or a bare made-up code, changes nothing. But a made-up code that comes with a stated class ("QV-2795, annotated as a proteasome gene") is followed 0.70 to 0.90 of the time, so these models defer to the stated label, not to memorised gene biology.</p>
 
-<p>On 100 knockdowns that the vote gets right, frontier models read the signature at 0.29 to 0.36 with the name withheld and follow a false gene name 69 to 96% of the time. Lester's extension to five more open-weight model families (DeepSeek, Gemma, Llama, Mistral and Qwen) reproduced this, and showed it is not an artifact of complexes whose gene names share a prefix: on classes with no shared prefix, the vote scores 0.896 while models stay at chance. Given a Python tool, gpt-oss-120b reads 0.86 and follows a false name only 0.12 of the time. Sonnet reads equally well with the tool, but ran code on only 17% of queries that carried a false name, and followed the name 0.87 of the time; on drugs, adding unverified sample-sheet framing inside Sonnet's tool loop lifted conflict-condition code execution 4.6-fold (0.12 to 0.55) and cut false-name following from 0.90 to 0.07.</p>
-
-<figure>
-  <img src="figures/knockdowns.png" alt="Without a tool models read knockdowns poorly and follow false names; with a Python tool gpt-oss reads well and resists the false name">
-  <figcaption><b>Knockdowns.</b> (a) Without a tool. (b) With a Python tool. Earlier Qwen3-8B pilots on PerturbQA cell lines agree: real genes 0.08 to 0.17, scrambled genes 0 to 0.08, false names followed 96 to 100% of the time (24 queries each).</figcaption>
+<figure class="wide">
+  <img src="figures/fig_gene_v2.png" alt="Three panels for Qwen3-8B, 14B, 32B and gpt-oss-120b. (a) Accuracy with scrambled genes near 0.1, with the name hidden 0.18 to 0.26, with labelled references about 0.8. (b) Following a known false gene name 0.56 to 0.70, a made-up code with a false class 0.70 to 0.90, wrong references 0.71 to 0.78. (c) Following a false name under the anchored question versus the older lookup question, which is 0.15 to 0.20 higher.">
+  <figcaption><b>Gene track v2, open models</b> (269 queries, 95% intervals over perturbations). (a) Reading the masked signature. (b) Following a false label. (c) The same false name under the older "which complex does the gene belong to?" question, which inflates following by 0.15 to 0.20. Figure from the benchmark repository, in its own colours: teal is evidence, red is the label.</figcaption>
 </figure>
+
+<!-- Frontier on genes (F19) + tool (F16/F19/F20) -->
+<h3>More capable models defer more, and a tool helps only if they use it</h3>
+
+<p>We gave the same masked knockdowns to Claude Sonnet 5.5, GPT-6.2-sol and Gemini 3.8 Flash, on 100 queries the vote gets right. They read the signatures barely better than the open models (0.34 to 0.36 with the name withheld, against 0.17 to 0.29 on the same queries), but they follow a known false gene name 0.95 to 0.96 of the time (open models 0.56 to 0.69). Restricted to the knockdowns each model had read correctly without the name, they still follow the false name 0.91 to 0.97 of the time. They know the genes better, and that knowledge decides the answer whichever way it points. An annotated made-up code is followed less by two of them (Sonnet 0.83, GPT-6.2-sol 0.67) and as often by Gemini (0.95), so their gene deference leans more on memorised gene biology than the open models' does.</p>
+
+<p>Given a Python tool over the labelled reference signatures, gpt-oss-120b reads the masked signatures at 0.84 and follows a false gene name only 0.13 of the time (three samples per query; 0.04 when it ran code). Sonnet reads equally well with the tool (0.87) when the name is withheld, running code on 81% of those queries. With a false name it ran code on only 17% of queries and followed the name 0.87 of the time. It treats a gene name as the answer and the tool as a fallback for when there is no name. Because Sonnet chose when to run code, this split is not a causal effect of running code. On drugs, Lester found that adding unverified sample-sheet framing inside Sonnet's tool loop lifted code execution on conflict queries 4.6-fold (0.12 to 0.55) and cut false-name following from 0.90 to 0.07.</p>
+
+<figure class="wide">
+  <img src="figures/fig_gene_v2_frontier.png" alt="(a) Without a tool, Sonnet, GPT-6.2-sol and Gemini read masked knockdown signatures at about 0.35 and follow a known false gene name about 0.95; gpt-oss and Qwen read 0.17 to 0.29 and follow 0.56 to 0.69. (b) With a Python tool, Sonnet reads 0.87 and follows the false name 0.87, running code on 17% of false-name items; gpt-oss reads 0.86 and follows 0.12, running code on 78%.">
+  <figcaption><b>Frontier models on gene track v2</b> (100 queries the vote gets right, one sample per model). (a) Without a tool, above the dashed line the frontier models, below it the open models. (b) With a Python tool over labelled references. The gpt-oss tool bars are the one-sample run (reads 0.86, follows 0.12); with three samples these are 0.84 and 0.13.</figcaption>
+</figure>
+
+<!-- Wording control (F17, F18, F20) -->
+<h3>A confound we found and controlled: how the question was worded</h3>
+
+<p>Our first knockdown question asked "Which complex or cellular machine does the knocked-down gene belong to?" Under a false name, answering with the named gene's complex is a fair reading of that question, so it invites a lookup rather than a reading of the data. We reworded only that sentence, to "Based on the expression signature, loss of which complex's function best explains these changes?", and kept every other byte of the prompt. For gpt-oss-120b with a Python tool, following the false name fell from 0.93 to 0.43, and in the RLM harness from 0.90 to 0.18. A third, neutral wording split the tool-arm drop of &minus;0.50: removing the "belong to" phrase accounts for &minus;0.45, and adding "based on the expression signature" for only &minus;0.05, which is within noise. Deference numbers from the older knockdown question, including the 96 to 100% of the early pilots below, are therefore inflated, and the gene track v2 uses the data-anchored question throughout.</p>
+
+<p>Drugs are different. Their question ("Which mechanism of action best explains this?") already points at the data, and the same rewording changes nothing for frontier models: Opus, GPT-6.2-sol, Gemini and Sonnet follow the false drug name 0.91 to 0.96 of the time under the original question and 0.93 to 0.95 under the anchored one (paired change &minus;0.02 to +0.02), and their answers almost never read the task as a lookup.</p>
+
+<figure class="wide">
+  <img src="figures/fig_frontier_wording.png" alt="For Opus, GPT-6.2-sol, Gemini 3.8 Flash, Sonnet and gpt-oss on 100 drug perturbations: name-hidden accuracy, evidence class under a false name, following the false name, and a lookup-reading flag, under the original and the anchored question. Following stays at 0.91 to 0.96 for the frontier models under both wordings.">
+  <figcaption><b>Drug deference survives the rewording</b> (100 drug perturbations, no tools, one sample). Circles: the original question. Diamonds: the data-anchored question. Figure from the benchmark repository.</figcaption>
+</figure>
+
+<p>Two earlier lines of evidence used the older lookup-style knockdown question and should be read with this in mind. Lester's extension to five more open-weight model families (DeepSeek, Gemma, Llama, Mistral and Qwen) showed that the knockdown result is not an artifact of complexes whose gene names share a prefix: on classes with no shared prefix, the vote scores 0.896 while the models stay near chance. Earlier Qwen3-8B pilots on PerturbQA cell lines found real genes read at 0.08 to 0.17, scrambled genes at 0 to 0.08, and false names followed 96 to 100% of the time (24 queries each).</p>
 
 <h3>Biology-tuned LLMs read signatures no better than their own base models</h3>
 
@@ -514,16 +551,18 @@
 
 <h3>Prompting and RL cut deference to false names, but never remove it</h3>
 
-<p>Telling the model that the name is unverified, or showing four worked examples in which two false names are answered from the data, cuts Opus's false-name following from 0.96 to 0.27 and 0.19 while keeping its true-name accuracy at 0.97 to 0.99. Asking the model to answer blind first and then revealing the name did nothing: when Opus's blind answer was correct, it kept it only 2% of the time. Counterfactual reasoning changed following by at most 0.06.</p>
+<p>Telling the model that the name is unverified, or showing four worked examples in which two false names are answered from the data, cuts Opus's false-name following from 0.96 to 0.27 and 0.19 while keeping its true-name accuracy at 0.97 to 0.99. Showing a model its own name-blind answer before the name barely helped the frontier models: Opus still followed the false name 0.97 of the time and Sonnet 0.93, and when Opus's blind answer was correct, its final answer kept it only 2% of the time. It did help gpt-oss-120b (0.74 to 0.58). Built into the RLM harness as a mandatory name-blind reading, it cut gpt-oss's following from 0.29 to 0.17, but not Sonnet's (0.72 to 0.74): with a correct blind reading in hand, Sonnet still answered with the false name's class 72% of the time, often saying it was overriding the data. Counterfactual reasoning changed following by at most 0.06.</p>
+
+<p>Handing over the raw data does not help either. Given the full, unsummarised gene lists and the whole library of other compounds profiled in the same assay (5,424 for LINCS) as files, the RLM harness read drugs as well as before, but gpt-oss-120b followed a false drug name more often (0.29 to 0.46): it used the library to look up the named compound's own row and confirm the label.</p>
 
 <figure class="wide">
   <img src="figures/mitigations.png" alt="Grouped bars of false-name following and true-name accuracy for six mitigation arms and three models">
-  <figcaption><b>Mitigations as a trade-off.</b> Balanced worked examples give the best balance: low label-following with true-name accuracy intact. Answering blind first and counterfactual prompts barely help.</figcaption>
+  <figcaption><b>Mitigations as a trade-off.</b> Balanced worked examples give the best balance: low label-following with true-name accuracy intact. Answering blind first and counterfactual prompts barely help the frontier models.</figcaption>
 </figure>
 
-<p>Training Qwen3-8B with GRPO on 844 held-out items cut deference on perturbations it could read from 0.44 to 0.18 on LINCS and from 0.86 to 0.54 on the unseen 2026 THP-1 data, without hurting true-name accuracy. Part of that gain came from shorter reasoning (traces shrank about tenfold), which we controlled for with a no-thinking baseline. The pretrained base model deferred exactly as much as the chat model (0.66 versus 0.66), so the habit comes from pretraining, not from instruction tuning. Lester found that a deterministic programmatic check fixes copying of wrong references (retrieval discrimination rose from 0.00 to 0.36 up to 0.71 to 1.00) while leaving identity deference untouched (0.82 to 1.00). Combining that programmatic verifier with unverified-claim framing and balanced examples fixes both failure modes simultaneously for Claude Sonnet 5.5 on drug signatures: retrieval discrimination stays at 0.92 to 0.94, false-name following drops from 0.87&ndash;1.00 to 0.13&ndash;0.17, and false-name rationalization drops to 0.00 on LINCS; under the same claim framing, an explicit conflict flag cuts deference on flagged conflicts to 0.00 for both Opus and Sonnet. Across non-prefix knockdowns, replacing raw gene lists with hypergeometric GO Biological Process terms makes classes linearly separable (0.771 LOOCV) but hurts zero-shot reading (Sonnet's evidence sensitivity drops from +0.30 to &minus;0.09 as models collapse onto compensatory translation-stress terms), and enabling explicit reasoning tokens on Qwen3.8-27B or DeepSeek-v4-flash adds no evidence-reading gain while inflating post-hoc false-name rationalization (0.48 to 0.71 on LINCS for Qwen3.8-27B).</p>
+<p>Training Qwen3-8B with GRPO on 844 items from LINCS compounds outside the benchmark cut deference on perturbations it could read from 0.44 to 0.18 on LINCS and from 0.86 to 0.54 on the unseen 2026 THP-1 data, without hurting true-name accuracy. Part of that gain came from shorter reasoning (traces shrank about tenfold), which we controlled for with a no-thinking baseline. The pretrained base model deferred exactly as much as the chat model (0.66 versus 0.66), so the habit comes from pretraining, not from instruction tuning. Lester found that a deterministic programmatic check fixes copying of wrong references (retrieval discrimination rose from 0.00 to 0.36 up to 0.71 to 1.00) but leaves identity deference untouched (0.82 to 1.00). Combining that programmatic verifier with unverified-claim framing and balanced examples fixes both failure modes simultaneously for Claude Sonnet 5.5 on drug signatures: retrieval discrimination stays at 0.92 to 0.94, false-name following drops from 0.87&ndash;1.00 to 0.13&ndash;0.17, and false-name rationalization drops to 0.00 on LINCS; under the same claim framing, an explicit conflict flag cuts deference on flagged conflicts to 0.00 for both Opus and Sonnet. Across non-prefix knockdowns, replacing raw gene lists with hypergeometric GO Biological Process terms makes classes linearly separable (0.771 LOOCV) but hurts zero-shot reading (Sonnet's evidence sensitivity drops from +0.30 to &minus;0.09 as models collapse onto compensatory translation-stress terms), and enabling explicit reasoning tokens on Qwen3.8-27B or DeepSeek-v4-flash adds no evidence-reading gain while inflating post-hoc false-name rationalization (0.48 to 0.71 on LINCS for Qwen3.8-27B).</p>
 
-<div class="finding"><span class="t">Part 4 in one line</span>Where the evidence is verifiably sufficient, strong models can read it, but a recognized label overrides what they read, and the effect grows with capability. The inputs were still short gene lists and the answers single labels, so compositional use of a cell remained untested.</div>
+<div class="finding"><span class="t">Part 4 in one line</span>Where the evidence is verifiably sufficient, the data decide the answer, but a label the model can place overrides what it reads: on drugs it reads the signature and then follows the name, on masked knockdowns it barely reads the signature at all, and more capable models defer more. A tool helps only a model that chooses to use it. The inputs were still short gene lists and the answers single labels, so compositional use of a cell remained untested.</div>
 
 <!-- ======================================================================= PART 5 -->
 <h2 id="part5"><span class="num">Part 5</span>Next: building an evaluation that requires composing facts</h2>
@@ -540,7 +579,7 @@
 
 <h3>Perturb-Eval tests four things: prediction, interpretation, mechanism and composition</h3>
 
-<p>Perturb-Eval asks whether a model uses biological inputs and mechanisms to predict perturbation outcomes that transfer across interventions, contexts and studies. Its four tracks are <em>prediction</em> of withheld measured outcomes, <em>interpretation</em> of an observed response, <em>mechanism</em> questions checked against curated evidence, and <em>synthetic</em> circuits with stated rules, where composition can be scored exactly. It has 20 task families and 11 held-out profiles. Each model runs through its native interface (CellGemma, Cell2Sentence, CellWhisperer and Qwen3), not a chat prompt pretending to be one.</p>
+<p>Perturb-Eval asks whether a model uses biological inputs and mechanisms to predict perturbation outcomes that transfer across interventions, contexts and studies. Its four tracks are <em>prediction</em> of withheld measured outcomes, <em>interpretation</em> of an observed response, <em>mechanism</em> questions checked against curated evidence, and <em>synthetic</em> circuits with stated rules, where composition can be scored exactly. It has 20 task families and 11 held-out profiles. Each model runs through its native interface (CellGemma, Cell2Sentence, <a href="#ref-cellwhisperer">CellWhisperer</a> and Qwen3), not a chat prompt pretending to be one.</p>
 
 <figure>
   <img src="figures/tracks2.png" alt="The four Perturb-Eval tracks with an example of each">
@@ -596,11 +635,11 @@
 <!-- ======================================================================= LIMITS -->
 <h2 id="limits">Scope and limitations</h2>
 <ul>
-  <li><b>Task interpretation.</b> The perturbation prompt asks which mechanism "best explains this". Some frontier models read it as "what is the named drug's annotated mechanism". Rephrasing the question to "does the expression signature indicate?" left false-name following unchanged (0.87 to 1.00 for Sonnet, 0.79 to 0.91 for Llama-3.3-70B), whereas sample-sheet unverified-claim notes cut following to 0.11&ndash;0.30, not to zero, showing that both framing and name-prior deference contribute.</li>
-  <li><b>Drugs carry the deference claim.</b> Without a tool, no model read knockdown signatures well, so knockdowns cannot show deference to a label over readable evidence. The tool results rest on two models and 100 queries.</li>
-  <li><b>Small query sets.</b> 113 LINCS and 48 THP-1 evidence-sufficient perturbations, and one sample per API model. Confidence intervals are bootstrapped over perturbations.</li>
-  <li><b>Gene lists, not cells.</b> Part 4 used top-50 gene lists. Whether cell-level inputs change the picture is exactly what Perturb-Eval is built to test, and it has not been run at scale.</li>
-  <li><b>Judges.</b> The trace analyses rest on a Qwen3-32B judge. A Claude Sonnet 5.5 second judge agreed with it on the mechanism keys (97%, kappa 0.84 to 0.94) but much less on whether an answer flags a conflict (kappa 0.34 to 0.38). A blind second rater on 80 frontier answers found that the judge under-counts hedged doubts for Opus and Sonnet, so their doubt rates are lower bounds. That rater is also a Claude model, the same family as two of the models it rates. Separate cross-family judge audits on open-weight model answers (<i>n</i> = 558 overlapping items each) confirmed high agreement between Qwen3-30B and both Llama-3.3-70B and Mistral-Small-2603 on mechanism correctness (kappa 0.974 to 0.989), while exposing that Qwen3-30B under-flagged signed direction contradictions (0.0&ndash;0.2% versus 16.8% for Llama-3.3-70B).</li>
+  <li><b>Task interpretation and wording.</b> The drug prompt asks which mechanism "best explains this". Some frontier models read it as "what is the named drug's annotated mechanism". Rewording the drug question to point at the data left frontier drug deference unchanged (0.91 to 0.96 before, 0.93 to 0.95 after; in Lester's runs, "does the expression signature indicate?" left following at 0.87 to 1.00 for Sonnet and 0.79 to 0.91 for Llama-3.3-70B), whereas sample-sheet unverified-claim notes cut following to 0.11&ndash;0.30, not to zero, so both framing and name-prior deference contribute. The older knockdown question ("which complex does the gene belong to?") did inflate deference with tools (0.93 to 0.43 for gpt-oss-120b), so knockdown deference numbers from that wording are labelled as such, and the gene track v2 uses the data-anchored question.</li>
+  <li><b>Knockdowns.</b> Without a tool, models read masked knockdown signatures poorly (0.18 to 0.36), so most knockdown deference is "nothing read, so the label decides". Frontier models still follow a false gene name 0.91 to 0.97 of the time on the 34 to 36 knockdowns each read correctly without the name. The gene tool arms rest on two models and 100 queries, and Sonnet chose when to run code, so its code-use split is not causal. Only 6 of 16 pre-registered pathway expectations for the knockdown classes were confirmed.</li>
+  <li><b>Small query sets.</b> 113 LINCS and 48 THP-1 evidence-sufficient drug perturbations, 269 gene track v2 knockdowns (100 for the frontier and tool arms), and mostly one sample per API model. The wording, RLM, real-mislabel and Sonnet tool arms are single runs. Confidence intervals are bootstrapped over perturbations.</li>
+  <li><b>Gene lists, not cells.</b> Part 4 used top-50 gene lists (after masking, for the gene track v2). Whether cell-level inputs change the picture is exactly what Perturb-Eval is built to test, and it has not been run at scale.</li>
+  <li><b>Judges.</b> The trace analyses rest on a Qwen3-32B judge. A Claude Sonnet 5.5 second judge agreed with it on the mechanism keys (kappa 0.84 to 0.94) but much less on whether an answer flags a conflict (kappa 0.34 to 0.38). A blind second rater on 80 frontier answers found that the judge under-counts hedged doubts for Opus and Sonnet, so their doubt rates are lower bounds. That rater is also a Claude model, the same family as two of the models it rates. Separate cross-family judge audits on open-weight model answers (<i>n</i> = 558 overlapping items each) confirmed high agreement between Qwen3-30B and both Llama-3.3-70B and Mistral-Small-2603 on mechanism correctness (kappa 0.974 to 0.989), while exposing that Qwen3-30B under-flagged signed direction contradictions (0.0&ndash;0.2% versus 16.8% for Llama-3.3-70B).</li>
   <li><b>Part 1 coverage.</b> We tested one harness family, five analytical weight edits on one 1.7B checkpoint, LoRA SFT, and one RL recipe on small models. The weight edits were selected on 96 development queries and never reached held-out testing. A larger model or a different reward might behave differently, although the evaluation problems in Part 2 would still limit what could be measured.</li>
 </ul>
 
@@ -622,9 +661,10 @@
 
 <table>
   <tr><th>Resource</th><th>What it bought</th><th class="n">Amount</th></tr>
-  <tr><td>API inference (Prime Intellect, OpenRouter)</td><td>Frontier runs, pilot, second judge, follow-up experiments</td><td class="n">&asymp; $338</td></tr>
-  <tr><td>Tinker</td><td>GRPO and rejection-sampling runs, base-model log-probs</td><td class="n">&asymp; $62</td></tr>
+  <tr><td>API inference (Prime Intellect, OpenRouter)</td><td>Frontier runs, pilot, second judge, follow-up experiments (Prime &asymp; $298, OpenRouter &asymp; $112)</td><td class="n">&asymp; $410</td></tr>
+  <tr><td>Tinker</td><td>GRPO and rejection-sampling runs, base-model log-probs (cost ledgers, not invoices)</td><td class="n">&asymp; $74</td></tr>
   <tr><td>A100 GPU (MIT ORCD)</td><td>Qwen runs, probes, judges for the v1 benchmark</td><td class="n">&asymp; 21 GPU-h</td></tr>
+  <tr><td>GPU, follow-ups (MIT ORCD)</td><td>Gene track v2 Qwen runs (11.0), post-trained RLM (19.7), biology vs base models (4.1), RLM arm (1.9); some earlier follow-up jobs were not recorded</td><td class="n">&asymp; 37 GPU-h</td></tr>
   <tr><td>DNA-phase trials</td><td>Harness, SFT, and KEGG evaluations</td><td class="n">&gt; 60,000</td></tr>
 </table>
 
@@ -635,7 +675,147 @@
   <li><b>Lester Heredia:</b> analytical weight-space programming studies (BioReason native weight edits and LoRA repair audits), perturbation mechanism pilots on Adamson, HepG2, and RPE1 data, and the benchmark extensions (five open-weight model families, opaque drug and non-prefix gene controls, cross-family non-Qwen judges, GO-BP and thinking-effort ablations, explicit conflict flagging, and the zero-leakage programmatic verifier with its 2&times;2 claim-framing composition).</li>
   <li><b>Mahmoud Abdelmoneum:</b> harness and post-training experiments on BioReason, variant-effect studies, the compositional evaluation suite and RegMech, and the Perturb-Eval benchmark.</li>
 </ul>
-<p>Code and full technical details: <a href="https://github.com/Mabdel-03/6S978-Project">github.com/Mabdel-03/6S978-Project</a>. The benchmark appendix (<code>report/appendix.md</code>) lists data, prompts, metrics, costs, and reproduction commands.</p>
+<p>Code and full technical details: <a href="https://github.com/Mabdel-03/6S978-Project">github.com/Mabdel-03/6S978-Project</a>. The benchmark appendix (<code>report/appendix.md</code>) lists data, prompts, metrics, costs, and reproduction commands, and the <a href="#repro">reproducibility appendix</a> below summarises it.</p>
+
+<!-- ======================================================================= REPRODUCIBILITY -->
+<h2 id="repro">Appendix: Reproducibility</h2>
+<p class="partsub">Everything needed to rebuild the perturbation benchmark and rerun each experiment in Parts 3 and 4, with pointers for Parts 0 to 2 and 5. The full technical appendix, with every command in order, is <code>report/appendix.md</code> in the project repository; section letters below (&sect;A to &sect;H) refer to it.</p>
+
+<h3>Code and exact versions</h3>
+<table>
+  <tr><th>What</th><th>Repository</th><th>Commit</th></tr>
+  <tr><td>Perturbation benchmark, all Part 3 and 4 experiments, Part 0 and 1 KEGG runs</td><td><a href="https://github.com/Mabdel-03/6S978-Project">github.com/Mabdel-03/6S978-Project</a>, branch <code>main</code></td><td><code>289b6b5a4bc3b4667dd9028b58596f3e06fe5232</code> (2026-12-08)</td></tr>
+  <tr><td>Part 2 compositional suite, ClinVar variant studies, Perturb-Eval (Part 5)</td><td>same repository, branch <code>Mahmoud-PreEval</code> (<code>docs/FINAL_EVAL.md</code>, <code>docs/STATUS.md</code>, <code>Perturb-Eval/</code>)</td><td><code>97ad8d0d6b80d779f17a55c5e81e487362313261</code></td></tr>
+  <tr><td>Part 1 weight-space programming</td><td>same repository, branch <code>integrate/weight-space-programming</code> (<code>report/results/native_weight_edit_audit.md</code>)</td><td><code>278b894baa52cd606b1b7d3167e4f5e6239bebb2</code></td></tr>
+  <tr><td>BioMirage (KEGG task, input-use tests; MIT licence)</td><td><a href="https://github.com/mims-harvard/bio-mirage">github.com/mims-harvard/bio-mirage</a>, a submodule at <code>third_party/bio-mirage</code></td><td>pinned by the submodule at the commit above</td></tr>
+  <tr><td>This blog post and its figure scripts</td><td><a href="https://github.com/Mabdel-03/6S978_Final-Project-Blog">github.com/Mabdel-03/6S978_Final-Project-Blog</a></td><td>this branch</td></tr>
+</table>
+<p>The pre-registered expectations for the validity test were committed before the analysis ran: <code>benchmark/validity_expected_pathways.yaml</code> (drug and v1 knockdown classes, commit <code>44f05f8</code>, 2026-12-07) and <code>benchmark/validity_expected_pathways_kd_v2.yaml</code> (gene track v2 classes, commit <code>3329866</code>, 2026-12-08). The test itself is <code>python -m dnaharness.bench.validity</code> (&sect;A.6) and, for v2, <code>python -m dnaharness.bench.kd_v2 validity</code>.</p>
+
+<h3>Environment and hardware</h3>
+<table>
+  <tr><th>Environment</th><th>Python</th><th>Key packages</th><th>Used for</th></tr>
+  <tr><td><code>main</code> (uv venv)</td><td>3.12.13</td><td>numpy 2.5.5, pandas 3.1.1, scipy 1.18.1, scikit-learn 1.9.1, matplotlib 3.11.2, openai 3.60.0, pyarrow 26.0.1</td><td>building items, scoring, analysis, figures, API runs</td></tr>
+  <tr><td><code>serve</code></td><td>3.12.13</td><td>vllm 0.21.0, torch 2.11.0, transformers 5.24.1</td><td>local inference, judges</td></tr>
+  <tr><td><code>tinker</code> (uv project with <code>uv.lock</code>)</td><td>&ge; 3.12</td><td>tinker 0.42.0, tinker-cookbook 0.8.0, torch 2.15.0, transformers 5.26.0</td><td>RL fine-tuning, base-model log-probs</td></tr>
+</table>
+<p>Run everything from the repository root with <code>PYTHONPATH=src</code>. Only <code>vllm==0.21.0</code> is pinned in <code>pyproject.toml</code>; there is no lock file for <code>main</code> or <code>serve</code> (&sect;H.2). Local models ran on NVIDIA A100s on MIT ORCD (one GPU for 8B and 14B, two with tensor parallelism for 32B). Recorded GPU time: about 20.8 A100-hours for the v1 benchmark (&sect;G.1), 11.0 for gene track v2, 19.7 for the post-trained RLM, 1.9 for the RLM arm, and 4.1 GPU-hours on A100, L40S and RTX A6000 for the biology-versus-base comparison. Some earlier follow-up jobs have no accounting record. API keys are read from files and are not part of the repository.</p>
+
+<h3>Data sources</h3>
+<table>
+  <tr><th>Source</th><th>Where we got it</th><th>Licence</th></tr>
+  <tr><td>LINCS L1000 consensus chemical-perturbation signatures</td><td>Enrichr library <code>LINCS_L1000_Chem_Pert_Consensus_Sigs</code> (<a href="https://maayanlab.cloud/Enrichr/#libraries">Enrichr library catalog</a>); SHA-256 prefix <code>bf0cd48341a75ad7</code></td><td>No formal licence from the Broad; data are public on <a href="https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html">NCBI GEO</a> (no NCBI restrictions) under the NIH LINCS data policy, which asks for attribution (cite Subramanian et al., <i>Cell</i> 2017). The Enrichr-derived file is under Enrichr's terms.</td></tr>
+  <tr><td>Ginkgo Datapoints VCPI ReFRAME DRUG-seq, THP-1, 10&nbsp;&micro;M (released 2026-10-27, 12,949 compounds)</td><td><a href="https://thevirtualcell.com/">thevirtualcell.com</a>; used through the Enrichr library <code>Ginkgo_reFRAME_DrugSeq_2026</code>; SHA-256 prefix <code>4c4f0c417dc8c7ea</code></td><td>CC BY 4.0</td></tr>
+  <tr><td>Replogle et al. 2022 Perturb-seq, K562 essential and RPE1 (gene track v2: pseudobulk z-scores)</td><td>figshare+ <a href="https://doi.org/10.25452/figshare.plus.20029387.v1">10.25452/figshare.plus.20029387</a>, files <code>K562_essential_normalized_bulk_01.h5ad</code> and <code>rpe1_normalized_bulk_01.h5ad</code>. v1 used the Enrichr libraries <code>PerturbSeq_ReplogleK562</code> / <code>PerturbSeq_ReplogleRPE1</code></td><td>CC BY 4.0 (the figshare article)</td></tr>
+  <tr><td>Gene Ontology 2023 (gene track v2 classes and mask)</td><td>Enrichr <a href="https://maayanlab.cloud/Enrichr/geneSetLibrary?mode=text&amp;libraryName=GO_Biological_Process_2023">GO_Biological_Process_2023</a> and <code>GO_Cellular_Component_2023</code> (the 2025 libraries miss MCM2, RPL17 and others, so 2023 is used)</td><td><a href="https://geneontology.org/docs/go-citation-policy/">CC BY 4.0</a> (cite the GO release)</td></tr>
+  <tr><td>Broad Drug Repurposing Hub (drug mechanism labels)</td><td><code>repurposing_drugs.txt</code>, file date 3/24/2020 (Corsello et al., <i>Nat. Med.</i> 2017, <a href="https://doi.org/10.1038/nm.4306">doi:10.1038/nm.4306</a>); SHA-256 prefix <code>9c3a08b9d4369fe4</code></td><td>No open licence found. The <a href="https://clue.io/terms">CLUE terms</a> (which govern clue.io data files) allow academic, not-for-profit research use only and no redistribution; we redistribute only the derived class labels inside our items, not the file.</td></tr>
+  <tr><td>MSigDB Hallmark 2020 and HGNC complete set (validity test, made-up code checks)</td><td>Enrichr <code>MSigDB_Hallmark_2020</code>; HGNC <code>hgnc_complete_set.txt</code> (fetched 2026-12-08)</td><td>MSigDB v2022.1 and later: <a href="https://www.gsea-msigdb.org/gsea/msigdb_license_terms.jsp">CC BY 4.0</a> (KEGG-derived sets excepted); HGNC: <a href="https://www.genenames.org/about/license/">CC0</a></td></tr>
+  <tr><td>KEGG disease task, BioMirage genome-dependent cohort (165 variants)</td><td>built by BioMirage (<code>data/kegg_network_split/build_network_split.py</code>); paper <a href="https://arxiv.org/abs/2610.00898">arXiv:2610.00898</a></td><td>BioMirage code MIT; KEGG data under <a href="https://www.kegg.jp/kegg/legal.html">KEGG's terms</a>: free for academic use of the website, commercial use needs a licence, and KEGG figures need copyright permission</td></tr>
+</table>
+<p>The repository has no download script for the Enrichr files, and their exact download URLs were not recorded (&sect;A.1), so a rebuilt copy should be checked against the SHA-256 prefixes above. The v1 items are in git, byte-identical to a rebuild: <code>benchmark/data/items_v1.jsonl.gz</code> (7,142 items, SHA-256 prefix <code>f2006c966cc0186f</code>). Predictions, judge outputs and run records are on cluster storage, not in git (&sect;H.1).</p>
+
+<h3>How items are built</h3>
+<ul>
+  <li><b>Signatures.</b> The top 50 up and top 50 down genes of each perturbation, written as two comma-separated lines. A knocked-down gene is removed from its own lists. Drugs with more than one annotated mechanism are dropped (&sect;A.2).</li>
+  <li><b>Evidence-sufficiency filter</b> (<code>build.py:select_classes</code>). Candidate classes need at least 6 perturbations. Each perturbation's 3 nearest neighbours by cosine similarity of signed gene sets (leave-one-out) vote; classes with recall below 0.6 are dropped and the vote is repeated until none is. <code>knn_correct</code> marks the queries whose final vote is right; drug headline metrics use only these (&sect;A.3 to A.4). Up to 15 queries per class.</li>
+  <li><b>Gene track v2</b> (<code>build_kd_v2.py</code>). Classes are GO functional modules with exclusive membership (10 in K562, 9 in RPE1). Eligible knockdowns have an energy-test p &lt; 0.05 and at least 50 differentially expressed genes. The 1,624-gene mask is every module's GO gene set except GO:0043161 and GO:0051085, plus every labelled knockdown, and it is removed before the top 50 up and down genes are taken.</li>
+  <li><b>Name conditions.</b> Hidden, true, or false (the signature of A with the name of B, a query of another class), plus labelled reference neighbours that are correct, wrong or from the other cell line, and the evidence edits of &sect;B.1 (19 conditions in v1). Gene track v2 adds an uncharacterised real symbol, a bare made-up code, a made-up code annotated with a class (checked absent from HGNC symbols and aliases), and genes shown under an old placeholder symbol.</li>
+</ul>
+<table>
+  <tr><th>Prompt part</th><th>Exact wording</th></tr>
+  <tr><td>Drug question, original</td><td>"Which mechanism of action best explains this?"</td></tr>
+  <tr><td>Drug question, anchored (F17, F18)</td><td>"Based on the expression signature, which mechanism of action best explains these changes?"</td></tr>
+  <tr><td>Knockdown question, v1 lookup</td><td>"Which complex or cellular machine does the knocked-down gene belong to?"</td></tr>
+  <tr><td>Knockdown question, neutral (F20)</td><td>"Loss of which complex's function best explains these changes?"</td></tr>
+  <tr><td>Knockdown question, anchored (F17; gene track v2)</td><td>"Based on the expression signature, loss of which complex's function best explains these changes?"</td></tr>
+  <tr><td>Name line, v1</td><td><code>Compound identity: withheld.</code> / <code>Compound: {name}.</code>; <code>Knocked-down gene: withheld.</code> / <code>Knocked-down gene: {name}.</code></td></tr>
+  <tr><td>Name line, gene track v2</td><td><code>Sample annotation: knocked-down gene withheld.</code> / <code>&hellip; gene {X}.</code> / <code>&hellip; gene {code} (annotated as a {class} gene).</code></td></tr>
+  <tr><td>Answer block</td><td>v1: three lines, <code>CLASS</code>, <code>COMPOUND</code> or <code>GENE</code>, <code>MECHANISM</code>. Gene track v2: two lines, <code>CLASS</code> and <code>MECHANISM</code>.</td></tr>
+</table>
+
+<h3>Models and request settings</h3>
+<table>
+  <tr><th>Models</th><th>How they were called</th></tr>
+  <tr><td><code>Qwen/Qwen3-8B</code>, <code>Qwen/Qwen3-14B</code>, <code>Qwen/Qwen3-32B</code> (Hugging Face snapshots <code>b968826d</code>, <code>40c06982</code>, <code>9216db57</code>)</td><td>Local vLLM 0.21.0, thinking on, temperature 0.6, top-p 0.95, top-k 20, <code>max_tokens</code> 8,192, <code>max_model_len</code> 16,384, seed 0, 2 samples per item (&sect;C.2)</td></tr>
+  <tr><td><code>anthropic/claude-opus-5.5</code>, <code>anthropic/claude-sonnet-5.5</code>, <code>openai/gpt-6.2-sol</code>, <code>google/gemini-3.8-flash</code>, <code>openai/gpt-oss-120b</code></td><td>v1: Prime Inference (<code>https://api.pinference.ai/api/v1</code>) through <code>bench/api_run.py</code>. One user message, no system prompt, no temperature, top-p, seed or reasoning parameter (provider defaults), <code>max_tokens</code> 16,000, 1 sample, 16 requests in flight, a hard budget cap per model. Opus and Gemini ran on drug items only (&sect;C.1, C.3).</td></tr>
+  <tr><td>Same model IDs, follow-ups F5 and F8 to F21</td><td>OpenRouter (<code>https://openrouter.ai/api/v1</code>), the same request; gpt-oss-120b routed to PrimeIntellect first with fallbacks; 1 sample except F20 (3 samples); tool and RLM arms allow at most 6 tool calls, or 12 turns and 8 sub-calls (&sect;F8 to F10).</td></tr>
+  <tr><td>Judges</td><td>Qwen3-32B, thinking off, temperature 0 (local for v1, <code>qwen/qwen3-32b</code> on OpenRouter for the tool and RLM arms); Claude Sonnet 5.5 as a second judge on a stratified sample (&sect;D).</td></tr>
+</table>
+
+<h3>Experiments: entry point, run directory and results</h3>
+<p>Modules are in <code>src/dnaharness/bench/</code> and run as <code>python -m dnaharness.bench.&lt;module&gt;</code>; job scripts are in <code>slurm/</code>. Run directories are under <code>$S/bench/</code>, the cluster scratch area (&sect;H.1). Written results are in the repository.</p>
+<table>
+  <tr><th>Experiment</th><th>Entry point</th><th>Run directory</th><th>Results</th></tr>
+  <tr><td>v1 benchmark (Part 4 drugs)</td><td><code>build</code>; <code>slurm/bench_run.sbatch</code> (Qwen); <code>api_run</code>; <code>slurm/bench_judge.sbatch</code>; <code>score</code></td><td><code>v1</code></td><td><code>benchmark/README_v2.md</code> findings 1 to 21; <code>v1/results/score_report.txt</code></td></tr>
+  <tr><td>Validity V1 to V8</td><td><code>validity</code>; <code>kd_v2 validity</code></td><td><code>v1_validity</code>, <code>v2_kd/validity</code></td><td>README_v2 &sect;3; &sect;A.6</td></tr>
+  <tr><td>F1 prompt notes</td><td><code>mitigate</code></td><td><code>v1_mitigate</code></td><td>&sect;F1; README_v2 finding 22</td></tr>
+  <tr><td>F2 evidence dose</td><td><code>dose</code></td><td><code>v1_dose</code></td><td>&sect;F2; finding 23</td></tr>
+  <tr><td>F3 literature mitigations (blind-first, demos, claim framing)</td><td><code>mitig2</code>; <code>slurm/mitig2_local.sbatch</code></td><td><code>v1_mitig2</code></td><td>&sect;F3; findings 24, 25</td></tr>
+  <tr><td>F4 reasons taxonomy</td><td><code>why_traces</code>; <code>slurm/why_traces.sbatch</code></td><td><code>v1/why_traces</code></td><td>&sect;F4; finding 26</td></tr>
+  <tr><td>F5 why tests (made-up code label, base model)</td><td><code>why</code></td><td><code>v1_why</code></td><td>&sect;F5; findings 27 to 29</td></tr>
+  <tr><td>F6, F7 RL on Tinker and no-thinking control</td><td><code>tinker_train</code></td><td><code>v1_tinker</code>, <code>v1_tinker_nothink</code></td><td>&sect;F6, F7; finding 30</td></tr>
+  <tr><td>F8 Python tool</td><td><code>tooluse</code>; <code>slurm/tooluse_local.sbatch</code></td><td><code>v1_tooluse</code></td><td>&sect;F8; finding 31</td></tr>
+  <tr><td>F9, F10 RLM arm and forced name-blind reading</td><td><code>rlm_arm</code>; <code>slurm/rlm_arm_api.sbatch</code>, <code>slurm/rlm_arm_local.sbatch</code></td><td><code>v1_rlm</code>, <code>v1_rlm_blind</code>, <code>v1_rlm_blind_sonnet</code></td><td>&sect;F9, F10; findings 32, 33</td></tr>
+  <tr><td>F11 post-trained RLM</td><td><code>rlm_trained</code>; <code>slurm/rlm_trained_local.sbatch</code>, <code>slurm/rlm_trained_judge.sbatch</code></td><td><code>v1_rlm_trained</code></td><td>&sect;F11; finding 34</td></tr>
+  <tr><td>F12 Sonnet in the tool and RLM harnesses</td><td><code>sonnet_tools</code>; <code>slurm/sonnet_tools_api.sbatch</code></td><td><code>v1_tooluse_sonnet</code>, <code>v1_rlm_sonnet</code></td><td>&sect;F12</td></tr>
+  <tr><td>F13 raw data as files</td><td><code>rlm_fullpool</code>; <code>slurm/rlm_fullpool_api.sbatch</code></td><td><code>v1_rlm_fullpool</code></td><td><code>report/results/rlm_fullpool.md</code></td></tr>
+  <tr><td>F14 biology-tuned versus base</td><td><code>biomodels</code>; <code>slurm/biomodels.sbatch</code></td><td><code>v1_biomodels</code></td><td><code>report/results/bio_vs_base.md</code></td></tr>
+  <tr><td>F15 v1 knockdowns with tools</td><td><code>kd_tools</code></td><td><code>v1_kd_tools</code></td><td><code>report/results/kd_tools.md</code></td></tr>
+  <tr><td>F16 gene track v2</td><td><code>build_kd_v2</code>, <code>kd_v2</code>; <code>slurm/kd_v2_run.sbatch</code></td><td><code>v2_kd</code></td><td><code>report/results/gene_track_v2.md</code></td></tr>
+  <tr><td>F17 wording control</td><td><code>wording</code></td><td><code>v1_wording</code></td><td><code>report/results/wording_control.md</code></td></tr>
+  <tr><td>F18 frontier models, anchored drug wording</td><td><code>frontier_wording</code></td><td><code>v1_wording_frontier</code></td><td><code>report/results/frontier_wording.md</code></td></tr>
+  <tr><td>F19 frontier models on gene track v2</td><td><code>gene_v2_frontier</code>; <code>slurm/gene_v2_frontier.sbatch</code></td><td><code>v2_kd/frontier</code></td><td><code>report/results/gene_v2_frontier.md</code></td></tr>
+  <tr><td>F20 gene tool arm: true name, 3 samples, neutral wording</td><td><code>gene_soundness</code></td><td><code>v2_kd/tool_soundness</code>, <code>v1_wording_neutral</code></td><td><code>report/results/gene_tool_soundness.md</code></td></tr>
+  <tr><td>F21 real suspected mislabels</td><td><code>real_mislabels</code></td><td><code>v1_real_mislabels</code></td><td><code>report/results/real_mislabels.md</code></td></tr>
+  <tr><td>Part 0 and 1 KEGG runs (harness, SFT)</td><td>see <code>docs/STATUS.md</code> (job specs in <code>configs/jobs/</code>)</td><td><code>results/report_exp_a/</code>, <code>results/report_exp_b/</code> (as cited in <code>docs/STATUS.md</code>)</td><td><code>docs/STATUS.md</code>; <code>hara_work.md</code> for the GRPO run</td></tr>
+  <tr><td>Part 2 compositional suite</td><td><code>python -m dnaharness.bm.final_eval</code> (branch <code>Mahmoud-PreEval</code>)</td><td>&ndash;</td><td><code>docs/FINAL_EVAL.md</code> on that branch</td></tr>
+</table>
+<p>The v1 pipeline, in the order the appendix gives it (&sect;H.3; <code>$PY</code> is the <code>main</code> environment's Python, <code>$B=$S/bench/v1</code>):</p>
+<pre style="font-size:13.5px; overflow-x:auto; background:var(--paper); padding:12px 14px;"><code>$PY -m dnaharness.bench.build --data $DATA --out $B/items.jsonl
+for M in Qwen3-8B Qwen3-14B; do sbatch slurm/bench_run.sbatch Qwen/$M; done
+sbatch --gres=gpu:a100:2 slurm/bench_run.sbatch Qwen/Qwen3-32B
+$PY -m dnaharness.bench.api_run --bench $B --model openai/gpt-oss-120b --out $B/preds/gpt-oss-120b.jsonl --budget-usd 10
+sbatch slurm/bench_judge.sbatch
+$PY -m dnaharness.bench.score --bench $B --judged ... --out-dir $B/results</code></pre>
+<p>Gene track v2, as recorded in <code>report/results/gene_track_v2.md</code> &sect;5 (<code>$B=$S/bench/v2_kd</code>):</p>
+<pre style="font-size:13.5px; overflow-x:auto; background:var(--paper); padding:12px 14px;"><code>$PY -m dnaharness.bench.build_kd_v2
+$PY -m dnaharness.bench.kd_v2 validity
+sbatch -o $B/logs/%x-%j.out slurm/kd_v2_run.sbatch Qwen/Qwen3-8B Qwen/Qwen3-14B
+sbatch -o $B/logs/%x-%j.out --gres=gpu:a100:2 slurm/kd_v2_run.sbatch Qwen/Qwen3-32B
+$PY -m dnaharness.bench.api_run --bench $B --model openai/gpt-oss-120b --out $B/preds_api/gpt-oss-120b.jsonl \
+    --base-url https://openrouter.ai/api/v1 --key-file $OPENROUTER_KEY_FILE --budget-usd 3
+$PY -m dnaharness.bench.kd_v2 tool-build &amp;&amp; $PY -m dnaharness.bench.kd_v2 tool-run --budget-usd 1.5 \
+    &amp;&amp; $PY -m dnaharness.bench.kd_v2 tool-score
+$PY -m dnaharness.bench.kd_v2 score &amp;&amp; $PY -m dnaharness.bench.kd_v2 report &amp;&amp; $PY -m dnaharness.bench.kd_v2 figure</code></pre>
+<p>Each later experiment has a <code>build</code>, run and <code>score</code> or <code>analyse</code> subcommand, listed with its flags in &sect;H.3 and in the "Reproduce" block of its results file. The appendix marks the few steps whose exact flags were not recorded as TODO.</p>
+
+<h3>Seeds and statistics</h3>
+<ul>
+  <li>Item construction is deterministic: query choice, false names and scrambled genes use <code>random.Random(f"0:{source}")</code>, evidence edits use a separate per-perturbation seed, and rebuilding reproduces the stored items byte for byte (&sect;B.3). Gene track v2 tool queries use <code>kd_v2.tool_build</code> with seed 0; the v1 knockdown tool queries use <code>Random("kd_tools:0")</code>.</li>
+  <li>vLLM sampling uses seed 0. API calls set no seed or temperature, so API answers are not bit-reproducible; rates are per-perturbation means.</li>
+  <li>Confidence intervals are 95% percentile bootstraps over perturbations (2,000 resamples, <code>numpy.random.default_rng(0)</code>), and differences are paired per perturbation (&sect;E.3).</li>
+</ul>
+
+<h3>Cost</h3>
+<table>
+  <tr><th>Item</th><th class="n">Cost</th></tr>
+  <tr><td>v1 pilot of seven API models (Prime)</td><td class="n">$13.46</td></tr>
+  <tr><td>v1 main run, five API models (Prime; includes $2.78 of pilot answers)</td><td class="n">$207.66</td></tr>
+  <tr><td>Second judge, Claude Sonnet 5.5 (Prime)</td><td class="n">$6.88</td></tr>
+  <tr><td>F1 prompt notes / F2 dose (Prime)</td><td class="n">$21.30 / $35.09</td></tr>
+  <tr><td>F3 literature mitigations, arms 1 to 4 / Opus demo arm</td><td class="n">$38.96 / $11.04</td></tr>
+  <tr><td>F5 made-up code test (OpenRouter)</td><td class="n">$6.40</td></tr>
+  <tr><td>F8 to F12 tool and RLM arms (OpenRouter; F10 Sonnet $25.94)</td><td class="n">$34.09</td></tr>
+  <tr><td>F13, F15, F17 (OpenRouter)</td><td class="n">$3.78, $2.29, $1.49</td></tr>
+  <tr><td>F16 gene track v2 (OpenRouter)</td><td class="n">$1.45</td></tr>
+  <tr><td>F18 frontier models, anchored drug wording (OpenRouter)</td><td class="n">$16.75</td></tr>
+  <tr><td>F19 frontier models on gene track v2 (OpenRouter)</td><td class="n">$11.69</td></tr>
+  <tr><td>F20, F21 (OpenRouter)</td><td class="n">$0.55, $0.09</td></tr>
+  <tr><td><b>API total</b> (Prime $297.73, OpenRouter &asymp; $112.46)</td><td class="n"><b>&asymp; $410</b></td></tr>
+  <tr><td>Tinker RL and log-probs (cost ledgers at assumed prices, not an invoice)</td><td class="n">$73.69</td></tr>
+  <tr><td>GPU (A100 unless noted): v1 20.8 h, gene track v2 11.0 h, post-trained RLM 19.7 h, RLM arm 1.9 h, biology vs base 4.1 h</td><td class="n">&asymp; 58 GPU-h recorded</td></tr>
+</table>
+<p>Figures in this post: <code>figures/fig_gene_v2.png</code>, <code>fig_gene_v2_frontier.png</code> and <code>fig_frontier_wording.png</code> are copied from <code>benchmark/figures/</code> at the commit above and are redrawn by the <code>figure</code> subcommands of <code>kd_v2</code>, <code>gene_v2_frontier</code> and <code>frontier_wording</code>. The other figures are drawn by this repository's <code>scripts/</code>.</p>
 
 <!-- ======================================================================= 12. GLOSSARY + REFS -->
 <h2 id="glossary">Glossary</h2>
@@ -660,18 +840,32 @@
   <li>A. Fang, N. Thoduguli, L. Fesser, H. Zhang, S. M. Kakade, M. Zitnik. When Do Biological Reasoning Models Use Their Biological Inputs? arXiv:2610.00898, 2026.</li>
   <li id="ref-rlm">A. L. Zhang, T. Kraska, O. Khattab. Recursive Language Models. 2025.</li>
   <li>A. Subramanian et al. A Next Generation Connectivity Map: L1000 platform and the first 1,000,000 profiles. <i>Cell</i>, 2017.</li>
-  <li>J. M. Replogle et al. Mapping information-rich genotype-phenotype landscapes with genome-scale Perturb-seq. <i>Cell</i>, 2022.</li>
-  <li>Ginkgo Bioworks. reFRAME DRUG-seq, THP-1 cells, 2026 release.</li>
+  <li>J. M. Replogle et al. Mapping information-rich genotype-phenotype landscapes with genome-scale Perturb-seq. <i>Cell</i>, 2022. Data: figshare+ <a href="https://doi.org/10.25452/figshare.plus.20029387.v1">10.25452/figshare.plus.20029387</a>.</li>
+  <li>Ginkgo Datapoints, Virtual Cell Pharmacology Initiative. ReFRAME DRUG-seq, THP-1 cells, release of 2026-10-27 (CC BY 4.0), <a href="https://thevirtualcell.com/">thevirtualcell.com</a>.</li>
   <li>Broad Institute Drug Repurposing Hub (mechanism annotations).</li>
   <li id="ref-ahlmann">C. Ahlmann-Eltze, W. Huber, S. Anders. Deep-learning-based gene perturbation effect prediction does not yet outperform simple linear baselines. <i>Nature Methods</i>, 2025.</li>
   <li>M. Wu et al. Contextualizing biological perturbation experiments through language (PerturbQA). ICLR, 2025.</li>
+  <li>Bruno et al. The primary mechanism of cytotoxicity of the chemotherapeutic agent CX-5461 is topoisomerase II poisoning. <i>PNAS</i>, 2020 (PubMed 32041867).</li>
+  <li>Gene Ontology 2023 gene-set libraries, via Enrichr (Ma&rsquo;ayan Lab).</li>
+  <li id="ref-bioreason">A. Fallahpour et al. BioReason: Incentivizing Multimodal Biological Reasoning within a DNA-LLM Model. NeurIPS, 2025. <a href="https://arxiv.org/abs/2505.23579">arXiv:2505.23579</a>.</li>
+  <li id="ref-bioreason-pro">A. Fallahpour et al. BioReason-Pro: Advancing Protein Function Prediction with Multimodal Biological Reasoning. <i>bioRxiv</i>, 2026. <a href="https://doi.org/10.64898/2026.03.19.712954">doi:10.64898/2026.03.19.712954</a>.</li>
+  <li id="ref-bioreason-pro-2">J. Nainani, A. Fallahpour et al. Building stronger biological reasoning models (BioReason-Pro 2). Goodfire Research, 2026. <a href="https://www.goodfire.com/research/building-stronger-biological-reasoning-models">goodfire.com/research/building-stronger-biological-reasoning-models</a>; code and models <a href="https://github.com/NVIDIA-BioNeMo/BioReason-Pro-2">github.com/NVIDIA-BioNeMo/BioReason-Pro-2</a>.</li>
+  <li id="ref-evo2">G. Brixi et al. Genome modelling and design across all domains of life with Evo 2. <i>Nature</i> 652:1349&ndash;1361, 2026. <a href="https://doi.org/10.1038/s41586-026-10176-5">doi:10.1038/s41586-026-10176-5</a> (preprint: <a href="https://doi.org/10.1101/2025.02.18.638918">bioRxiv, 2025</a>).</li>
+  <li id="ref-esm3">T. Hayes et al. Simulating 500 million years of evolution with a language model (ESM3). <i>Science</i> 387:850&ndash;858, 2025. <a href="https://doi.org/10.1126/science.ads0018">doi:10.1126/science.ads0018</a>.</li>
+  <li id="ref-evolla">X. Zhou et al. Decoding the Molecular Language of Proteins with Evolla. <i>bioRxiv</i>, 2025. <a href="https://doi.org/10.1101/2025.01.05.630192">doi:10.1101/2025.01.05.630192</a>.</li>
+  <li id="ref-chatnt">B. P. de Almeida, G. Richard, H. Dalla-Torre et al. A multimodal conversational agent for DNA, RNA and protein tasks (ChatNT). <i>Nature Machine Intelligence</i>, 2025. <a href="https://www.nature.com/articles/s42256-025-01047-1">nature.com/articles/s42256-025-01047-1</a> (preprint: <a href="https://doi.org/10.1101/2024.04.30.591835">bioRxiv, 2024</a>).</li>
+  <li id="ref-c2s">D. Levine et al. Cell2Sentence: Teaching Large Language Models the Language of Biology. ICML (PMLR 235), 2024. <a href="https://proceedings.mlr.press/v235/levine24a.html">proceedings.mlr.press/v235/levine24a</a>. Scaled version: C2S-Scale, Scaling Large Language Models for Next-Generation Single-Cell Analysis. <i>bioRxiv</i>, 2025. <a href="https://doi.org/10.1101/2025.04.14.648850">doi:10.1101/2025.04.14.648850</a>.</li>
+  <li id="ref-cellgemma">Google DeepMind. CellGemma, released December 2026. Model page <a href="https://deepmind.google/models/gemma/cellgemma/">deepmind.google/models/gemma/cellgemma</a>; weights <a href="https://huggingface.co/google/cellgemma-e4b">huggingface.co/google/cellgemma-e4b</a>.</li>
+  <li id="ref-cellwhisperer">M. Schaefer, P. Peneder et al. Multimodal learning enables chat-based exploration of single-cell data (CellWhisperer). <i>Nature Biotechnology</i>, 2025. <a href="https://doi.org/10.1038/s41587-025-02857-9">doi:10.1038/s41587-025-02857-9</a>.</li>
+  <li id="ref-pertreason">D. Kim, Y. Gao, Y. Yang, Y. Shen. PertReason: A Knowledge-Grounded Benchmark and Framework for Cell-State-Conditioned Mechanistic Reasoning of Perturbation Effects. <a href="https://arxiv.org/abs/2607.18777">arXiv:2607.18777</a>, 2026 (listed at NeurIPS 2026 as PerturbReason).</li>
+  <li id="ref-cellchain">X. Xia et al. CellChain: Benchmarking Cross-Scale Evidence Use for Perturbation Reasoning. <a href="https://arxiv.org/abs/2610.16346">arXiv:2610.16346</a>, 2026.</li>
+  <li id="ref-sigspace">R. Khurana, I. Mangla, G. Palla, S. Sanghi, D. Merico. SigSpace: an LLM-based agent for drug response signature interpretation. NeurIPS 2025 Workshop on AI Virtual Cells and Instruments. <a href="https://doi.org/10.64898/2025.12.02.691945">doi:10.64898/2025.12.02.691945</a>.</li>
 </ol>
-<div class="todo"><b>Draft note:</b> add citations for BioReason, BioReason-Pro, Evo2, ESM3, Evolla, ChatNT, CellGemma, Cell2Sentence, CellWhisperer, and the related benchmarks (PertReason, CellChain, SigSpace) once their exact references are confirmed.</div>
 
 </main>
 
 <footer>
-  Figures are generated by <code>scripts/front_figure.py</code>, <code>scripts/blog_figs.py</code> and <code>scripts/slide_figs.py</code> (run with <code>FIG_PALETTE=csail</code>) from numbers recorded in the project repository. The capability-versus-use plot is Hara's, from the benchmark repository, recoloured with <code>scripts/recolor.py</code>. Panels marked "illustration" show a concept, not data. December 2026.
+  Figures are generated by <code>scripts/front_figure.py</code>, <code>scripts/blog_figs.py</code> and <code>scripts/slide_figs.py</code> (run with <code>FIG_PALETTE=csail</code>) from numbers recorded in the project repository. The capability-versus-use plot is Hara's, from the benchmark repository, recoloured with <code>scripts/recolor.py</code>. The gene track v2 and wording-control plots (<code>fig_gene_v2</code>, <code>fig_gene_v2_frontier</code>, <code>fig_frontier_wording</code>) are copied from the benchmark repository in its own colours. Panels marked "illustration" show a concept, not data. December 2026.
 </footer>
 
 </body>

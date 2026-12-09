@@ -1000,7 +1000,8 @@ def inverse_task():
 
 
 def kd_task():
-    """The knockdown item, gene track v2 (src/dnaharness/bench/build_kd_v2.py HEAD, HIDDEN, Q_ANCHORED, TAIL2;
+    """The knockdown item, gene track v2 (src/dnaharness/bench/build_kd_v2.py HEAD, HIDDEN, Q_ANCHORED, TAIL2; mask size
+    1,624 from report/results/gene_track_v2.md section 1 (the 1,856 of the stage-1 design was narrowed);
     classes from benchmark/validity_expected_pathways_kd_v2.yaml)."""
     fig, ax = canvas(W2, H2)
     box(ax, 0.1, 0.08, 5.55, 3.2, fc=GREYBOX, ec=AXIS)
@@ -1024,8 +1025,8 @@ def kd_task():
     lines(ax, 6.18, 2.85, ["CLASS: <letter>", "MECHANISM: <one", "  sentence: how loss", "  of this complex's",
                            "  function produces", "  these changes>"], size=9.6, dy=0.2)
     box(ax, 6.05, 0.08, 2.85, 1.32, fc=CTINT1, ec="none")
-    ax.text(6.18, 1.3, "Masked: the knocked-down gene\nand every gene of every\ncandidate complex (1,856) are\n"
-            "removed, so the lists cannot\nname the answer.", fontsize=9.6, color=CORAL, va="top", linespacing=1.22)
+    ax.text(6.18, 1.3, "Masked: the knocked-down gene\nand the genes of the candidate\nclasses (1,624) are removed,\n"
+            "so the lists cannot name\nthe answer.", fontsize=9.6, color=CORAL, va="top", linespacing=1.22)
     save_static(fig, "kd_task.png")
 
 
