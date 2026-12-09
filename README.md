@@ -27,8 +27,8 @@ Figures use the MIT CSAIL palette of the talk: dark grey for evidence, orange fo
 
 ```bash
 pip install matplotlib numpy pillow
-python3 scripts/front_figure.py figures                         # front-page summary figure
-FIG_PALETTE=csail python3 scripts/blog_figs.py figures          # primers, mirage, dose and other blog figures
+python3 scripts/front_figure.py figures                         # front-page findings figure
+FIG_PALETTE=csail python3 scripts/blog_figs.py figures          # primers, mirage, three-methods GIF, dose and others
 FIG_PALETTE=csail python3 scripts/slide_figs.py figures         # task examples, weight edits, knockdowns, Perturb-Eval
 python3 scripts/recolor.py <in.png> <out.png>                   # recolour a figure made in the old palette
 ```

@@ -1,17 +1,27 @@
 # Reading the Biology, or Reading the Label?
 
-_When do biological reasoning models use their biological input, and how would we know? Front page. The full post is [index.html](index.html)._
+_Hara Moraitaki, Lester Heredia, Mahmoud Abdelmoneum. Front page. The full post is [index.html](index.html)._
 
-**The question.** Biological reasoning models pair a language model with an encoder that turns DNA, proteins or cells into vectors placed beside a text question. Their benchmark scores are read as evidence that they reason over that biology. We asked whether they actually use their biological input, and how an evaluation could tell.
+**Starting question.** Can we engineer biological reasoning models, at either the harness or the model weights, to better use their biological input when answering questions?
 
-![Three bar charts. (a) BioReason scores 0.55 with real DNA, 0.57 with shuffled DNA and 0.38 with none. (b) Biological models average 0.53 at chance 0.5 while a text LLM handed the facts scores 0.99. (c) Claude Opus 5.5 is correct 0.80 with the drug name hidden, 0.06 with scrambled genes, and follows a false name 0.95 of the time.](figures/front_summary.png)
+**What a biological reasoning model is.** A biology encoder, a network trained only on DNA, protein or cell data, turns the input into vectors. A language model reads these vectors beside the words of a question and writes the answer. BioReason pairs the Evo2 DNA encoder with the Qwen3 language model.
 
-**Part 0. The problem.** Changing the DNA while keeping the question fixed does not move BioReason's answers (a), confirming [Fang et al. (2026)](https://arxiv.org/abs/2610.00898).
+![Animation: DNA letters pass through a biology encoder into embedding tokens, which join the word tokens of a question inside a language model that writes an answer.](figures/primer_brm.gif)
 
-**Part 1. Three attempted methods.** We changed how the model is called (a recursive harness), edited its weights by hand, and post-trained it with SFT and RL. None made BioReason use its DNA.
+**Part 0. The problem.** If a model uses its input, corrupting the input should change its answers. On KEGG, where BioReason names the disease a DNA variant contributes to, it scores 0.55 with real DNA and 0.57 with the letters shuffled, as [Fang et al. (2026)](https://arxiv.org/abs/2610.00898) found.
 
-**Part 2. Why the evaluations could not show a gain.** Undoing the mutation a question asks about leaves accuracy unchanged, so the input does not determine the answer. On seven benchmarks we built to require reading and composing facts, every biological model collapsed to answering yes, while a text model handed the same facts composed them almost perfectly (b).
+![Animation: the DNA is shuffled and removed. BioReason's KEGG accuracy is 0.55 with intact DNA, 0.57 with shuffled DNA and 0.38 with no DNA.](figures/mirage.gif)
 
-**Parts 3 and 4. The same shortcut in perturbation biology.** A PerturbQA rule that ignores the perturbation scores 0.937 accuracy. On our benchmark, where a label-free vote proves every question answerable from the gene signature, frontier LLMs read signatures well and still follow a false drug name 88 to 95% of the time (c). They often notice the conflict and defer anyway. Stronger models read more and discard more, so the gap grows with capability.
+**Part 1. Three engineering methods.** We intervened on the harness (the code that calls the model), the weights, and the training objective. Success required higher accuracy and a larger drop when the DNA is shuffled. None succeeded.
 
-**Part 5. Next steps.** An evaluation of biological reasoning should show that the input alone suffices, cross labels with evidence, and check that the answer can change. These rules stay valid however strong models become. We built Perturb-Eval on them, with held-out genes, cell lines and combinations, and synthetic circuits where composition is exactly checkable. Its pipeline passed its gates at pilot scale. With more compute, we would run its preregistered grid (about 6,800 GPU-hours) across cell-based and text models.
+![Animation: a biological reasoning model diagram with three interventions highlighted in turn. 1, a recursive harness around the whole call: accuracy fell from 0.55 to 0.13. 2, hand edits to the projector and language model weights: 0 of 5 edits passed the rule. 3, fine-tuning and RL with a reward loop: the benefit from DNA was erased.](figures/methods.gif)
+
+**Part 2. Why the benchmark could not show a gain.** A benchmark rewards reading only if the input determines the answer and the question requires composing facts. KEGG has neither: restoring the original DNA letter leaves accuracy unchanged, and each answer is one memorized label. On seven benchmarks we built with both properties, biological reasoning models answered "yes" to almost everything, while a text-only LLM given the facts as words scored 0.99 (a). Reading, not reasoning, is the bottleneck.
+
+**Parts 3 and 4. The same shortcut in perturbation biology.** On PerturbQA, a rule that ignores the perturbation scores 0.937 accuracy. On our benchmark, where a label-free vote proves each question answerable from the gene signature, frontier LLMs infer a drug's mechanism, yet follow a false drug name 88 to 95% of the time (b). Stronger models read more yet discard more, so the problem grows with capability.
+
+![Two bar charts. (a) Biological models average 0.53 at chance 0.5 on six compositional benchmarks, while a text-only LLM handed the facts scores 0.99. (b) Claude Opus 5.5 is correct 0.80 with the drug name hidden, 0.06 with scrambled genes, and follows a false name 0.95 of the time.](figures/front_findings.png)
+
+_(a) Six compositional benchmarks, one dot each. (b) Claude Opus 5.5, LINCS drugs._
+
+**Part 5. Next steps.** To show a method works, an evaluation must prove the input alone suffices, cross true and false labels with real and altered evidence, and check that the answer can change. We built Perturb-Eval on these rules, with held-out genes, cell lines and combinations, and synthetic circuits where composition is exactly checkable. With more compute, we would run its preregistered grid (about 6,800 GPU-hours) and retest our three methods on it.
