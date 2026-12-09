@@ -98,25 +98,25 @@
 
   <p><span class="lead">Starting question.</span> Can we engineer biological reasoning models, at either the harness or the model weights, to better use their biological input when answering questions?</p>
 
-  <p><span class="lead">What a biological reasoning model is.</span> A biology encoder, a network trained only on DNA, protein or cell data, turns the input into vectors. A language model reads these vectors beside the words of a question and writes the answer. BioReason pairs the Evo2 DNA encoder with the Qwen3 language model.</p>
+  <p><span class="lead">What a biological reasoning model is.</span> A biology encoder, trained only on DNA, protein or cell data, turns the input into vectors that a language model reads beside the question, as in BioReason (Evo2 DNA encoder, Qwen3 language model).</p>
 
   <figure>
     <img src="figures/primer_brm.gif" alt="Animation: DNA letters pass through a biology encoder into embedding tokens, which join the word tokens of a question inside a language model that writes an answer.">
   </figure>
 
-  <p><span class="lead">Part 0. The problem.</span> If a model uses its input, corrupting the input should change its answers. On KEGG, where BioReason names the disease a DNA variant contributes to, it scores 0.55 with real DNA and 0.57 with the letters shuffled, as <a href="https://arxiv.org/abs/2610.00898">Fang et al. (2026)</a> found.</p>
+  <p><span class="lead">Part 0. The problem.</span> A model that uses its input should answer differently when the input is corrupted. On KEGG, BioReason names a DNA variant's disease with accuracy 0.55 on real DNA and 0.57 on shuffled letters (<a href="https://arxiv.org/abs/2610.00898">Fang et al., 2026</a>).</p>
 
   <figure>
     <img src="figures/mirage.gif" alt="Animation: the DNA is shuffled and removed. BioReason's KEGG accuracy is 0.55 with intact DNA, 0.57 with shuffled DNA and 0.38 with no DNA.">
   </figure>
 
-  <p><span class="lead">Part 1. Three engineering methods.</span> We intervened on the harness (the code that calls the model), the weights, and the training objective. Success required higher accuracy and a larger drop when the DNA is shuffled. None succeeded.</p>
+  <p><span class="lead">Part 1. Three engineering methods.</span> Models that ignore their input cannot aid biological prediction, so we intervened on BioReason's harness (the code that calls the model), weights and training objective. Success required higher accuracy and a larger drop when the DNA is shuffled. None succeeded.</p>
 
   <figure>
     <img src="figures/methods.gif" alt="Animation: a biological reasoning model diagram with three interventions highlighted in turn. 1, a recursive harness around the whole call: accuracy fell from 0.55 to 0.13. 2, hand edits to the projector and language model weights: 0 of 5 edits passed the rule. 3, fine-tuning and RL with a reward loop: the benefit from DNA was erased.">
   </figure>
 
-  <p><span class="lead">Part 2. Why the benchmark could not show a gain.</span> A benchmark rewards reading only if the input determines the answer and the question requires composing facts. KEGG has neither: restoring the original DNA letter leaves accuracy unchanged, and each answer is one memorized label. On seven benchmarks we built with both properties, biological reasoning models answered "yes" to almost everything, while a text-only LLM given the facts scored 0.99 (a). Reading, not reasoning, is the bottleneck.</p>
+  <p><span class="lead">Part 2. Why the benchmark could not show a gain.</span> When all three failed, we asked whether KEGG could reward reading at all. That needs inputs that determine answers and questions that compose facts. Existing tasks have neither: restoring the original DNA letter leaves ClinVar accuracy unchanged, and each KEGG answer is one memorized label. So we built seven protein and regulatory-DNA benchmarks where a probe confirms the encoder holds each fact and most questions combine facts in held-out ways. Biological reasoning models answered "yes" to almost everything; a text-only LLM given the facts scored 0.99 (a). Reading, not reasoning, is the bottleneck.</p>
 
   <p><span class="lead">Parts 3 and 4. The same shortcut in perturbation biology.</span> On PerturbQA, a perturbation-blind rule scores 0.937 accuracy. In our benchmark the data decide: a label-free vote recovers a knockdown's class from its masked signature (0.83) better than its name (0.60). Capable models defer more: frontier LLMs follow false gene names 95% of the time (open models 56 to 69%), false drug names 88 to 95% (b). Tools help only if used; given a false name, Sonnet seldom did.</p>
 
@@ -125,7 +125,7 @@
     <figcaption>(a) Six compositional benchmarks, one dot each. (b) Claude Opus 5.5, LINCS drugs.</figcaption>
   </figure>
 
-  <p><span class="lead">Part 5. Next steps.</span> To show a method works, an evaluation must prove the input alone suffices, cross true and false labels with real and altered evidence, and check that the answer can change. We built Perturb-Eval on these rules, with held-out splits and synthetic circuits where composition is exactly checkable. With more compute, we would run its preregistered grid (about 6,800 GPU-hours) and retest our three methods on it.</p>
+  <p><span class="lead">Part 5. Next steps.</span> To show a method works, an evaluation must prove the input alone suffices, cross true and false labels with real and altered evidence, and check that the answer can change. Perturb-Eval follows these rules; with more compute we would run its preregistered grid (about 6,800 GPU-hours) and retest our three methods.</p>
 </section>
 
 <nav class="toc">
@@ -327,7 +327,7 @@
 
 <h3>On this suite, every biological reasoning model collapsed to answering yes</h3>
 
-<p>We ran every released biological reasoning model we could serve (BioReason-Pro and BioReason-Pro 2, Evolla, ChatNT, and a DNA post-trained Qwen). No model beat its benchmark's probe ceiling, and almost all sat within 0.04 of chance. "At chance" did not mean guessing: the models answered "yes" regardless of the question.</p>
+<p>We ran every released biological reasoning model we could serve (<a href="#ref-bioreason-pro">BioReason-Pro</a> and <a href="#ref-bioreason-pro-2">BioReason-Pro 2</a>, <a href="#ref-evolla">Evolla</a>, <a href="#ref-chatnt">ChatNT</a>, and a DNA post-trained Qwen). No model beat its benchmark's probe ceiling, and almost all sat within 0.04 of chance. "At chance" did not mean guessing: the models answered "yes" regardless of the question.</p>
 
 <figure>
   <img src="figures/verdict_collapse.png" alt="Most models answer yes 72 to 100 percent of the time when the correct rate is about 50 percent">
@@ -849,6 +849,7 @@ $PY -m dnaharness.bench.kd_v2 score &amp;&amp; $PY -m dnaharness.bench.kd_v2 rep
   <li>Gene Ontology 2023 gene-set libraries, via Enrichr (Ma&rsquo;ayan Lab).</li>
   <li id="ref-bioreason">A. Fallahpour et al. BioReason: Incentivizing Multimodal Biological Reasoning within a DNA-LLM Model. NeurIPS, 2025. <a href="https://arxiv.org/abs/2505.23579">arXiv:2505.23579</a>.</li>
   <li id="ref-bioreason-pro">A. Fallahpour et al. BioReason-Pro: Advancing Protein Function Prediction with Multimodal Biological Reasoning. <i>bioRxiv</i>, 2026. <a href="https://doi.org/10.64898/2026.03.19.712954">doi:10.64898/2026.03.19.712954</a>.</li>
+  <li id="ref-bioreason-pro-2">J. Nainani, A. Fallahpour et al. Building stronger biological reasoning models (BioReason-Pro 2). Goodfire Research, 2026. <a href="https://www.goodfire.com/research/building-stronger-biological-reasoning-models">goodfire.com/research/building-stronger-biological-reasoning-models</a>; code and models <a href="https://github.com/NVIDIA-BioNeMo/BioReason-Pro-2">github.com/NVIDIA-BioNeMo/BioReason-Pro-2</a>.</li>
   <li id="ref-evo2">G. Brixi et al. Genome modelling and design across all domains of life with Evo 2. <i>Nature</i> 652:1349&ndash;1361, 2026. <a href="https://doi.org/10.1038/s41586-026-10176-5">doi:10.1038/s41586-026-10176-5</a> (preprint: <a href="https://doi.org/10.1101/2025.02.18.638918">bioRxiv, 2025</a>).</li>
   <li id="ref-esm3">T. Hayes et al. Simulating 500 million years of evolution with a language model (ESM3). <i>Science</i> 387:850&ndash;858, 2025. <a href="https://doi.org/10.1126/science.ads0018">doi:10.1126/science.ads0018</a>.</li>
   <li id="ref-evolla">X. Zhou et al. Decoding the Molecular Language of Proteins with Evolla. <i>bioRxiv</i>, 2025. <a href="https://doi.org/10.1101/2025.01.05.630192">doi:10.1101/2025.01.05.630192</a>.</li>

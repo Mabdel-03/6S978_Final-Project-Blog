@@ -255,3 +255,15 @@ Biotechnology 2025), and PertReason, CellChain and SigSpace (authors as in the p
 and identifiers confirmed online). Every link resolves: the DOIs redirect, and pages that refuse scripted fetches
 (bioRxiv, science.org) were checked through the DOI resolver. The new Part 4 sentence on related benchmarks restates
 the positioning in report/motivation.md: no biology benchmark has tested a false name against real evidence.
+
+## Front page Parts 0-2 rewrite and BioReason-Pro 2 reference (2026-12-09)
+
+Parts 1 and 2 were rewritten from Hara's text, and Part 0, the primer and Part 5 were tightened to stay within 400
+words (front_page.md and the HTML front page are identical). One factual fix: the old Part 2 said restoring the
+original DNA letter leaves KEGG accuracy unchanged, but that test was run on ClinVar indels (0.627 with the mutation,
+0.634 undone; MPE:docs/STATUS.md:405-408). The new text attributes it to ClinVar and keeps "one memorized label" for
+KEGG. "Seven benchmarks over proteins and regulatory DNA; a probe confirms the encoder holds each fact; most questions
+combine facts in held-out ways" follows the Part 2 suite table: 3 atom and 4 composed benchmarks, probe gate 0.68 to
+0.83. BioReason-Pro 2 is cited from the citation block in its repository's README (Nainani, Fallahpour et al.,
+Goodfire Research 2026; github.com/NVIDIA-BioNeMo/BioReason-Pro-2, MIT licence). Its paper is listed there as
+"coming soon".
