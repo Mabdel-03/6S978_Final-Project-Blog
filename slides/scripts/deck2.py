@@ -25,12 +25,18 @@ EMU = 914400
 IMG_BOX = (0.5, 1.42, 9.0, 3.33)
 
 PARTS = [
-    ("The problem", "Do biological reasoning models use their biological input?"),
-    ("Three attempts", "Can we make them use it?"),
-    ("The evaluations", "Why could no method show a gain?"),
-    ("Perturbation prediction", "Does the problem extend to predicting cell responses?"),
-    ("Frontier LLM benchmark", "Do frontier LLMs read perturbation data, or the label?"),
-    ("Next directions", "What would an evaluation of real reasoning need?"),
+    ("The problem: models that ignore their biological input",
+     "Do biological reasoning models use the biological data they are given?"),
+    ("Three methods to make the models use their input",
+     "Can changing how a model is called, its weights, or its training make it read the DNA?"),
+    ("Why the evaluations could not show a gain",
+     "Could any method, even a perfect one, have registered a gain on these benchmarks?"),
+    ("The same shortcut in perturbation prediction",
+     "Do models that predict how a cell responds to a perturbation use the perturbation?"),
+    ("Benchmarking frontier LLMs on perturbation data",
+     "When the data and the label disagree, which one do frontier LLMs follow?"),
+    ("Next: an evaluation that requires composing facts",
+     "What would an evaluation of real biological reasoning need?"),
 ]
 STEPS = [
     ["Overview", "Input", "Model", "Task", "Test", "Result"],
@@ -85,7 +91,7 @@ slides.append(dict(id="v2_title", kind="title", notes=(
     "learning why that is so hard to measure. The talk follows that path as six questions, and each answer raises "
     "the next one.")))
 slides.append(dict(id="v2_contents", kind="contents", notes=(
-    "Here are the six questions in order. Part 0 asks whether biological reasoning models use their input at all. "
+    "Here are the six parts in order. Part 0 asks whether biological reasoning models use their input at all. "
     "Part 1 tries three ways to make them. All three fail, so Part 2 asks why, and finds that the evaluations could "
     "not reward success. Part 3 moves to perturbation prediction, where evidence can be checked. Part 4 benchmarks "
     "frontier LLMs there. Part 5 describes the evaluation we are building next. We begin with Part 0.")))
@@ -136,7 +142,7 @@ content("v2_0_test", 0, 4, "The test: change the DNA, keep the question fixed, a
         "information. Removing drops the DNA entirely. A conflict makes the DNA point to one answer and the text to "
         "another. A model that reads its input should lose accuracy under shuffling and removal, and side with the "
         "DNA under conflict. Here is what happens when we run these tests on BioReason.")
-content("v2_0_result", 0, 5, "The result: BioReason scores the same with its DNA shuffled, the bio mirage",
+content("v2_0_result", 0, 5, "The result: BioReason scores as well with shuffled DNA as with the real sequence",
         "figures/mirage.gif",
         "KEGG, 165 variants x 3 seeds. Fang et al. 2026 (arXiv 2610.00898) ran these tests on six models; BioReason "
         "sides with conflicting text 97.9% of the time.",
@@ -149,22 +155,22 @@ content("v2_0_result", 0, 5, "The result: BioReason scores the same with its DNA
 # ================================================================================================ part 1
 divider("v2_d1", 1, "If the information is in the encoder's output but unused, maybe the model lacks the structure "
                     "or the incentive to use it. Part 1 tests that hypothesis three ways.")
-content("v2_1_over", 1, 0, "Hypothesis: the DNA signal is present but unused, so we pulled three levers",
+content("v2_1_over", 1, 0, "If the DNA signal reaches the model but goes unused, three methods might make it count",
         foot="All three were scored on BioReason and the KEGG task from Part 0. Success meant higher accuracy and a "
              "larger drop when the DNA is shuffled.",
         elements=cards("v2_1c", [
-            ("RLM harness", "changes how it is called", "Split the prompt so one call must read the DNA and another "
-             "the question.", "Lever 1"),
-            ("Weight edits", "changes its weights", "Amplify the DNA signal or suppress gene-name shortcuts, with no "
-             "training.", "Lever 2"),
-            ("Post-training", "changes what is rewarded", "Fine-tune on successful traces, and reinforce answers that "
-             "survive corrupted DNA.", "Lever 3")]),
+            ("1  Change how the model is called", "recursive language model harness", "Split the prompt so one call must read the DNA and another "
+             "the question.", ""),
+            ("2  Change the weights by hand", "weight-space programming", "Amplify the DNA signal or suppress gene-name shortcuts, with no "
+             "training.", ""),
+            ("3  Change what is rewarded", "fine-tuning and RL", "Fine-tune on successful traces, and reinforce answers that "
+             "survive corrupted DNA.", "")]),
         notes="Our hypothesis was that the information is there but the model lacks the structure or incentive to use "
-              "it. So we pulled three levers, each at a different level. Lever 1 changes how the model is called, so "
-              "that one call is forced to look at the DNA. Lever 2 edits the weights directly. Lever 3 changes what "
-              "the model is trained to do. All three were scored on the KEGG task from Part 0. We start with lever "
+              "it. So we tried three methods, each at a different level. Method 1 changes how the model is called, so "
+              "that one call is forced to look at the DNA. Method 2 edits the weights directly. Method 3 changes what "
+              "the model is trained to do. All three were scored on the KEGG task from Part 0. We start with method "
               "1.")
-content("v2_1_rlm", 1, 1, "Lever 1, the call: an RLM harness cut BioReason's accuracy from 0.55 to 0.13",
+content("v2_1_rlm", 1, 1, "Method 1, a harness that forces one call to read the DNA, cut accuracy from 0.55 to 0.13",
         "slides/figures/rlm.gif",
         "RLM: Zhang et al. 2025. Tens of thousands of trials on KEGG. A general model (Qwen3-1.7B) could run the "
         "harness, but recursion added nothing over a plain REPL (-0.01).",
@@ -172,8 +178,8 @@ content("v2_1_rlm", 1, 1, "Lever 1, the call: an RLM harness cut BioReason's acc
         "inspect pieces and can call itself on each piece. We hoped this would force one call to handle the DNA and "
         "another the question. Instead BioReason could not operate the REPL at all: it kept answering in its "
         "training format, and 93% of its answers came from the fallback. A general model could run the harness, "
-        "but recursion added nothing. So the calling structure was not the fix. Lever 2 goes inside the model.")
-content("v2_1_wsp", 1, 2, "Lever 2, the weights: no direct edit raised both accuracy and DNA dependence",
+        "but recursion added nothing. So the calling structure was not the fix. Method 2 goes inside the model.")
+content("v2_1_wsp", 1, 2, "Method 2, editing the weights by hand, never raised accuracy and DNA dependence together",
         "slides/figures/wsp.png",
         "96 dev queries where the question text alone is ambiguous; 22 have a rare label. Each edit was paired with a "
         "random edit of matched size. Branch integrate/weight-space-programming.",
@@ -182,28 +188,28 @@ content("v2_1_wsp", 1, 2, "Lever 2, the weights: no direct edit raised both accu
         "direction, boosting the attention head that looks most at DNA, and ablating the head that looks most at "
         "gene names. The rule, fixed in advance, was that both rare-label accuracy and the DNA gap must rise. None "
         "did, and two random controls landed in the target region, so gains of this size are noise. If hand edits "
-        "fail, perhaps training can find the change. That is lever 3.")
-content("v2_1_post", 1, 3, "Lever 3, the training: fine-tuning and RL erased BioReason's small benefit from DNA",
+        "fail, perhaps training can find the change. That is method 3.")
+content("v2_1_post", 1, 3, "Method 3, fine-tuning and reinforcement learning, erased BioReason's small benefit from DNA",
         "slides/figures/posttrain.png",
         "(b) SFT on 4,000 to 5,000 successful harness traces from a stronger teacher. (c) GRPO with corrupted-DNA "
         "episodes, scored on genes held out from training.",
         "Fine-tuning on successful harness traces kept the output format but damaged the biology: accuracy fell to "
         "about 0.32, and the gap between having DNA and not having it vanished. Reinforcement learning that mixed in "
         "corrupted-DNA episodes lowered held-out accuracy from 0.66 to 0.58, and the base model's small "
-        "real-over-scrambled advantage disappeared. So all three levers failed. The next slide puts them side by "
+        "real-over-scrambled advantage disappeared. So all three methods failed. The next slide puts them side by "
         "side.")
-VERDICT = [["Lever", "What it changed", "Result on KEGG"],
-           ["1  RLM harness", "how the model is called", "accuracy fell from 0.55 to 0.13"],
+VERDICT = [["Method", "What it changed", "Result on KEGG"],
+           ["1  Recursive harness", "how the model is called", "accuracy fell from 0.55 to 0.13"],
            ["2  Weight edits", "the weights, by hand", "0 of 5 edits passed the rule"],
            ["3  Post-training", "what the model is rewarded for", "the benefit from DNA disappeared"]]
-content("v2_1_verdict", 1, 4, "All three levers failed on the same benchmark, which raised a different question",
+content("v2_1_verdict", 1, 4, "All three methods failed on KEGG, so we asked whether KEGG could reward reading at all",
         elements=[dict(id="v2_1v_table", type="table", x=0.5, y=1.45, w=9.0, size=15, rows=VERDICT, header=True,
                        col_widths=[2.3, 3.2, 3.5], row_h=0.45, font=BFONT, color=INK),
                   dict(id="v2_1v_card", type="round_rect", x=0.5, y=3.55, w=9.0, h=1.05, fill=CARD),
-                  dict(id="v2_1v_q", type="text", x=0.7, y=3.62, w=8.6, h=0.9, text="Before trying a fourth lever: "
+                  dict(id="v2_1v_q", type="text", x=0.7, y=3.62, w=8.6, h=0.9, text="Before trying a fourth method: "
                        "could any method, even a perfect one, have shown a gain on this benchmark?", size=18,
                        bold=True, color=TEAL, font=HFONT)],
-        notes="Side by side: three levers at three levels, and none produced a model that used its DNA more. Each "
+        notes="Side by side: three methods at three levels, and none produced a model that used its DNA more. Each "
               "failure had its own story, but they shared one thing: every method was scored on the same benchmark. "
               "That made us ask a different question. Could any method, even a perfect one, have registered a gain "
               "there? Part 2 answers it.")
@@ -211,7 +217,7 @@ content("v2_1_verdict", 1, 4, "All three levers failed on the same benchmark, wh
 # ================================================================================================ part 2
 divider("v2_d2", 2, "Every method was scored on the same benchmarks, and none could move. So we audited the "
                     "benchmarks themselves.")
-content("v2_2_reqs", 2, 0, "To reward reading, an evaluation needs two properties",
+content("v2_2_reqs", 2, 0, "To reward reading the input, an evaluation needs two properties",
         foot="We check property 1 on the old tasks first, then property 2, then build a suite that has both.",
         elements=cards("v2_2c", [
             ("1  The input must determine the answer", "", "If the text alone gives the answer, a model earns nothing "
@@ -222,7 +228,7 @@ content("v2_2_reqs", 2, 0, "To reward reading, an evaluation needs two propertie
               "must determine the answer: if the text gives it away, reading earns nothing. Second, answering must "
               "require reasoning over what was read, combining facts rather than recalling one label. We check the "
               "first property on the old tasks next.")
-content("v2_2_signal", 2, 1, "Property 1 fails: undoing the mutation leaves the model's accuracy unchanged",
+content("v2_2_signal", 2, 1, "The old tasks fail property 1: undoing the mutation leaves accuracy unchanged",
         "slides/figures/revert.gif",
         "ClinVar indels, balanced accuracy. Model trained with BioReason's recipe and Evo2 setting (FP8 off, which "
         "we found degrades Evo2). With Evo2's official FP8 path the recipe reads the variant: 0.889, and 0.488 undone.",
@@ -260,7 +266,7 @@ content("v2_2_suite", 2, 3, "So we built seven benchmarks where a probe proves t
               "regulatory DNA. Three test reading single facts. Four test composing them, two of those out of "
               "distribution. A simple probe on each encoder's output scores well above chance, so the facts are "
               "provably in the input. Here is what one item looks like.")
-content("v2_2_items", 2, 4, "Each item gives a protein and a criterion, and asks for accept or reject",
+content("v2_2_items", 2, 4, "Each item gives a protein and a criterion, and asks the model to accept or reject",
         "slides/figures/suite_items.png",
         "Protein family B, criteria verbatim. 13 readable properties: 7 locations in the cell and 6 sequence features. "
         "Held out: whole protein families. Mahmoud-PreEval docs/OOD_EVAL_SUITE.md.",
@@ -270,7 +276,7 @@ content("v2_2_items", 2, 4, "Each item gives a protein and a criterion, and asks
         "seen in training: not in the endoplasmic reticulum, and exactly one of not in the cytoplasm and in the "
         "nucleus. That tests composing. Answers are balanced, so the text alone scores exactly 0.5. We ran every "
         "released biological reasoning model we could serve.")
-content("v2_2_yes", 2, 5, "Every biological reasoning model collapsed to answering yes",
+content("v2_2_yes", 2, 5, "On this suite, every biological reasoning model collapsed to answering yes",
         "figures/verdict_collapse.png",
         "A model that always says yes scores the share of yes-questions (about 0.5) whatever its encoder sees, so "
         "shuffle and removal tests read zero for a reason unrelated to reading.",
@@ -370,7 +376,7 @@ content("v2_4_knn", 4, 1, "Every question is answerable from the signature alone
         "the raw signatures, with no labels or names, must recover each class. The filter is strict. It means 'the "
         "model ignored the evidence' can never be confused with 'the evidence was not there'. Now we can vary the "
         "label independently of the evidence.")
-content("v2_4_cross", 4, 2, "We cross the evidence with the label to see which one the model follows",
+content("v2_4_cross", 4, 2, "We pair true or false labels with real or altered evidence, and see which the model follows",
         "figures/benchmark_task.gif",
         "Up to 19 conditions per perturbation: name hidden, true or false; genes real, scrambled, summarized or "
         "edited; five reference signatures correct, wrong or from another cell line.",
@@ -485,7 +491,7 @@ GATES = [("G0", "contracts", "pass"), ("G1", "harness", "pass"), ("G2", "data", 
          ("G7", "LLM judges", "blocked"), ("G8", "cluster scale", "pass"), ("G9", "final grid", "next")]
 STW = {"pass": "passed", "blocked": "blocked", "next": "next"}
 GROWS = [[f"{g}  {w}\n{STW[st]}" for g, w, st in GATES[r * 5:(r + 1) * 5]] for r in range(2)]
-content("v2_5_status", 5, 4, "The pipeline passed its gates at pilot scale; the preregistered grid is next",
+content("v2_5_status", 5, 4, "The pipeline passed its gates at pilot scale, and the preregistered grid runs next",
         elements=[dict(id="v2_5g_table", type="table", x=0.5, y=1.5, w=9.0, size=15, rows=GROWS, row_h=1.3,
                        font=BFONT, color=INK)],
         foot="G7 waits on judge API credit. Full grid budget: about 6,773 GPU-hours. Eight primary comparisons were "
@@ -494,18 +500,18 @@ content("v2_5_status", 5, 4, "The pipeline passed its gates at pilot scale; the 
               "4.6 million queries, a pilot over 24 systems, and 8,478 pilot trials regraded byte-identically. The "
               "LLM-judge gate is blocked on API credit, and the preregistered grid has not been run. So this is a "
               "design, not results. Finally, three rules we would carry to any evaluation of biological reasoning.")
-content("v2_5_rules", 5, 5, "Three rules for evaluating biological reasoning",
+content("v2_5_rules", 5, 5, "Three rules that any evaluation of biological reasoning should follow",
         foot="Each held up across all of our experiments, and each stays valid however strong the model gets.",
         elements=cards("v2_5c", [
-            ("1  Prove the evidence suffices", "", "A label-free reference, such as a probe or a nearest-neighbour "
+            ("1  Show the input alone suffices", "", "A label-free reference, such as a probe or a nearest-neighbour "
              "vote, must answer each item from the input alone.", ""),
-            ("2  Cross the evidence with the label", "", "Hide, keep and falsify the label while keeping, scrambling "
+            ("2  Cross labels with evidence", "", "Hide, keep and falsify the label while keeping, scrambling "
              "and editing the evidence.", ""),
-            ("3  Check that the answer can move", "", "A model stuck on one verdict scores the base rate, and every "
+            ("3  Check that the answer can change", "", "A model stuck on one verdict scores the base rate, and every "
              "input-use metric reads zero for the wrong reason.", "")]),
-        notes="Three design principles follow from everything we did. Prove the evidence is sufficient before testing "
-              "whether it is used. Cross the evidence with the label, because only that separates reading from "
-              "recognizing. And check that the answer format can move at all. These matter more as models get "
+        notes="Three rules follow from everything we did. First, show that the input alone suffices before testing "
+              "whether the model uses it. Second, cross the evidence with the label, because only that separates reading from "
+              "recognizing. Third, check that the answer can change at all. These matter more as models get "
               "stronger, because stronger models know more names. Thank you.")
 slides.append(dict(id="v2_end", kind="end", notes="Thank you. Happy to take questions."))
 
@@ -554,13 +560,9 @@ def style_range(oid, start, end, style, fields, cell=None):
 
 def strip_text(p):
     head = f"PART {p}"
-    segs = STEPS[p]
-    text = head + "    " + "  ›  ".join(segs)
-    starts, pos = [], len(head) + 4
-    for s in segs:
-        starts.append((pos, pos + len(s)))
-        pos += len(s) + 5
-    return text, starts
+    name = PARTS[p][0]
+    text = f"{head}   \u00b7   {name}"
+    return text, (len(text) - len(name), len(text))
 
 
 def build_spec(sl):
@@ -581,30 +583,28 @@ def build_spec(sl):
                     color="#8FA0A6", font=BFONT)]
     elif k == "contents":
         extra.append(bg_req(sid, BG))
-        left = [f"Part {i}   {n}" for i, (n, _) in enumerate(PARTS)]
-        els = [dict(id=f"{sid}_t", type="text", x=0.5, y=0.35, w=9, h=0.7, text="Six questions, in order",
-                    size=28, bold=True, color=INK, font=HFONT),
-               dict(id=f"{sid}_parts", type="text", x=0.5, y=1.35, w=3.3, h=3.4, text="\n".join(left), size=15,
-                    bold=True, color=INK, font=BFONT, space_below=14),
-               dict(id=f"{sid}_descs", type="text", x=3.8, y=1.35, w=5.8, h=3.4,
-                    text="\n".join(q for _, q in PARTS), size=15, color=MUTED, font=BFONT, space_below=14)]
+        left = [f"Part {i}     {n}" for i, (n, _) in enumerate(PARTS)]
+        els = [dict(id=f"{sid}_t", type="text", x=0.5, y=0.4, w=9, h=0.98, text="The talk in six parts, each "
+                    "prompted by the result of the one before", size=24, bold=True, color=INK, font=HFONT),
+               dict(id=f"{sid}_parts", type="text", x=0.5, y=1.5, w=9.0, h=3.2, text="\n".join(left), size=17,
+                    color=INK, font=BFONT, space_below=12)]
         pos = 0
         for line in left:
-            extra.append(style_range(f"{sid}_parts", pos, pos + 6, {"foregroundColor": {"opaqueColor": {
-                "rgbColor": rgb(TEAL)}}}, "foregroundColor"))
+            extra.append(style_range(f"{sid}_parts", pos, pos + 6, {"bold": True, "foregroundColor": {"opaqueColor": {
+                "rgbColor": rgb(TEAL)}}}, "bold,foregroundColor"))
             pos += len(line) + 1
     elif k == "divider":
         p = sl["part"]
         extra.append(bg_req(sid, DARK))
         lines = [f"{i}   {n}" for i, (n, _) in enumerate(PARTS)]
-        els = [dict(id=f"{sid}_p", type="text", x=0.6, y=1.2, w=4.4, h=0.4, text=f"Part {p} of 5", size=15,
+        els = [dict(id=f"{sid}_p", type="text", x=0.6, y=0.95, w=4.4, h=0.4, text=f"Part {p} of 5", size=15,
                     bold=True, color="#7CC7BD", font=BFONT),
-               dict(id=f"{sid}_t", type="text", x=0.6, y=1.65, w=4.4, h=1.4, text=PARTS[p][0], size=32, bold=True,
+               dict(id=f"{sid}_t", type="text", x=0.6, y=1.35, w=4.4, h=1.8, text=PARTS[p][0], size=26, bold=True,
                     color="#FFFFFF", font=HFONT),
-               dict(id=f"{sid}_s", type="text", x=0.6, y=3.05, w=4.3, h=1.3, text=PARTS[p][1], size=18,
+               dict(id=f"{sid}_s", type="text", x=0.6, y=3.2, w=4.4, h=1.4, text=PARTS[p][1], size=16,
                     color="#C9D4D7", font=BFONT),
-               dict(id=f"{sid}_list", type="text", x=5.4, y=1.1, w=4.1, h=3.6, text="\n".join(lines), size=16,
-                    color="#7E9096", font=BFONT, space_below=14)]
+               dict(id=f"{sid}_list", type="text", x=5.3, y=1.0, w=4.2, h=3.6, text="\n".join(lines), size=14,
+                    color="#7E9096", font=BFONT, space_below=8)]
         start = sum(len(l) + 1 for l in lines[:p])
         extra.append(style_range(f"{sid}_list", start, start + len(lines[p]), {"bold": True, "foregroundColor": {
             "opaqueColor": {"rgbColor": rgb("#FFFFFF")}}}, "bold,foregroundColor"))
@@ -629,9 +629,9 @@ def build_spec(sl):
                dict(id=f"{sid}_title", type="text", x=0.5, y=0.4, w=9.0, h=0.98, text=sl["title"], size=24,
                     bold=True, color=INK, font=HFONT)]
         extra.append(style_range(f"{sid}_strip", 0, 6, {"bold": True}, "bold"))
-        a, b = starts[step]
-        extra.append(style_range(f"{sid}_strip", a, b, {"bold": True, "foregroundColor": {"opaqueColor": {
-            "rgbColor": rgb(TEAL)}}}, "bold,foregroundColor"))
+        a, b = starts
+        extra.append(style_range(f"{sid}_strip", a, b, {"foregroundColor": {"opaqueColor": {
+            "rgbColor": rgb(TEAL)}}}, "foregroundColor"))
         els += sl["elements"]
         if sl["img"]:
             x, y, w, h = fit(sl["img"], *IMG_BOX)
