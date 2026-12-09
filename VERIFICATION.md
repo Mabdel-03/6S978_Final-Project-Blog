@@ -275,3 +275,10 @@ Goodfire Research 2026; github.com/NVIDIA-BioNeMo/BioReason-Pro-2, MIT licence).
 - Panel (a): its six dots are the six GO benchmarks that have a text-only run (M singles has none;
   MPE:docs/FINAL_EVAL.md section 5.2). They include the two atom benchmarks, so the caption and alt text no longer
   call them "compositional".
+
+## Parts 3-4 now say what the benchmark is (2026-12-09)
+
+Parts 3-4 now describe the task before giving results: the model sees a drug's or knockdown's up/down genes, names the
+mechanism, and is given the true name, a false one, or none. "Matching signatures to references, without names" is
+the label-free kNN vote (0.83 K562; 0.60 is the best rule using only the gene name). No numbers changed. Other
+paragraphs were shortened to stay at 400 words.
