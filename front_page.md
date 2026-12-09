@@ -1,23 +1,17 @@
 # Reading the Biology, or Reading the Label?
 
-_Front page. The full post is [index.html](index.html)._
+_When do biological reasoning models use their biological input, and how would we know? Front page. The full post is [index.html](index.html)._
 
-**The question.** Biological reasoning models pair a language model with an encoder that turns DNA, proteins, or cells into tokens, and their benchmark scores are usually read as evidence that they reason over that biology. [Fang et al. (2026)](https://arxiv.org/abs/2610.00898) showed that this is often a mirage: BioReason barely changes its answers when its DNA is shuffled. We asked how to make models draw conclusions from the biology they are given, a question that grows as stronger models answer more from prior knowledge alone.
+**The question.** Biological reasoning models pair a language model with an encoder that turns DNA, proteins or cells into vectors placed beside a text question. Their benchmark scores are read as evidence that they reason over that biology. We asked whether they actually use their biological input, and how an evaluation could tell.
 
-![BioReason's accuracy is the same with intact and shuffled DNA, and lower with no DNA](figures/mirage.gif)
+![Three bar charts. (a) BioReason scores 0.55 with real DNA, 0.57 with shuffled DNA and 0.38 with none. (b) Biological models average 0.53 at chance 0.5 while a text LLM handed the facts scores 0.99. (c) Claude Opus 5.5 is correct 0.80 with the drug name hidden, 0.06 with scrambled genes, and follows a false name 0.95 of the time.](figures/front_summary.png)
 
-_Shuffling BioReason's DNA leaves its accuracy unchanged. Removing it lowers accuracy._
+**Part 0. The problem.** Changing the DNA while keeping the question fixed does not move BioReason's answers (a), confirming [Fang et al. (2026)](https://arxiv.org/abs/2610.00898).
 
-**Three attempts, one wall.** We tried a recursive language model (RLM) harness that queried text and biology separately, weight-space programming that pushed the biological representation deeper into reasoning, and SFT and RL post-training that rewarded input-dependent answers. None worked. The harness cut BioReason's accuracy from 0.55 to 0.13, and post-training erased its small benefit from having DNA at all.
+**Part 1. Three attempted methods.** We changed how the model is called (a recursive harness), edited its weights by hand, and post-trained it with SFT and RL. None made BioReason use its DNA.
 
-**The evaluations could not reward success.** Auditing the tasks explained why. Undoing the DNA mutation a question asked about left accuracy unchanged, so the input only identified a location in the genome. The questions also never required composing simple facts into general rules. When we built tasks that did, a text-only model handed the facts solved them almost perfectly, while biological models stayed at chance.
+**Part 2. Why the evaluations could not show a gain.** Undoing the mutation a question asks about leaves accuracy unchanged, so the input does not determine the answer. On seven benchmarks we built to require reading and composing facts, every biological model collapsed to answering yes, while a text model handed the same facts composed them almost perfectly (b).
 
-**A new testing ground.** CellGemma then brought language models to perturbation prediction: how cells respond when a drug or a gene knockout disturbs them. Surprisingly, text-only frontier models inferred a drug's mechanism from the genes it switched on and off, yet followed a false drug name 88 to 95% of the time. The evidence they discard grows with capability.
+**Parts 3 and 4. The same shortcut in perturbation biology.** A PerturbQA rule that ignores the perturbation scores 0.937 accuracy. On our benchmark, where a label-free vote proves every question answerable from the gene signature, frontier LLMs read signatures well and still follow a false drug name 88 to 95% of the time (c). They often notice the conflict and defer anyway. Stronger models read more and discard more, so the gap grows with capability.
 
-![Frontier models read drug signatures well with the name hidden but follow a false name](figures/capability_vs_use.png)
-
-These tasks still used gene lists rather than cells, and perturbation models tend to overfit to the cells they were trained on. We therefore built a benchmark that tests input use and mechanism under held-out genes, cell types, and combinations.
-
-**Takeaway.** Evaluating biological reasoning is hard, not because data is scarce, but because the low-level rules of biology are poorly understood. We can collect measurements, questions, and answers, yet without the mapping between them we cannot check how a model reasons from its input, especially when answers barely depend on it. With more compute, we would run our preregistered benchmark across cell-based models and build tasks from systems whose mechanisms are known.
-
-![Inputs and answers are known, the rules connecting them are not, and answers can often be reached without the input](figures/takeaway.gif)
+**Part 5. Next steps.** An evaluation of biological reasoning should show that the input alone suffices, cross labels with evidence, and check that the answer can change. These rules stay valid however strong models become. We built Perturb-Eval on them, with held-out genes, cell lines and combinations, and synthetic circuits where composition is exactly checkable. Its pipeline passed its gates at pilot scale. With more compute, we would run its preregistered grid (about 6,800 GPU-hours) across cell-based and text models.
