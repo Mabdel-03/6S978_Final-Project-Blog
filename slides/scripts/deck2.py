@@ -29,18 +29,18 @@ EMU = 914400
 IMG_BOX = (0.5, 1.42, 9.0, 3.33)
 
 PARTS = [
-    ("The problem: models that ignore their biological input",
-     "Do biological reasoning models use the biological data they are given?"),
-    ("Three methods to make the models use their input",
-     "Can changing how a model is called, its weights, or its training make it read the DNA?"),
-    ("Why the evaluations could not show a gain",
-     "Could any method, even a perfect one, have registered a gain on these benchmarks?"),
-    ("The same shortcut in perturbation prediction",
-     "Do models that predict how a cell responds to a perturbation use the perturbation?"),
+    ("The problem: biological reasoning models ignore their biological input",
+     "We test whether biological reasoning models use the biological data they are given."),
+    ("Three attempted methods to make the models use their input",
+     "We change how the model is called, its weights, and its training to make it read the DNA."),
+    ("Understanding why the evaluations could not show a gain",
+     "We show why these benchmarks could not register a gain, even from a perfect method."),
+    ("Finding the same shortcut in perturbation prediction",
+     "We test whether models that predict a cell's response to a perturbation use the perturbation."),
     ("Benchmarking frontier LLMs on perturbation data",
-     "When the data and the label disagree, which one do frontier LLMs follow?"),
-    ("Next: an evaluation that requires composing facts",
-     "What would an evaluation of real biological reasoning need?"),
+     "We give frontier LLMs data and labels that disagree, and measure which one they follow."),
+    ("Next: building an evaluation that requires composing facts",
+     "We define what an evaluation of real biological reasoning needs, and build one."),
 ]
 STEPS = [
     ["Overview", "Input", "Model", "Task", "Test", "Result"],
@@ -534,7 +534,8 @@ def fit(path, x, y, w, h):
 
 
 # Public-facing text pass (2026-12-08): the same substitutions applied live by public_text.py. Notes untouched.
-from public_text import EDITS as _EDITS
+from public_text import EDITS, DECLARATIVE, MAHMOUD_TITLES
+_EDITS = EDITS + MAHMOUD_TITLES + DECLARATIVE
 
 
 def _fix(v):
@@ -627,7 +628,7 @@ def build_spec(sl):
         lines = [f"{i}   {n}" for i, (n, _) in enumerate(PARTS)]
         els = [dict(id=f"{sid}_p", type="text", x=0.6, y=0.95, w=4.4, h=0.4, text=f"Part {p} of 5", size=15,
                     bold=True, color=GOLD, font=BFONT),
-               dict(id=f"{sid}_t", type="text", x=0.6, y=1.35, w=4.4, h=1.8, text=PARTS[p][0], size=26, bold=True,
+               dict(id=f"{sid}_t", type="text", x=0.6, y=1.35, w=4.4, h=1.8, text=PARTS[p][0], size=22, bold=True,
                     color="#FFFFFF", font=HFONT),
                dict(id=f"{sid}_s", type="text", x=0.6, y=3.2, w=4.4, h=1.4, text=PARTS[p][1], size=16,
                     color=DK_TEXT, font=BFONT),
