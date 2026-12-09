@@ -211,8 +211,10 @@ request settings are from §C.1–C.3 (`report/appendix.md:381-434`), with the f
 from §H.3 (`report/appendix.md:1553-1570`) and `report/results/gene_track_v2.md:104-115`, with account-specific paths
 replaced by `$PY`, `$S` and `$OPENROUTER_KEY_FILE`. Seeds are from §B.3, §C.2 and §E.3. Costs are from §G.2–G.3.
 
-Three licences are not recorded in the project: LINCS L1000, the Drug Repurposing Hub and KEGG. The post says
-"not recorded in the project" for each and does not assert one.
+Licences were looked up on 2026-12-09 and added to the post: LINCS L1000 (public on GEO, NIH LINCS policy asks
+for attribution; no formal Broad licence), Drug Repurposing Hub (no open licence found; CLUE terms: academic
+non-profit research use, no redistribution), KEGG (academic web use free; commercial licence otherwise), GO (CC BY 4.0),
+MSigDB (CC BY 4.0 for v2022.1+, KEGG-derived sets excepted), HGNC (CC0).
 
 ## Unverifiable claims (left unchanged; for the user)
 
