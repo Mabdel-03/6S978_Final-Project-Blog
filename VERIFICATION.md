@@ -282,3 +282,37 @@ Parts 3-4 now describe the task before giving results: the model sees a drug's o
 mechanism, and is given the true name, a false one, or none. "Matching signatures to references, without names" is
 the label-free kNN vote (0.83 K562; 0.60 is the best rule using only the gene name). No numbers changed. Other
 paragraphs were shortened to stay at 400 words.
+
+## Reproducibility appendix expanded into cards (2026-12-09)
+
+The "Appendix: Reproducibility" section (`id="repro"`) now holds everything needed to rerun the work without opening
+`report/appendix.md`. It is organised as 12 groups (an `h3` with a 1-2 sentence overview) of foldable cards
+(`<details class="card">`, all closed by default; CSS added once to the page's `<style>` block). The Team
+sentence that pointed to `report/appendix.md` now points to this appendix. Nothing else outside the appendix changed;
+the front-page section and `front_page.md` are byte-identical. Account paths are replaced with placeholders
+(`$REPO`, `$ROOT`, `$S`, `$DATA`, `$X`, `$B`, `$PY`, `$SPY`, `$TPY`, `$OPENROUTER_KEY_FILE`, `<partition>`);
+`--exclude` node lists and job-local smoke commands are omitted. No number was added without a source.
+
+Sources per group (paths in the project repository at `main` 289b6b5 unless prefixed; `MPE:` and `WSP:` as above):
+
+| Group (`id`) | Cards | Sources |
+|---|---|---|
+| Code, versions, environments (`repro-code`) | repositories and commits; environments; hardware | the previous appendix tables (carried over); `report/appendix.md` H.1-H.2; `README.md` (setup); `MPE:docs/STATUS.md` (FP8 / GPU types); `slurm/grpo.sbatch` |
+| Parts 0-1 (`repro-dna`) | task and data; model, encoder, decoding, FP8; harness arms; five weight edits and controls; SFT and GRPO | `docs/STATUS.md`, `MPE:docs/STATUS.md`, `configs/harness/arms.yaml`, `configs/jobs/*.yaml`, `configs/data_access.yaml`, `src/dnaharness/analysis/metrics.py`; `WSP:report/results/native_weight_edit_audit.md`; `src/dnaharness/sft/{export,train_lora}.py`, `slurm/train_lora.sbatch`; `src/dnaharness/posttrain/grpo.py`, `slurm/grpo.sbatch`, `hara_work.md`, `experiments/model_opt/grpo-evidence/` |
+| Part 2 (`repro-suite`) | ClinVar indels; seven benchmarks; 300-item sample and text roots | `MPE:docs/STATUS.md:405-408` and VEP sections; `MPE:docs/FINAL_EVAL.md`; `MPE:docs/OOD_EVAL_SUITE.md`; `MPE:docs/BM_GATE.md` |
+| Part 3 (`repro-perturbqa`) | data, dev partition, baselines | `MPE:Perturb-Eval/docs/task_cards/P01.md`; `MPE:Perturb-Eval/baselines/legacy.py`; `MPE:docs/STATUS.md` |
+| Part 4 data (`repro-data`) | sources and licences; processing; kNN filter; gene track v2 mask; validity V1-V6; v1 and v2 condition lists | `report/appendix.md` A.1-A.6, B.1-B.4; `report/results/gene_track_v2.md`, `gene_track_v2_design.md`; `benchmark/README_v2.md` |
+| Part 4 prompts (`repro-prompts`) | template; rendered example (verbatim); question and name-line wordings; inserted follow-up sentences; options and parsing | `report/appendix.md` B.5, C.4, F1-F10; `src/dnaharness/bench/build.py`, `score.py`; `report/results/wording_control.md`, `gene_tool_soundness.md` |
+| Part 4 models, judges, metrics (`repro-models`) | models and settings; judges with verbatim rubrics; metrics, CIs, seeds, determinism | `report/appendix.md` C.1-C.3, D.1-D.4, E.1-E.3, H.5; rubrics printed from `src/dnaharness/bench/judge.py` (`TEMPLATE`, `TRACE_TEMPLATE`) |
+| Follow-ups (`repro-followups`) | one card per F1-F21; extension studies | `report/appendix.md` F1-F12; `report/results/{rlm_fullpool,bio_vs_base,kd_tools,gene_track_v2,wording_control,frontier_wording,gene_v2_frontier,gene_tool_soundness,real_mislabels}.md`; `experiments/perturb_bench_ext/README.md`; `report/results/perturb_mechanism_pilot_summary.md` |
+| Compute and cost (`repro-cost`) | GPU time; API and Tinker cost; figure provenance | `report/appendix.md` G.1-G.3; `report/results/gene_track_v2.md` (11.0 GPU-h, $1.45); `MPE:docs/STATUS.md` (Evo2 cache 53 GPU-s); the previous appendix cost table (carried over) |
+| Part 5 (`repro-perturbeval`) | spec, gates, pilot | `MPE:Perturb-Eval/Perturb-Eval_spec.md`, `MPE:Perturb-Eval/docs/GATES.md`, `MPE:Perturb-Eval/configs/runs/core_primary_comparisons.yaml`, `MPE:Perturb-Eval/src/perturb_eval/registry.py`, `MPE:docs/STATUS.md` |
+| Commands (`repro-commands`) | Parts 0-1; Part 2; v1 pipeline; F1-F7; F8-F12; F13-F15; F16 and F19; F17, F18, F20, F21 | `README.md` (setup, render, collect, Stage 3); `slurm/grpo.sbatch` header; `MPE:docs/OOD_EVAL_SUITE.md` "Running them"; `MPE:docs/FINAL_EVAL.md` section 6; `report/appendix.md` H.3; the "Commands"/"Reproduce" block of each results file listed above |
+| Gaps (`repro-gaps`) | what is not recorded | the TODO markers in `report/appendix.md` (A.1, C.3, D.3, G.1, G.3, H.2, H.3), `docs/STATUS.md` (GRPO), `experiments/perturb_bench_ext/README.md` |
+
+Gaps carried into the appendix (each marked there as not recorded): Enrichr download URLs and list-construction
+methods; lock files for `main`/`serve`; the A100 memory variant; the command writing `items_drug.jsonl` /
+`items_causal.jsonl`; v1 API overrides of `--reasoning-effort` / `--max-tokens`; the reconstructed `score` command and
+missing `judge_agreement` flags; ids of the 12 hand-checked judge labels; `run_pipeline.sbatch` (F6) not in git;
+GPU-hours for F1-F5, F7 and Parts 0-2; the Tinker invoice; GRPO episode counts and exact command line; command lines for
+the weight edits and the GRPO evaluation; flags abbreviated as "..." in the extension-studies README.

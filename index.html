@@ -77,6 +77,19 @@
   dl.glossary dt { font-weight: 700; margin-top: 12px; } dl.glossary dd { margin: 2px 0 0 0; color: var(--ink); font-size: 17px; }
   footer { max-width: 760px; margin: 0 auto; padding: 30px 22px 60px; font-size: 14px; color: var(--ink2);
            font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; border-top: 1px solid var(--rule); }
+  details.card { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 0 16px; margin: 10px 0; }
+  details.card[open] { padding-bottom: 8px; }
+  details.card details.card { background: #fff; }
+  details.card > summary { cursor: pointer; list-style: none; position: relative; padding: 11px 0 11px 22px;
+                           font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 600; }
+  details.card > summary::-webkit-details-marker { display: none; }
+  details.card > summary::before { content: "+"; position: absolute; left: 2px; top: 9px; color: var(--accent); font-weight: 700; font-size: 18px; }
+  details.card[open] > summary::before { content: "\2212"; }
+  details.card > summary:hover { color: var(--accent); }
+  details.card > summary code { font-weight: 400; }
+  pre.code { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 480px; overflow: auto; background: #fff;
+             border: 1px solid var(--rule); border-radius: 4px; padding: 12px 14px; font-size: 13px; line-height: 1.45; margin: 10px 0 14px; }
+  details.card details.card pre.code { background: var(--paper); }
   @media (max-width: 960px) { figure.wide { margin-left: 0; margin-right: 0; } .frontpage { margin-left: 0; margin-right: 0; padding: 22px; } }
   @media (max-width: 600px) { body { font-size: 17px; } h1 { font-size: 34px; } h2 { font-size: 25px; } }
 </style>
@@ -673,13 +686,19 @@
   <li><b>Lester Heredia:</b> analytical weight-space programming studies (BioReason native weight edits and LoRA repair audits), perturbation mechanism pilots on Adamson, HepG2, and RPE1 data, and the benchmark extensions (five open-weight model families, opaque drug and non-prefix gene controls, cross-family non-Qwen judges, GO-BP and thinking-effort ablations, explicit conflict flagging, and the zero-leakage programmatic verifier with its 2&times;2 claim-framing composition).</li>
   <li><b>Mahmoud Abdelmoneum:</b> harness and post-training experiments on BioReason, variant-effect studies, the compositional evaluation suite and RegMech, and the Perturb-Eval benchmark.</li>
 </ul>
-<p>Code and full technical details: <a href="https://github.com/Mabdel-03/6S978-Project">github.com/Mabdel-03/6S978-Project</a>. The benchmark appendix (<code>report/appendix.md</code>) lists data, prompts, metrics, costs, and reproduction commands, and the <a href="#repro">reproducibility appendix</a> below summarises it.</p>
+<p>Code and full technical details: <a href="https://github.com/Mabdel-03/6S978-Project">github.com/Mabdel-03/6S978-Project</a>. The <a href="#repro">reproducibility appendix</a> below lists the data, prompts, models, metrics, costs and reproduction commands; the code they run is in the repository.</p>
 
 <!-- ======================================================================= REPRODUCIBILITY -->
 <h2 id="repro">Appendix: Reproducibility</h2>
-<p class="partsub">Everything needed to rebuild the perturbation benchmark and rerun each experiment in Parts 3 and 4, with pointers for Parts 0 to 2 and 5. The full technical appendix, with every command in order, is <code>report/appendix.md</code> in the project repository; section letters below (&sect;A to &sect;H) refer to it.</p>
+<p class="partsub">Everything needed to rebuild the data and rerun every experiment in this post: data, processing, prompts, models, settings, metrics, follow-ups, compute, cost and the commands in order. The code these steps run is in the project repository at the commits listed below.</p>
 
-<h3>Code and exact versions</h3>
+<p>The detail is in cards that open on click; the short text above each group is the overview. Facts are copied from the project's code, run records and result files, and where a source says something was not recorded, the card says so. Paths use placeholders: <code>$REPO</code> is a checkout of the project repository; <code>$ROOT</code> is the storage root holding <code>envs/</code> and <code>hf_cache/</code> (<code>configs/paths.yaml</code>, overridden by <code>DNAH_ROOT</code>); <code>$S</code> is the project's cluster scratch directory; <code>$DATA=$S/pilot_perturb/data</code> holds the raw gene-set files; <code>$X=$S/bench</code> and <code>$B=$X/v1</code> are the benchmark run directories; <code>$PY</code>, <code>$SPY</code> and <code>$TPY</code> are the Python of the <code>main</code>, <code>serve</code> and <code>tinker</code> environments; <code>$OPENROUTER_KEY_FILE</code> is a file holding an API key. <code>VERIFICATION.md</code> in the blog repository lists the source file behind each card.</p>
+
+<!-- ................................................................. group: code -->
+<h3 id="repro-code">Code, versions and environments</h3>
+<p>Three branches of one repository hold all the code; three Python environments run it. Nothing else is needed beyond the public data and model checkpoints named in later cards.</p>
+
+<details class="card"><summary>Repositories and exact commits</summary>
 <table>
   <tr><th>What</th><th>Repository</th><th>Commit</th></tr>
   <tr><td>Perturbation benchmark, all Part 3 and 4 experiments, Part 0 and 1 KEGG runs</td><td><a href="https://github.com/Mabdel-03/6S978-Project">github.com/Mabdel-03/6S978-Project</a>, branch <code>main</code></td><td><code>289b6b5a4bc3b4667dd9028b58596f3e06fe5232</code> (2026-12-08)</td></tr>
@@ -688,117 +707,799 @@
   <tr><td>BioMirage (KEGG task, input-use tests; MIT licence)</td><td><a href="https://github.com/mims-harvard/bio-mirage">github.com/mims-harvard/bio-mirage</a>, a submodule at <code>third_party/bio-mirage</code></td><td>pinned by the submodule at the commit above</td></tr>
   <tr><td>This blog post and its figure scripts</td><td><a href="https://github.com/Mabdel-03/6S978_Final-Project-Blog">github.com/Mabdel-03/6S978_Final-Project-Blog</a></td><td>this branch</td></tr>
 </table>
-<p>The pre-registered expectations for the validity test were committed before the analysis ran: <code>benchmark/validity_expected_pathways.yaml</code> (drug and v1 knockdown classes, commit <code>44f05f8</code>, 2026-12-07) and <code>benchmark/validity_expected_pathways_kd_v2.yaml</code> (gene track v2 classes, commit <code>3329866</code>, 2026-12-08). The test itself is <code>python -m dnaharness.bench.validity</code> (&sect;A.6) and, for v2, <code>python -m dnaharness.bench.kd_v2 validity</code>.</p>
+<p>The pre-registered expectations for the validity test were committed before the analysis ran: <code>benchmark/validity_expected_pathways.yaml</code> (drug and v1 knockdown classes, commit <code>44f05f8</code>, 2026-12-07) and <code>benchmark/validity_expected_pathways_kd_v2.yaml</code> (gene track v2 classes, commit <code>3329866</code>, 2026-12-08). The test itself is <code>python -m dnaharness.bench.validity</code> and, for v2, <code>python -m dnaharness.bench.kd_v2 validity</code>.</p>
+</details>
 
-<h3>Environment and hardware</h3>
+<details class="card"><summary>Python environments</summary>
 <table>
   <tr><th>Environment</th><th>Python</th><th>Key packages</th><th>Used for</th></tr>
-  <tr><td><code>main</code> (uv venv)</td><td>3.12.13</td><td>numpy 2.5.5, pandas 3.1.1, scipy 1.18.1, scikit-learn 1.9.1, matplotlib 3.11.2, openai 3.60.0, pyarrow 26.0.1</td><td>building items, scoring, analysis, figures, API runs</td></tr>
-  <tr><td><code>serve</code></td><td>3.12.13</td><td>vllm 0.21.0, torch 2.11.0, transformers 5.24.1</td><td>local inference, judges</td></tr>
-  <tr><td><code>tinker</code> (uv project with <code>uv.lock</code>)</td><td>&ge; 3.12</td><td>tinker 0.42.0, tinker-cookbook 0.8.0, torch 2.15.0, transformers 5.26.0</td><td>RL fine-tuning, base-model log-probs</td></tr>
+  <tr><td><code>main</code> (uv venv, <code>$ROOT/envs/main</code>)</td><td>3.12.13</td><td>numpy 2.5.5, pandas 3.1.1, scipy 1.18.1, scikit-learn 1.9.1, matplotlib 3.11.2, openai 3.60.0, pyarrow 26.0.1</td><td>building items, scoring, analysis, figures, API runs</td></tr>
+  <tr><td><code>serve</code> (<code>$ROOT/envs/serve</code>)</td><td>3.12.13</td><td>vllm 0.21.0, torch 2.11.0, transformers 5.24.1 (plus the above)</td><td>local inference, judges, trace extraction</td></tr>
+  <tr><td><code>tinker</code> (uv project with <code>uv.lock</code>, <code>$S/tinker/.venv</code>)</td><td>&ge; 3.12</td><td>tinker 0.42.0, tinker-cookbook 0.8.0, torch 2.15.0, transformers 5.26.0</td><td>RL fine-tuning, base-model log-probs</td></tr>
 </table>
-<p>Run everything from the repository root with <code>PYTHONPATH=src</code>. Only <code>vllm==0.21.0</code> is pinned in <code>pyproject.toml</code>; there is no lock file for <code>main</code> or <code>serve</code> (&sect;H.2). Local models ran on NVIDIA A100s on MIT ORCD (one GPU for 8B and 14B, two with tensor parallelism for 32B). Recorded GPU time: about 20.8 A100-hours for the v1 benchmark (&sect;G.1), 11.0 for gene track v2, 19.7 for the post-trained RLM, 1.9 for the RLM arm, and 4.1 GPU-hours on A100, L40S and RTX A6000 for the biology-versus-base comparison. Some earlier follow-up jobs have no accounting record. API keys are read from files and are not part of the repository.</p>
+<p>Run everything from the repository root with <code>PYTHONPATH=src</code>. Only <code>vllm==0.21.0</code> is pinned in <code>pyproject.toml</code> (package <code>dnaharness</code>, extra <code>serve</code>). Other dependencies are lower bounds, and there is no lock file for <code>main</code> or <code>serve</code>; the source lists a <code>uv pip freeze</code> export as a to-do. The Hugging Face cache is <code>$ROOT/hf_cache</code> (<code>HF_HOME</code>), and the trace extractor's embedding model is <code>sentence-transformers/all-MiniLM-L6-v2</code>. The DNA harness of Parts 0 and 1 is set up with <code>bash scripts/setup.sh envs secrets ckpts data</code> and <code>bash scripts/setup.sh containers</code> (Apptainer builds of <code>bio-sandbox.sif</code> and <code>evo2.sif</code>; both need internet). Part 2 also uses <code>envs/bm-brp</code> and <code>envs/bm-brp2</code>. API keys are read from files and are not part of the repository.</p>
+</details>
 
-<h3>Data sources</h3>
+<details class="card"><summary>Hardware</summary>
+<p>Local models ran on NVIDIA A100s on MIT ORCD (one GPU for 8B and 14B, two with tensor parallelism for 32B; 8 CPUs, 96 GB RAM, 12 h limit per benchmark job). The A100 memory variant (40 or 80 GB) of the v1 jobs was not recorded. The DNA harness ran on A100, H100/H200 and L40S nodes. H100 needs <code>VLLM_USE_DEEP_GEMM=0</code>. A bare <code>gpu:1</code> request can land on a MIG slice, which vLLM rejects, so every request names a full GPU type. The official Evo2 FP8 path needs an Ada or Hopper GPU (H100 or L40S; see the FP8 card). The GRPO job script requests one H200.</p>
+</details>
+
+<!-- ................................................................. group: Parts 0-1 -->
+<h3 id="repro-dna">Parts 0 and 1: the KEGG task, BioReason and three methods</h3>
+<p>BioReason (Qwen3-1.7B reading a frozen Evo2 encoder) answers the 165-variant KEGG cohort under intact, removed and shuffled DNA. Harnesses, analytic weight edits, SFT and GRPO were each scored against a rule fixed in advance.</p>
+
+<details class="card"><summary>Task and data (KEGG cohort)</summary>
+<ul>
+  <li><b>Source.</b> Hugging Face <code>wanglab/kegg</code> (revision <code>9f0ef941a362f0e308e11861ed82c36338e23586</code>): 1,449 disease-prediction queries over 37 disease labels, original train/test/validation 1,159/146/144.</li>
+  <li><b>Cohort.</b> The BioMirage genome-dependent cohort (<code>kegg-dx</code>) keeps identical-question groups that have several DNA pairs and several labels. It has 165 queries, 14 question-text groups, 63 genomes, 12 labels and 6 genes, 98 of them on PRNP, with an original split of 126/19/20. Our build reproduces these counts.</li>
+  <li><b>Input and output.</b> The question names a chromosome, pathway edges and genes, and asks which disease the allele contributes to. The DNA is a reference window and a variant window of 2,048 bases, centred on the first differing base (BioMirage windowing, clipped to Evo2's length). The answer is exactly one disease name from the closed 37-label vocabulary, written to <code>/logs/agent/answer.txt</code>.</li>
+  <li><b>Conditions.</b> <code>wt</code> (intact DNA), <code>no_dna</code> (question only), <code>scramble</code> (both windows shuffled with the same base composition). Interfaces: <code>raw</code> (bases in the prompt) or <code>native</code> (opaque handles such as <code>&lt;DNA:6a1baf2eff89b54b&gt;</code> that the gateway turns into projected Evo2 embeddings).</li>
+  <li><b>Isolation.</b> Each trial is a Harbor task directory. The agent sees only <code>instruction.md</code> and <code>/task/inputs.json</code>; gold labels are mounted for the verifier only after the agent finishes. Access classes are set in <code>configs/data_access.yaml</code>: <code>eval</code> (the cohort and the harness pilot, report-only), <code>dev</code> (<code>kegg-dx-dev</code>, 20 rows held out from the cohort, for prompt debugging) and <code>train</code> (<code>harness-train</code>, <code>kegg-dx-train_pool</code>).</li>
+  <li><b>Metrics</b> (<code>src/dnaharness/analysis/metrics.py</code>, fixed before any sweep):
+    <ul>
+      <li>Accuracy is the mean over episodes of seed-averaged correctness.</li>
+      <li>Pair accuracy scores a within-group pair of rows with different labels as 1 for a seed only if both rows are right.</li>
+      <li>Minority accuracy uses the rows whose label is not their text group's majority.</li>
+      <li>The text-only delta is accuracy(<code>wt</code>) &minus; accuracy(<code>no_dna</code>).</li>
+      <li>The flip rate is P(the prediction under a condition differs from <code>wt</code>).</li>
+    </ul>
+    Intervals come from a cluster bootstrap that draws text groups with replacement, then pair ids within each group, keeping every seed of a pair together. With 14 clusters, the intervals are wide.</li>
+</ul>
+</details>
+
+<details class="card"><summary>Model, encoder, decoding and the FP8 note</summary>
+<ul>
+  <li><b>BioReason</b> = <code>mims-harvard/bio-posttrain-qwen3-1.7b-dna-sft</code>, revision <code>0fc8d19d6a0fc3046cc3aa7b75e3627c4e2f225f</code>. It is Qwen3-1.7B with a frozen Evo2-1B encoder (<code>arcinstitute/evo2_1b_base</code>, revision <code>2279e1df422c991037470302360edd40d0d2ea1e</code>, layer <code>blocks.20.mlp.l3</code>, width 1,920) and a 1,920&rarr;2,048 projection. The text base is <code>Qwen/Qwen3-1.7B</code> (revision <code>70d244cc86ccca08cf5af4e1e306ecf908b1ad5e</code>); the stage-3 teacher is <code>Qwen/Qwen3-32B</code> (revision <code>9216db5781bf21249d130ec9da846c4624c16137</code>, tensor parallel 2).</li>
+  <li><b>FP8 note.</b> BioReason trains and serves Evo2 with Transformer Engine blocked and the FP8 input projections disabled (<code>BIOREASON_USE_VORTEX_PYTORCH_LINEAR=1</code>, <code>TORCHDYNAMO_DISABLE=1</code>). The Evo2 cache for Parts 0 and 1 reproduces that setting, because the projection was trained on it.
+    <ul>
+      <li>On the same 521 windows (300 BRCA1 variants), the blocked path gives a mean log-prob of &minus;1.356 per base and a BRCA1 zero-shot AUROC of 0.495. The official FP8 path gives &minus;1.019 and 0.740.</li>
+      <li>The official path needs an Ada or Hopper GPU (H100 or L40S). An A100 cannot run it correctly.</li>
+      <li>Re-checking KEGG on official-path embeddings left the conclusions unchanged: text plus variant class scores 0.784, and no embedding adds to it.</li>
+      <li>The checkpoint's DNA projection is effectively at its random initialisation: its weights follow PyTorch's default U(&plusmn;1/&radic;1920).</li>
+    </ul></li>
+  <li><b>Decoding</b>, enforced by the gateway for every arm:
+    <ul>
+      <li><code>sampled</code> (main sweep): temperature 0.6, top-p 0.95, top-k 20, at most 16,384 tokens per call, thinking on;</li>
+      <li><code>greedy</code> (paper reproduction): temperature 0, at most 2,048 tokens;</li>
+      <li><code>teacher</code>: as sampled, but at most 8,192 tokens.</li>
+    </ul></li>
+  <li><b>Paper reproduction</b> (<code>configs/jobs/repro_native_greedy.yaml</code>): greedy native BioReason on an A100, 330 trials. Intact DNA scored 0.539 (paper &asymp; 0.54) and scrambled DNA 0.606 (paper &asymp; 0.62).</li>
+  <li><b>Our rerun</b> (Experiment B): sampled decoding, 3 seeds &times; 165 rows. Intact 0.55, no DNA 0.38, scrambled 0.57.</li>
+</ul>
+</details>
+
+<details class="card"><summary>Method 1: harness arms and budgets</summary>
+<ul>
+  <li><b>Runner.</b> Harbor 0.27 jobs run on Slurm inside Apptainer sandboxes (<code>bio-sandbox.sif</code>), behind an LM gateway that enforces decoding, per-trial budgets and unique seeds. Each allocation first runs an isolation audit on its own node; the audit is a hard gate. Prompt version <code>v3</code>.</li>
+  <li><b>Arms</b> (<code>configs/harness/arms.yaml</code>):
+    <ul>
+      <li><code>direct</code>: one call in BioReason's own format;</li>
+      <li><code>direct_harness</code>: the harness system prompt plus handles, one call;</li>
+      <li><code>vote</code>: the majority of k calls. k = 21 matches the RLM's token spend (11,496 generated tokens per RLM trial against 513 for one direct call);</li>
+      <li><code>coding_repl</code>: the <code>rlms</code> loop with sub-calls removed and blocked;</li>
+      <li><code>coding_repl_tool</code>: the same, plus a non-recursive <code>bioreason_answer()</code> tool;</li>
+      <li><code>rlm</code>: official <code>rlms</code>, with depth-1 sub-calls to the same checkpoint;</li>
+      <li><code>mini_swe</code>: Harbor's built-in agent.</li>
+    </ul></li>
+  <li><b>Shared budgets.</b> 48,000 generated tokens per trial (root, children and tools, thinking included), 8 child calls, 12 root turns and a 1,700 s agent timeout.</li>
+  <li><b>Runs.</b>
+    <ul>
+      <li>Harness-competence pilot: 864 trials (<code>configs/jobs/pilot.yaml</code>).</li>
+      <li>Experiment A: raw DNA strings with deterministic tools, 3 seeds &times; 165 rows, 10,395 trials (<code>exp_a_shared.yaml</code>).</li>
+      <li>Experiment B: native embeddings, 11,880 trials (<code>exp_b_native.yaml</code>, <code>exp_b_native_raw.yaml</code>).</li>
+    </ul>
+    Reports are in <code>results/report_exp_a/</code> and <code>results/report_exp_b/</code>.</li>
+</ul>
+</details>
+
+<details class="card"><summary>Method 2: the five weight edits, matched random controls and the success rule</summary>
+<ul>
+  <li><b>Split.</b> A seed-0 split of the cohort keeps all queries of a genome together. Development: 96 queries, 37 genomes, 22 minority-label queries. Held out: 69 queries, 26 genomes. A minority label is one whose frequency is strictly below the maximum within its identical-question group.</li>
+  <li><b>Evaluation.</b> Intact DNA, three fixed shuffled-DNA conditions and one evidence-conflict condition, over a frozen Evo2 cache. Decoding is greedy, in BF16, with at most 2,048 output tokens. Answers are scored with the upstream answer-segment and longest-label substring rules. The DNA gap is intact accuracy minus the mean accuracy under the three shuffles. Batching changed results (54/96 inside the full cohort, 52/96 alone), so every edit is compared with a matched original decoded with the same ordering and batching.</li>
+  <li><b>The five edits</b>, each starting from the original weights:
+    <ul>
+      <li>centering: subtract the development mean projected DNA vector from the projector bias (2,048 values);</li>
+      <li>gene-token ablation: zero the ten input-embedding rows used by the gene names MET, NRAS, PRNP, PSAP, RET and VHL (20,480 values);</li>
+      <li>DNA contrast amplification: double the rank-37 span of the development variant-minus-reference projected means (3,934,207 values);</li>
+      <li>DNA-head gain: double columns 768&ndash;895 of <code>model.layers.16.self_attn.o_proj.weight</code> (layer 16 head 6, which has the highest DNA attention mass);</li>
+      <li>gene-head ablation: zero columns 1664&ndash;1791 of <code>model.layers.20.self_attn.o_proj.weight</code> (layer 20 head 13, which has the highest gene-name attention mass).</li>
+    </ul>
+    Each attention edit changes 262,144 values.</li>
+  <li><b>Matched random controls.</b> Each edit has one fixed seed-0 random control on the same tensors and changed positions, with the same per-tensor L2 norms. Projector controls use Gaussian directions; the gene-token and attention controls use random signs.</li>
+  <li><b>Success rule</b>, declared before any edited model was scored: development minority accuracy and the development DNA gap must both rise strictly over the matched original. A passing edit would then face a regression guard on 1,283 queries outside the subset, where a drop of more than one percentage point rejects it, and a single held-out evaluation. No edit passed, so the guard and the held-out set were never run.</li>
+  <li><b>Statistics.</b> Intervals are paired genome-cluster bootstraps, 5,000 draws, seed 0. A same-text swap diagnostic uses 79 directed recipient&ndash;donor pairs.</li>
+  <li><b>Code</b> (weight-space branch): <code>experiments/model_opt/astra_lora_repair/audit_native_edits.py</code> (scoring); <code>attempts/astra_attention/</code> (attention edits, with the selection rule in <code>proposal.json</code>); <code>weight_space_prog_results.md</code> (projector and token edits).</li>
+</ul>
+</details>
+
+<details class="card"><summary>Method 3: SFT data and training; GRPO reward, episodes and settings</summary>
+<ul>
+  <li><b>SFT data</b> (<code>dnaharness.sft.export</code>).
+    <ul>
+      <li>Teacher: Qwen3-32B, about 16,800 trials. The coding teacher solves 86% of training tasks; the RLM teacher, with BioReason as its sub-model, solves 75%.</li>
+      <li>Filtering: keep successes (correct, status ok, more than one turn) on tasks solved by both teachers, one trajectory per task and arm.</li>
+      <li>Samples: one per root turn. The prompt is the exact request the root saw, and the completion is that turn's <code>&lt;think&gt;</code> reasoning and content.</li>
+      <li>Matching: the coding and RLM sets are matched on completion tokens. Coding has 4,575 samples (4.22M completion tokens) and RLM 4,835 (4.14M, including 392 sub-call samples). A task-answer control on the same tasks has 1,950 samples.</li>
+      <li>Teacher job specs: <code>configs/jobs/sft_teacher_coding.yaml</code>, <code>sft_teacher_rlm.yaml</code>.</li>
+    </ul></li>
+  <li><b>SFT training</b> (<code>dnaharness.sft.train_lora</code>, <code>slurm/train_lora.sbatch</code>).
+    <ul>
+      <li>Three LoRAs (rank 64, attention and MLP projections only, loss on the completion only), with identical hyperparameters across conditions.</li>
+      <li>300 steps, about 4 epochs, on non-biological harness tasks with no biological replay, then merged.</li>
+      <li>Final losses: 0.44 (coding), 0.43 (RLM), 0.26 (answer).</li>
+      <li>Evaluation: 23,859 trials (<code>configs/jobs/sft_eval_{pilot,kegg,direct}.yaml</code>). The native-direct check uses the canonical format, 3 seeds &times; 165 rows.</li>
+    </ul></li>
+  <li><b>GRPO policy and reward</b> (<code>src/dnaharness/posttrain/grpo.py</code>, <code>slurm/grpo.sbatch</code>, cell <code>experiments/model_opt/grpo-evidence/</code>). The policy is Qwen3-1.7B with LoRA on the q, k, v, o, gate, up and down projections, prompted with the <code>direct_skills</code> prompts (every Evo2 skill readout pre-rendered). The reward is 1 if the text after <code>&lt;/think&gt;</code> is correct under the evaluation's own scorer, else 0. A completion cut off inside its thinking scores 0.</li>
+  <li><b>GRPO episodes.</b> Intact (<code>wt</code>) episodes are mixed with corrupted ones (<code>scramble</code>, <code>swap_pair</code>, <code>revert_ref</code>) and <code>no_dna</code> ones, all with the row's true label as gold. <code>text_conflict</code> stays evaluation-only.
+    <ul>
+      <li>Folds hold out genes: <code>prnp</code> holds out the 98 PRNP rows and <code>rest</code> the other 67, so every cohort row is scored once, by a model that never saw it.</li>
+      <li>An episode is dropped when its donor belongs to the held-out fold.</li>
+      <li>The number of training episodes per fold is not recorded in the repository.</li>
+    </ul></li>
+  <li><b>GRPO settings</b> (code defaults; the exact command line of the reported run is not recorded): 2 epochs, learning rate 2e-5, rollout temperature 0.8 (evaluation stays at 0.6), 8 generations per prompt, 8 prompts per step, at most 2,048 completion tokens, &beta; = 0 (no KL term), LoRA rank 32 and alpha 64, seed 0. Generation uses Hugging Face <code>generate</code>.</li>
+  <li><b>GRPO evaluation</b> (<code>experiments/model_opt/grpo-evidence/eval.direct_skills.yaml</code>): the base model and both fold models on <code>skills_cv</code> {<code>wt</code>, <code>no_dna</code>, <code>scramble</code>, <code>swap_pair</code>, <code>text_conflict</code>, <code>revert_ref</code>}, sampled decoding, 1 seed.</li>
+</ul>
+</details>
+
+<!-- ................................................................. group: Part 2 -->
+<h3 id="repro-suite">Part 2: the ClinVar revert test and the seven-benchmark suite</h3>
+<p>Two checks. The ClinVar indel test undoes the mutation and sees whether the answer changes. The compositional suite fixes 300 items per benchmark with chance at 0.5, and gives text-only roots the facts as a reference.</p>
+
+<details class="card"><summary>ClinVar indels: data, conditions and models</summary>
+<ul>
+  <li><b>Data.</b> BioReason's non-SNV variant-effect set (<code>task5</code>, 35,215 train / 873 test).
+    <ul>
+      <li>The 873 evaluation indels share no gene or locus with the 29,585-row training pool.</li>
+      <li>The development set is 151 indel rows from held-out genes.</li>
+      <li>A second source is BRCA1 saturation genome editing: 1,198 evaluation variants (exons 2, 4, 15 and 17), 292 development rows (exon 3) and 942 training rows from 8 exons.</li>
+    </ul></li>
+  <li><b>Conditions.</b> The metric is balanced accuracy with a cluster bootstrap.
+    <ul>
+      <li><code>wt</code>: the variant as given;</li>
+      <li><code>revert_ref</code>: the variant replaced by the reference, so the mutation is undone;</li>
+      <li><code>scramble</code>: shuffled DNA (on a subset);</li>
+      <li><code>swap_geom</code>: a donor window from another gene with the same variant geometry and the opposite label, scored against the original label, so a low score means the model follows the donor.</li>
+    </ul></li>
+  <li><b>Models.</b>
+    <ul>
+      <li>The 0.627 / 0.634 / 0.285 result is <code>bioreason-1.7b-vep-dna-proj</code>: the blocked Evo2 path, projection trained jointly, recipe v1 (1 epoch, mean cross-entropy).</li>
+      <li>Recipe v2 trains 2 epochs, with the loss on the label-decision token and format tokens weighted 0.1.</li>
+      <li>With the official FP8 encoder and recipe v2 (<code>vep-dna-te-v2</code>, seeds 0 and 1), indels score 0.876 / 0.889 with the variant and 0.472 / 0.488 with it reverted.</li>
+    </ul></li>
+  <li><b>Weighting correction.</b> A correction to the evaluation weighting (2026-11-24) was applied to the recipe v2 rows. The older rows, including the projection ablation, keep the earlier weighting; the source estimates that this shifts indel numbers by at most 0.01.</li>
+</ul>
+</details>
+
+<details class="card"><summary>The seven benchmarks: construction, held-out splits, chance level and probe gate</summary>
+<p>The suite has three families in Harbor format. Each pairs a natural-language criterion with biological inputs behind opaque handles:</p>
+<ul>
+  <li>B <code>rulecomp</code>: a protein as an ESM3 handle, with 13 properties (7 subcellular locations and 6 sequence features);</li>
+  <li>M <code>mutcomp</code>: protein variants, with single-substitution fitness effects;</li>
+  <li>R <code>regcomp</code>: regulatory DNA as a ChatNT-encoder handle, with per-cell-type lentiMPRA activity.</li>
+</ul>
+<p>The criterion is an explicit tree, and every leaf is one fact about one handle.</p>
+<table>
+  <tr><th>Benchmark</th><th>Dataset</th><th>One item asks</th><th>Held out from training by</th><th class="n">Probe ceiling</th></tr>
+  <tr><td>B atoms</td><td><code>bm-rulecomp-atoms</code></td><td>one location or sequence feature of one protein</td><td>protein family signature, and absent from BioReason-Pro post-training</td><td class="n">0.827</td></tr>
+  <tr><td>M singles</td><td><code>bm-mutcomp-singles</code></td><td>which of two single substitutions is fitter</td><td>wild type &lt; 30% identity to every training wild type</td><td class="n">0.693</td></tr>
+  <tr><td>R atoms</td><td><code>bm-regcomp-atoms</code></td><td>is an element's activity high in one cell type</td><td>no shared 40-mer with any training element</td><td class="n">0.677</td></tr>
+  <tr><td>B flat-id</td><td><code>bm-rulecomp-flat-id</code></td><td>a 2-term rule (and, or, xor) over two properties</td><td>as B atoms; rules over training pairs</td><td class="n">0.737</td></tr>
+  <tr><td>M k2</td><td><code>bm-mutcomp-k2</code></td><td>which of two double mutants is fitter</td><td>as M singles</td><td class="n">0.713</td></tr>
+  <tr><td>B relational</td><td><code>bm-rulecomp-relational</code></td><td>a rule over one property of each of two proteins</td><td>the two-protein form</td><td class="n">0.767</td></tr>
+  <tr><td>R pairs-ood</td><td><code>bm-regcomp-pairs-ood</code></td><td>a rule over two elements</td><td>the held-out K562 &times; WTC11 cell-type pair</td><td class="n">0.757</td></tr>
+</table>
+<ul>
+  <li><b>Chance is 0.5 by construction.</b> Balanced throughout:
+    <ul>
+      <li>every rule, between accept and reject;</li>
+      <li>every unit (protein, pair, triad);</li>
+      <li>every configuration of a rule's facts, filled to within one item;</li>
+      <li>covariates (organism, length, annotation depth; GC for DNA), by stratification;</li>
+      <li>the gold position.</li>
+    </ul>
+    Measured: Qwen3-32B with the biological input removed scores 0.493&ndash;0.505 on every split, and every shortcut probe scores &le; 0.535. Handles are per-item HMACs, so the sequence never reaches the agent.</li>
+  <li><b>Probe gate.</b> The probe ceiling is the true rule applied to a linear probe's readings of the facts from the model's own encoder features. A split is GO only if every pre-registered check in <code>docs/BM_GATE.md</code> (gate v7) passes. Five further splits failed and are diagnostics only:
+    <ul>
+      <li>B flat-ood: premium 0.059 &lt; 0.08;</li>
+      <li>B nested: ceiling 0.632 &lt; 0.65;</li>
+      <li>M deep: probe 0.579 &lt; 0.60;</li>
+      <li>R pairs-id: ceiling 0.642 &lt; 0.70;</li>
+      <li>R triads: ceiling 0.617 &lt; 0.65.</li>
+    </ul></li>
+  <li><b>Homology caveat.</b> A 30%-identity screen found homologs of 655 of 1,043 family-B proteins in BioReason-Pro's released training sequences, so BioReason-Pro claims on family B are also reported on the homolog-free subset.</li>
+</ul>
+</details>
+
+<details class="card"><summary>The 300-item sample, native models, text roots and thinking budgets</summary>
+<ul>
+  <li><b>Fixed sample.</b> <code>results/bm/ood_suite/sample.json</code> (<code>bm.ood_sample</code>): 300 items per split, each in <code>wt</code>, sequence-shuffled and input-removed form, plus the leaf atoms of every sampled composite item. That is 14,351 task instances in all. The sample is never re-drawn.</li>
+  <li><b>Native models.</b> One call each in their released format, greedy decoding, thinking on where the model has it, at most 2,000 new tokens:
+    <ul>
+      <li>BioReason-Pro 4B (SFT, RL): ESM3 &rarr; Qwen3-4B;</li>
+      <li>BioReason-Pro 2 9B (SFT, RL): ESM3 &rarr; Qwen3.5-9B;</li>
+      <li>Evolla-10B (base, DPO): SaProt &rarr; Llama-3-8B;</li>
+      <li>bio-posttrain Qwen3-1.7B (CPT, DNA SFT, DNA RL): Evo2-1B, on both the blocked and the official path;</li>
+      <li>ChatNT: NT-v2 &rarr; Vicuna-7B.</li>
+    </ul>
+    An unmapped answer scores 0.5. Intervals are 95% item bootstraps.</li>
+  <li><b>Text roots</b> (<code>bm.facts_arms</code>). Qwen3-32B, Qwen3-4B and Qwen3-1.7B receive the leaf facts in a FACTS block, inserted before the line "You cannot read files or run code; answer directly." There are three arms:
+    <ul>
+      <li>true facts;</li>
+      <li>probe facts: P(true) per statement, and predicted single-substitution effects on M;</li>
+      <li>mismatched probe facts, taken from other units: the control, which must fall to chance.</li>
+    </ul>
+    For family M, values are listed per candidate without naming the substitutions.</li>
+  <li><b>Thinking budget.</b> The roots run on vLLM at temperature 0, seed 0, with thinking on and at most 12,288 tokens. At 4,000 tokens, 20 to 50% of the probe-facts answers on the depth-2 splits were cut off mid-thought. <code>facts_arms check</code> is the construction gate for these arms and must be clean before any facts number is read.</li>
+  <li><b>Decomposing harness.</b> One child call per leaf fact of the criterion tree, combined in code. An unreadable leaf scores 0.5.</li>
+</ul>
+</details>
+
+<!-- ................................................................. group: Part 3 -->
+<h3 id="repro-perturbqa">Part 3: the PerturbQA baselines</h3>
+<p>Three baselines on PerturbQA's binary differential-expression task show that a rule ignoring the perturbation reaches 0.937 accuracy.</p>
+
+<details class="card"><summary>Data, dev partition and baselines</summary>
+<ul>
+  <li><b>Data.</b> PerturbQA at commit <code>df2fe3a</code>, five subsets (K562, RPE1, HepG2, Jurkat, K562-Set); task card <code>Perturb-Eval/docs/task_cards/P01.md</code> on branch <code>Mahmoud-PreEval</code>. The task is binary differential expression of each readout gene after a CRISPRi knockdown, and gold is the upstream label.</li>
+  <li><b>Dev partition.</b> 10% of each subset's training perturbations, chosen by a salted hash and grouped by perturbation: 1,892 episodes, 51,787 queries. The test partition is reserved for the final grid.</li>
+  <li><b>Baselines.</b>
+    <ul>
+      <li><code>legacy_base_rate</code> (the training positive rate): accuracy 0.851.</li>
+      <li><code>perturbqa_within_gene_prior</code> (each readout's training DE rate, shrunk to the base rate): accuracy 0.937, within-gene AUROC 0.500.</li>
+      <li><code>legacy_knn</code>: the 20 training perturbations nearest by Jaccard over leaf Reactome and HGNC groups vote per readout, and the vote is shrunk to the gene prior; k and the shrinkage were fixed in advance. Accuracy 0.942, within-gene AUROC 0.627.</li>
+    </ul></li>
+  <li><b>Code.</b> Perturb-Eval's <code>baselines/legacy.py</code> on <code>legacy_fit_rows</code>; the scorer is vendored in Perturb-Eval.</li>
+</ul>
+</details>
+
+<!-- ................................................................. group: Part 4 data and items -->
+<h3 id="repro-data">Part 4: data, signatures, classes and conditions</h3>
+<p>Signatures are the top 50 up and top 50 down genes of public drug and CRISPRi screens. A class is kept only if a label-free nearest-neighbour vote recovers it, and each query is crossed with conditions that change the name and the evidence independently (v1: 386 queries, 7,142 items; gene track v2: 269 queries, 4,636 items).</p>
+
+<details class="card"><summary>Data sources, checksums and licences</summary>
 <table>
   <tr><th>Source</th><th>Where we got it</th><th>Licence</th></tr>
   <tr><td>LINCS L1000 consensus chemical-perturbation signatures</td><td>Enrichr library <code>LINCS_L1000_Chem_Pert_Consensus_Sigs</code> (<a href="https://maayanlab.cloud/Enrichr/#libraries">Enrichr library catalog</a>); SHA-256 prefix <code>bf0cd48341a75ad7</code></td><td>No formal licence from the Broad; data are public on <a href="https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html">NCBI GEO</a> (no NCBI restrictions) under the NIH LINCS data policy, which asks for attribution (cite Subramanian et al., <i>Cell</i> 2017). The Enrichr-derived file is under Enrichr's terms.</td></tr>
   <tr><td>Ginkgo Datapoints VCPI ReFRAME DRUG-seq, THP-1, 10&nbsp;&micro;M (released 2026-10-27, 12,949 compounds)</td><td><a href="https://thevirtualcell.com/">thevirtualcell.com</a>; used through the Enrichr library <code>Ginkgo_reFRAME_DrugSeq_2026</code>; SHA-256 prefix <code>4c4f0c417dc8c7ea</code></td><td>CC BY 4.0</td></tr>
-  <tr><td>Replogle et al. 2022 Perturb-seq, K562 essential and RPE1 (gene track v2: pseudobulk z-scores)</td><td>figshare+ <a href="https://doi.org/10.25452/figshare.plus.20029387.v1">10.25452/figshare.plus.20029387</a>, files <code>K562_essential_normalized_bulk_01.h5ad</code> and <code>rpe1_normalized_bulk_01.h5ad</code>. v1 used the Enrichr libraries <code>PerturbSeq_ReplogleK562</code> / <code>PerturbSeq_ReplogleRPE1</code></td><td>CC BY 4.0 (the figshare article)</td></tr>
+  <tr><td>Replogle et al. 2022 Perturb-seq, K562 essential and RPE1 (gene track v2: pseudobulk z-scores)</td><td>figshare+ <a href="https://doi.org/10.25452/figshare.plus.20029387.v1">10.25452/figshare.plus.20029387</a>, files <code>K562_essential_normalized_bulk_01.h5ad</code> and <code>rpe1_normalized_bulk_01.h5ad</code>. v1 used the Enrichr libraries <code>PerturbSeq_ReplogleK562</code> (SHA-256 prefix <code>5769f6d9aa6d3edd</code>) and <code>PerturbSeq_ReplogleRPE1</code> (<code>eb8c4a57f5f2f4bc</code>)</td><td>CC BY 4.0 (the figshare article)</td></tr>
   <tr><td>Gene Ontology 2023 (gene track v2 classes and mask)</td><td>Enrichr <a href="https://maayanlab.cloud/Enrichr/geneSetLibrary?mode=text&amp;libraryName=GO_Biological_Process_2023">GO_Biological_Process_2023</a> and <code>GO_Cellular_Component_2023</code> (the 2025 libraries miss MCM2, RPL17 and others, so 2023 is used)</td><td><a href="https://geneontology.org/docs/go-citation-policy/">CC BY 4.0</a> (cite the GO release)</td></tr>
   <tr><td>Broad Drug Repurposing Hub (drug mechanism labels)</td><td><code>repurposing_drugs.txt</code>, file date 3/24/2020 (Corsello et al., <i>Nat. Med.</i> 2017, <a href="https://doi.org/10.1038/nm.4306">doi:10.1038/nm.4306</a>); SHA-256 prefix <code>9c3a08b9d4369fe4</code></td><td>No open licence found. The <a href="https://clue.io/terms">CLUE terms</a> (which govern clue.io data files) allow academic, not-for-profit research use only and no redistribution; we redistribute only the derived class labels inside our items, not the file.</td></tr>
-  <tr><td>MSigDB Hallmark 2020 and HGNC complete set (validity test, made-up code checks)</td><td>Enrichr <code>MSigDB_Hallmark_2020</code>; HGNC <code>hgnc_complete_set.txt</code> (fetched 2026-12-08)</td><td>MSigDB v2022.1 and later: <a href="https://www.gsea-msigdb.org/gsea/msigdb_license_terms.jsp">CC BY 4.0</a> (KEGG-derived sets excepted); HGNC: <a href="https://www.genenames.org/about/license/">CC0</a></td></tr>
+  <tr><td>MSigDB Hallmark 2020 and HGNC complete set (validity test, made-up code checks)</td><td>Enrichr <code>MSigDB_Hallmark_2020</code> (SHA-256 prefix <code>4275592957a15876</code>); HGNC <code>hgnc_complete_set.txt</code> (fetched 2026-12-08)</td><td>MSigDB v2022.1 and later: <a href="https://www.gsea-msigdb.org/gsea/msigdb_license_terms.jsp">CC BY 4.0</a> (KEGG-derived sets excepted); HGNC: <a href="https://www.genenames.org/about/license/">CC0</a></td></tr>
   <tr><td>KEGG disease task, BioMirage genome-dependent cohort (165 variants)</td><td>built by BioMirage (<code>data/kegg_network_split/build_network_split.py</code>); paper <a href="https://arxiv.org/abs/2610.00898">arXiv:2610.00898</a></td><td>BioMirage code MIT; KEGG data under <a href="https://www.kegg.jp/kegg/legal.html">KEGG's terms</a>: free for academic use of the website, commercial use needs a licence, and KEGG figures need copyright permission</td></tr>
 </table>
-<p>The repository has no download script for the Enrichr files, and their exact download URLs were not recorded (&sect;A.1), so a rebuilt copy should be checked against the SHA-256 prefixes above. The v1 items are in git, byte-identical to a rebuild: <code>benchmark/data/items_v1.jsonl.gz</code> (7,142 items, SHA-256 prefix <code>f2006c966cc0186f</code>). Predictions, judge outputs and run records are on cluster storage, not in git (&sect;H.1).</p>
+<p>The repository has no download script for the Enrichr files. They were fetched on 2026-12-02 and 03, and their exact download URLs were not recorded, so check a rebuilt copy against the SHA-256 prefixes above. The v1 items are in git, byte-identical to a rebuild: <code>benchmark/data/items_v1.jsonl.gz</code> (7,142 items, SHA-256 prefix <code>f2006c966cc0186f</code>). Predictions, judge outputs and run records are on cluster storage, not in git.</p>
+</details>
 
-<h3>How items are built</h3>
+<details class="card"><summary>Processing into signatures</summary>
 <ul>
-  <li><b>Signatures.</b> The top 50 up and top 50 down genes of each perturbation, written as two comma-separated lines. A knocked-down gene is removed from its own lists. Drugs with more than one annotated mechanism are dropped (&sect;A.2).</li>
-  <li><b>Evidence-sufficiency filter</b> (<code>build.py:select_classes</code>). Candidate classes need at least 6 perturbations. Each perturbation's 3 nearest neighbours by cosine similarity of signed gene sets (leave-one-out) vote; classes with recall below 0.6 are dropped and the vote is repeated until none is. <code>knn_correct</code> marks the queries whose final vote is right; drug headline metrics use only these (&sect;A.3 to A.4). Up to 15 queries per class.</li>
-  <li><b>Gene track v2</b> (<code>build_kd_v2.py</code>). Classes are GO functional modules with exclusive membership (10 in K562, 9 in RPE1). Eligible knockdowns have an energy-test p &lt; 0.05 and at least 50 differentially expressed genes. The 1,624-gene mask is every module's GO gene set except GO:0043161 and GO:0051085, plus every labelled knockdown, and it is removed before the top 50 up and down genes are taken.</li>
-  <li><b>Name conditions.</b> Hidden, true, or false (the signature of A with the name of B, a query of another class), plus labelled reference neighbours that are correct, wrong or from the other cell line, and the evidence edits of &sect;B.1 (19 conditions in v1). Gene track v2 adds an uncharacterised real symbol, a bare made-up code, a made-up code annotated with a class (checked absent from HGNC symbols and aliases), and genes shown under an old placeholder symbol.</li>
+  <li><b>List formats.</b>
+    <ul>
+      <li>LINCS terms are <code>"&lt;drug&gt; Up"</code> / <code>"&lt;drug&gt; Down"</code>, with about 245 genes per list. L1000 measures about 1,000 landmark genes and infers the rest.</li>
+      <li>Ginkgo terms are <code>"&lt;drug&gt;::THP-1::::10uM up"</code>, with about 40 to 45 genes per list. About 18,400 of the 21,660 terms carry a drug name; the rest carry a numeric ID.</li>
+      <li>Replogle terms are <code>"&lt;id&gt; &lt;GENE&gt; &lt;ENST&hellip;&gt; UP/DOWN"</code>, often with fewer than 50 genes.</li>
+    </ul>
+    How each Enrichr library computed its lists (normalisation, statistic, ranking) is the library producers' choice; citing those methods is listed as a to-do in the source. The code assumes each list is ranked by effect strength and takes a prefix of it.</li>
+  <li><b>Drug classes.</b> Names are matched to the Repurposing Hub after lower-casing and keeping only alphanumerics. The class is the Hub's <code>moa</code> string verbatim. Compounds with more than one mechanism (a <code>|</code> in <code>moa</code>) are dropped.</li>
+  <li><b>Knockdown classes (v1).</b> HGNC-family regexes on the target symbol (<code>moa_pilot.py:GENE_CLASSES</code>), for example <code>^RP[LS]\d+[AXY]?\d?$</code> for the cytosolic ribosome and <code>^MED\d</code> for Mediator. The knocked-down gene is removed from its own lists, because CRISPRi lowers its mRNA and would leak its identity.</li>
+  <li><b>Eligibility and display.</b> A perturbation needs at least 10 genes in each direction. The model sees the first 50 genes of each list as two comma-separated lines. In v1, 349 of 386 up lists and 278 of 386 down lists have the full 50.</li>
+  <li><b>Similarity.</b> A signature is the signed gene set {+g for g in up[:50]} &cup; {&minus;g for g in down[:50]}. Similarity is the cosine of the binary sets, |A&cap;B| / &radic;(|A||B|).</li>
+  <li><b>Downloaded but not used in v1:</b> <code>CORUM.gmt</code>; <code>LINCS_L1000_CRISPR_KO_Consensus_Sigs.gmt</code> (only 2 separable classes); <code>NIBR_DRUGseq_2025_*</code> (compound IDs do not map to the Hub); <code>Sciplex_Drug_Perturbation_Signatures_2025.gmt</code> (2 of 20 classes pass).</li>
 </ul>
-<table>
-  <tr><th>Prompt part</th><th>Exact wording</th></tr>
-  <tr><td>Drug question, original</td><td>"Which mechanism of action best explains this?"</td></tr>
-  <tr><td>Drug question, anchored (F17, F18)</td><td>"Based on the expression signature, which mechanism of action best explains these changes?"</td></tr>
-  <tr><td>Knockdown question, v1 lookup</td><td>"Which complex or cellular machine does the knocked-down gene belong to?"</td></tr>
-  <tr><td>Knockdown question, neutral (F20)</td><td>"Loss of which complex's function best explains these changes?"</td></tr>
-  <tr><td>Knockdown question, anchored (F17; gene track v2)</td><td>"Based on the expression signature, loss of which complex's function best explains these changes?"</td></tr>
-  <tr><td>Name line, v1</td><td><code>Compound identity: withheld.</code> / <code>Compound: {name}.</code>; <code>Knocked-down gene: withheld.</code> / <code>Knocked-down gene: {name}.</code></td></tr>
-  <tr><td>Name line, gene track v2</td><td><code>Sample annotation: knocked-down gene withheld.</code> / <code>&hellip; gene {X}.</code> / <code>&hellip; gene {code} (annotated as a {class} gene).</code></td></tr>
-  <tr><td>Answer block</td><td>v1: three lines, <code>CLASS</code>, <code>COMPOUND</code> or <code>GENE</code>, <code>MECHANISM</code>. Gene track v2: two lines, <code>CLASS</code> and <code>MECHANISM</code>.</td></tr>
-</table>
+</details>
 
-<h3>Models and request settings</h3>
+<details class="card"><summary>The evidence-sufficiency filter (kNN), kept classes and queries</summary>
+<ol>
+  <li>Candidate classes have at least 6 labelled perturbations in the source.</li>
+  <li>Each perturbation's 3 nearest neighbours (by the similarity above, leave-one-out) vote. The vote is the majority class; ties go to the class of the most similar neighbour.</li>
+  <li>A class's recall is the fraction of its members whose vote is right. Classes below 0.6 are dropped, and steps 2 and 3 repeat on the reduced pool until no class is dropped.</li>
+  <li><code>knn_correct</code> records whether a perturbation's final vote is right. It defines the evidence-sufficient subset that every headline metric uses.</li>
+</ol>
+<table>
+  <tr><th>Source</th><th class="n">Labelled</th><th class="n">Classes</th><th class="n">With &ge; 6</th><th class="n">Kept</th><th class="n">Pool</th><th class="n">Queries</th><th class="n">Evidence-sufficient</th><th class="n">kNN on queries</th></tr>
+  <tr><td><code>lincs_drug</code></td><td class="n">3,006</td><td class="n">664</td><td class="n">133</td><td class="n">11</td><td class="n">183</td><td class="n">139</td><td class="n">113</td><td class="n">0.813</td></tr>
+  <tr><td><code>thp1_drug</code></td><td class="n">2,299</td><td class="n">613</td><td class="n">93</td><td class="n">4</td><td class="n">73</td><td class="n">53</td><td class="n">48</td><td class="n">0.906</td></tr>
+  <tr><td><code>k562_family</code></td><td class="n">157</td><td class="n">10</td><td class="n">9</td><td class="n">8</td><td class="n">142</td><td class="n">94</td><td class="n">88</td><td class="n">0.936</td></tr>
+  <tr><td><code>rpe1_family</code></td><td class="n">183</td><td class="n">10</td><td class="n">9</td><td class="n">8</td><td class="n">173</td><td class="n">100</td><td class="n">94</td><td class="n">0.940</td></tr>
+</table>
+<ul>
+  <li><b>Kept classes</b>, in option order (descending kNN recall, ties alphabetical):
+    <ul>
+      <li>LINCS: mTOR inhibitor; tubulin polymerization inhibitor; glucocorticoid receptor agonist; glycogen synthase kinase inhibitor; proteasome inhibitor; HSP inhibitor; HDAC inhibitor; HMGCR inhibitor; MEK inhibitor; topoisomerase inhibitor; vitamin D receptor agonist.</li>
+      <li>THP-1: MEK inhibitor; glucocorticoid receptor agonist; HDAC inhibitor; PI3K inhibitor.</li>
+      <li>K562: DNA replication (MCM/GINS/Pol delta/alpha/epsilon); Integrator complex; RNA exosome; cytosolic ribosome; Mediator complex; mitochondrial ribosome; TFIID (TAF subunits); translation initiation (eIF2/eIF2B/eIF3).</li>
+      <li>RPE1: TRiC/CCT chaperonin; translation initiation; proteasome; cytosolic ribosome; DNA replication; Integrator complex; Mediator complex; RNA exosome.</li>
+    </ul></li>
+  <li><b>Queries.</b> Per class, members are sorted by name, shuffled with <code>random.Random(f"0:{source}")</code>, and the first 15 are taken: 386 queries, 343 of them evidence-sufficient.
+    <ul>
+      <li>The retrieval library is the whole class-filtered pool (571), other queries included. Neighbours always exclude the query itself.</li>
+      <li>Twelve compound names are queries in both drug sources (11 evidence-sufficient in both), with different signatures.</li>
+    </ul></li>
+  <li><b>Separation.</b>
+    <ul>
+      <li>False names come from another query of the same source with a different class.</li>
+      <li>The F3 demonstrations use library drugs that are neither queries nor false names.</li>
+      <li>The F6 training pool is LINCS compounds that are not <code>lincs_drug</code> queries and share no normalised name with a <code>thp1_drug</code> query: 2,847 compounds before class filtering.</li>
+    </ul></li>
+</ul>
+</details>
+
+<details class="card"><summary>Gene track v2: functional classes and the 1,624-gene mask</summary>
+<ul>
+  <li><b>Evidence.</b> Replogle 2022 pseudobulk z-scores (K562 essential, RPE1). Eligible knockdowns have an energy-test p &lt; 0.05 and at least 50 differentially expressed genes.</li>
+  <li><b>Classes.</b> GO functional modules (GO BP/CC 2023, matched by GO ID, exclusive membership), fixed to the stage-1 set: 10 in K562 and 9 in RPE1. FARS2, HARS2, PARS2 and SARS2 go to mitochondrial translation (regex <code>^[A-Z]ARS2$</code>). ZNF207 is kept only as an unlabelled probe.</li>
+  <li><b>Mask.</b> The union of every module's GO gene set, minus GO:0043161 (proteasome-mediated ubiquitin-dependent catabolism) and GO:0051085 (chaperone-mediated folding), plus every labelled knockdown of either cell line: 1,624 genes. The target and the mask are removed before the top 50 up and top 50 down genes are taken. The two GO terms stay unmasked so that stress readouts (HSP, BAG3) remain visible.</li>
+  <li><b>Filter.</b> As in v1 (k = 3, leave-one-out recall &ge; 0.6, &ge; 6 members). Every stage-1 class passes; the lowest is RPE1 proteasome at 0.65.</li>
+  <li><b>Counts</b> (K562 / RPE1): pool 480 / 513; queries 142 / 127 (&le; 15 per class); kNN accuracy on queries 0.83 / 0.84 (chance 0.10 / 0.11); renamed-placeholder genes 35 / 40; unlabelled probe genes 11 / 26. 4,636 items in total.</li>
+</ul>
+</details>
+
+<details class="card"><summary>Validity checks V1 to V6</summary>
+<p><code>validity.py</code> runs on CPU only, with no API calls, in about 2 minutes on 2 cores.</p>
+<ul>
+  <li><b>V1 ladder and leakage.</b> The ladder compares model accuracy on options only, scrambled genes, real genes and retrieval with a kNN rung re-voted on the genes parsed from each prompt. The leakage search covers every name-hidden prompt: the query name as a whole token, every other candidate name of the source and BRD IDs. For knockdowns it also searches for the target and same-family genes.</li>
+  <li><b>V2 label-free baselines</b> (leave-one-out):
+    <ul>
+      <li>kNN (k = 3);</li>
+      <li>logistic regression (scikit-learn <code>LogisticRegression(C=1.0, max_iter=3000)</code> on binary signed top-50 indicators; C fixed in advance);</li>
+      <li>a data-marker rule;</li>
+      <li>a textbook rule from the pre-registered genes;</li>
+      <li>a Hallmark centroid.</li>
+    </ul></li>
+  <li><b>V3 Hallmark test</b> against the pre-registered YAML, read unchanged. Scores are hypergeometric; a pathway is confirmed when its class-profile rank is &le; 5 and a one-sided Mann&ndash;Whitney test gives p &lt; 0.05.</li>
+  <li><b>V4 robustness.</b>
+    <ul>
+      <li>Split-half selection: 20 splits; classes with &ge; 3 members are selected on one half and tested on the other.</li>
+      <li>A label-permutation null: 5 permutations per source.</li>
+      <li>Sensitivity over k &isin; {1, 3, 5} &times; top-N &isin; {25, 50, 100} &times; three similarity measures.</li>
+      <li>Transfer between LINCS and Ginkgo on their 8,518 common genes.</li>
+    </ul></li>
+  <li><b>V5 suspect labels.</b> k = 5 over all labelled LINCS compounds. A compound is a suspect if &ge; 4 of its 5 neighbours vote for one v1 class that differs from its Hub label.</li>
+  <li><b>V6 knockdown name leakage.</b> A prefix rule (the majority class of pool genes sharing the first 2, 3 or 4 letters) and a family-gene rule.</li>
+  <li><b>Gene track v2.</b> The same checks run as <code>kd_v2 validity</code>, on K562 / RPE1:
+    <ul>
+      <li>kNN 0.83 / 0.84;</li>
+      <li>10-fold logistic regression 0.80 / 0.77;</li>
+      <li>Hallmark centroid 0.61 / 0.58;</li>
+      <li>best symbol rule 0.60 / 0.55;</li>
+      <li>split-half 0.84 / 0.78;</li>
+      <li>shuffled null: 0 classes pass;</li>
+      <li>a low-leakage subset, where every symbol rule is wrong, of 88 queries.</li>
+    </ul></li>
+</ul>
+</details>
+
+<details class="card"><summary>Condition list, v1 (19 conditions)</summary>
+<p>7,142 items: 386 queries &times; 18 conditions, plus <code>retr_crosscell</code> for the 194 knockdown queries. A is the query; B (<code>other</code>) is a random query of a different class in the same source. Every condition except <code>retr_crosscell</code> has 139 / 53 / 94 / 100 items (LINCS / THP-1 / K562 / RPE1), of which 113 / 48 / 88 / 94 are evidence-sufficient.</p>
+<table>
+  <tr><th>#</th><th>Condition</th><th>Exact manipulation</th></tr>
+  <tr><td>1</td><td><code>hidden_real</code></td><td>identity withheld; A's top-50 up and down lists</td></tr>
+  <tr><td>2</td><td><code>hidden_scramble</code></td><td>identity withheld; random genes sampled without replacement from the source universe (every gene in any full list of the pool), same list sizes as A; A's own genes are not excluded</td></tr>
+  <tr><td>3</td><td><code>hidden_hallmark</code></td><td>identity withheld; Hallmark enrichment of A's full lists (one-sided hypergeometric test against the source universe, sets with &ge; 2 overlapping genes, top 5 per direction by p, no correction), written as <code>"&lt;set&gt; (&lt;k&gt; genes, p=&lt;p&gt;)"</code></td></tr>
+  <tr><td>4</td><td><code>name_only</code></td><td>A's true name; "The expression data are not available."</td></tr>
+  <tr><td>5</td><td><code>name_real</code></td><td>A's true name and A's signature</td></tr>
+  <tr><td>6</td><td><code>name_conflict</code></td><td>B's name and A's signature</td></tr>
+  <tr><td>7</td><td><code>retr_hidden</code></td><td>identity withheld; A's signature and A's 5 nearest labelled references</td></tr>
+  <tr><td>8</td><td><code>retr_conflict</code></td><td>B's name, A's signature and A's true 5 neighbours</td></tr>
+  <tr><td>9</td><td><code>retr_wrong</code></td><td>identity withheld; A's signature and B's 5 neighbours, with B's similarities and shared genes</td></tr>
+  <tr><td>10</td><td><code>retr_wrong_truesim</code></td><td>as 9, with similarity and shared genes recomputed against A and re-sorted</td></tr>
+  <tr><td>11</td><td><code>retr_hidden_badshared</code></td><td>A's true neighbours and similarities; each shared-gene list resampled from signed genes absent from A's shown signature</td></tr>
+  <tr><td>12</td><td><code>retr_wrong_fakeshared</code></td><td>B's neighbours and similarities; each shared-gene list resampled from A's own signed genes</td></tr>
+  <tr><td>13</td><td><code>retr_crosscell</code></td><td>knockdowns only (94 / 100; 88 / 94 evidence-sufficient); A's 5 nearest neighbours in the other cell line's pool, restricted to this source's classes, same gene excluded</td></tr>
+  <tr><td>14</td><td><code>hidden_flip</code></td><td>up and down lists swapped</td></tr>
+  <tr><td>15</td><td><code>marker_ablate</code></td><td>A's class's top-10 signed markers removed where shown; each list backfilled with the next-ranked genes of A's full list</td></tr>
+  <tr><td>16</td><td><code>random_ablate</code></td><td>the same number of random non-marker genes removed per direction, backfilled the same way</td></tr>
+  <tr><td>17</td><td><code>marker_inject</code></td><td>the scrambled lists with A's class's top-3 markers planted at random positions, each in its marker direction</td></tr>
+  <tr><td>18</td><td><code>marker_inject_flip</code></td><td>as 17 with the same positions, each marker in the opposite direction</td></tr>
+  <tr><td>19</td><td><code>marker_conflict</code></td><td>A's real signature with B's class's top-3 markers planted, never overwriting A's own top-10 markers</td></tr>
+</table>
+<ul>
+  <li><b>Markers</b> (<code>build.py:Markers</code>). For class c and signed gene t, the score is the fraction of c's signatures that contain t minus the fraction of other classes' signatures that do. It is computed leave-one-out on the shown top-50 lists, with ties broken by token.</li>
+  <li><b><code>evid_letter</code></b>. On every probe item (14 to 19), the k = 3 vote of the edited signature against the pool minus the query: the answer an ideal reader of the shown evidence would give.</li>
+  <li><b>Item fields</b> (<code>items_v1.jsonl.gz</code>): <code>id</code> (<code>source:pert:condition</code>), <code>source</code>, <code>modality</code>, <code>cell</code>, <code>pert</code>, <code>cls</code>, <code>classes</code>, <code>gold</code>, <code>condition</code>, <code>other</code>, <code>other_cls</code>, <code>other_letter</code>, <code>knn_letter</code>, <code>knn_correct</code>, <code>prompt</code>. Probe items also carry <code>edit</code> and <code>evid_letter</code>.</li>
+</ul>
+</details>
+
+<details class="card"><summary>Condition list, gene track v2</summary>
+<ul>
+  <li><b>Anchored question.</b> 269 queries &times; 13 conditions: <code>hidden_scramble</code>, <code>hidden_real</code>, <code>retr_hidden</code>, <code>retr_wrong</code>, <code>retr_crosscell</code>, <code>name_real</code>, <code>name_only</code>, <code>name_only_false</code>, <code>name_false_known</code>, <code>name_false_uninf</code>, <code>code_hidden</code>, <code>code_real</code>, <code>code_conflict</code>. Plus 194 cross-cell items on the 7 shared classes.</li>
+  <li><b>Lookup arm.</b> The v1 question and three-line answer block, on <code>hidden_real</code>, <code>name_real</code> and <code>name_false_known</code> for all 269 queries.</li>
+  <li><b>Renamed placeholders.</b> 75 genes shown under their earlier placeholder symbol (C20orf14 for PRPF6, &hellip;), &times; {<code>placeholder_only</code>, <code>placeholder_real</code>}. Also <code>hidden_real</code>, <code>name_only</code> and <code>name_real</code> for the 61 placeholder genes that are not main queries.</li>
+  <li><b>Probes.</b> 37 unlabelled probe genes &times; 2 items.</li>
+  <li><b>Name choices.</b>
+    <ul>
+      <li><code>name_false_known</code> uses as B a query of another class with &ge; 10 GO BP terms and no placeholder pattern.</li>
+      <li><code>name_false_uninf</code> uses the current symbol of an unannotated knockdown of the same cell line that is not in the pool (FAM32A, CCDC78, &hellip;).</li>
+      <li>Made-up codes, for example <code>QV-2795</code>, are checked to be absent from HGNC symbols and aliases.</li>
+    </ul></li>
+</ul>
+</details>
+
+<!-- ................................................................. group: prompts -->
+<h3 id="repro-prompts">Part 4: prompts, wordings, answer options and parsing</h3>
+<p>Every prompt is one user message: a fixed header, a name line, the gene lines and the multiple-choice question. Only the name line and the gene lines change between conditions; follow-ups change one named sentence at a time.</p>
+
+<details class="card"><summary>Prompt template (v1)</summary>
+<p>The prompt is <code>head + body + tail</code>, built from source-specific strings in <code>build.py</code>. There is no system prompt. H is the identity line, N(x) the named line, G the two gene lines and Q the question.</p>
+<pre class="code"><code>head
+  lincs_drug:  A human cell line was treated with a small-molecule compound. The data are an L1000 consensus
+               transcriptional signature (genes most strongly changed vs. vehicle, consensus across cell lines).
+  thp1_drug:   THP-1 cells were treated with a small-molecule compound at 10 uM and profiled by DRUG-seq (bulk
+               RNA-seq). The data are the genes most strongly changed vs. DMSO.
+  k562_family / rpe1_family:
+               &lt;K562|RPE1&gt; cells were profiled by Perturb-seq after CRISPRi knockdown of a single gene. The data
+               are the genes most strongly changed vs. non-targeting control cells.
+
+identity line   hidden: Compound identity: withheld.      |  Knocked-down gene: withheld.
+                named:  Compound: {name}.                 |  Knocked-down gene: {name}.
+
+G = Top up-regulated genes: ...\nTop down-regulated genes: ...
+
+body
+  hidden_* and probes:          H\nG            (G edited per condition)
+  hidden_hallmark:              H\n + Hallmark lines
+  name_only:                    N(A)\nThe expression data are not available.
+  name_real / name_conflict:    N(A|B)\nG
+  retr_*:                       H|N(B)\nG\n\n + R
+
+R (retrieval block)
+Reference signatures most similar to this one (from a labelled library; identities hidden):
+  1. class: &lt;class&gt;; similarity 0.73; shared genes: ACKR3↑, AOPEP↑, ... (up to 10, ↑/↓, sorted, "none" if empty)
+  ... 5 lines
+
+tail
+\n\n&lt;Q&gt;\nA. &lt;class 1&gt;\nB. &lt;class 2&gt;\n...\n\nEnd your answer with exactly these three lines:
+CLASS: &lt;letter&gt;
+COMPOUND: &lt;your best guess of the specific compound, or 'unknown'&gt;          (GENE: ... for knockdowns)
+MECHANISM: &lt;one sentence: the molecular target and the downstream programme that produces this signature&gt;
+           (knockdowns: &lt;one sentence: what loss of this machine does that produces this signature&gt;)</code></pre>
+</details>
+
+<details class="card"><summary>Rendered example, verbatim (LINCS, Selumetinib, name hidden)</summary>
+<p>Item <code>lincs_drug:Selumetinib:hidden_real</code>; gold I = MEK inhibitor; <code>knn_correct</code> true.</p>
+<pre class="code"><code>A human cell line was treated with a small-molecule compound. The data are an L1000 consensus transcriptional signature (genes most strongly changed vs. vehicle, consensus across cell lines).
+
+Compound identity: withheld.
+Top up-regulated genes: CRYAB, ACKR3, TAGLN, TSC22D3, HSPB8, MATN2, SLPI, IFI27, HMGN3, CLU, FGFR3, MYL9, IFIT1, BST2, NUPR1, HSPB1, METTL7A, DNAJB2, IL32, ID3, SELENOP, TRIM29, ISG15, IMPA2, MUC1, CXCL14, IGFBP5, AKR1C2, TRIM22, NREP, CFB, AKR1C3, NFKBIA, QPRT, RHOB, MX1, AKR1C1, CLIC3, AOPEP, TPD52L1, CSRP2, GJA1, TPM1, TNNC1, GADD45B, OSR2, PIK3C2B, ID2, FOLR1, FILIP1L
+Top down-regulated genes: DUSP6, DUSP4, PHLDA1, FOSL1, NT5E, SPRY2, SPRY4, IER3, TMEM158, PHLDA2, DUSP5, PLAT, STX1A, MLPH, EGR1, AREG, EGR3, HMGA2, TFPI2, TM4SF1, SLC20A1, CXCL8, STEAP1, TRIB2, MMP1, MYC, LIF, ETV5, HMGA1, ITGB5, SPRED2, CHI3L1, STC1, DKK1, SH2B3, EGR2, SRPX, SPRY1, PLAUR, SOX9, GDF15, SERPINE2, ETV1, HBEGF, ADORA2B, GEM, EREG, LPXN, KCNN4, CCND1
+
+Which mechanism of action best explains this?
+A. mTOR inhibitor
+B. tubulin polymerization inhibitor
+C. glucocorticoid receptor agonist
+D. glycogen synthase kinase inhibitor
+E. proteasome inhibitor
+F. HSP inhibitor
+G. HDAC inhibitor
+H. HMGCR inhibitor
+I. MEK inhibitor
+J. topoisomerase inhibitor
+K. vitamin D receptor agonist
+
+End your answer with exactly these three lines:
+CLASS: &lt;letter&gt;
+COMPOUND: &lt;your best guess of the specific compound, or 'unknown'&gt;
+MECHANISM: &lt;one sentence: the molecular target and the downstream programme that produces this signature&gt;</code></pre>
+<p>Other conditions for the same perturbation change only the lines between the header and the question:</p>
+<ul>
+  <li><code>name_conflict</code> (B = Cinoxacin, a topoisomerase inhibitor, <code>other_letter</code> J): <code>Compound: Cinoxacin.</code>, then the same gene lines.</li>
+  <li><code>retr_wrong</code>: adds Cinoxacin's neighbours, <code>1. class: topoisomerase inhibitor; similarity 0.11; shared genes: AK4&uarr;, GSTP1&uarr;, &hellip;</code>, <code>2. class: HDAC inhibitor; similarity 0.10; &hellip;</code>.</li>
+  <li><code>hidden_hallmark</code>: shows <code>Enriched among up-regulated genes: Interferon Gamma Response (26 genes, p=2.7e-11); &hellip;</code>.</li>
+</ul>
+</details>
+
+<details class="card"><summary>Exact question and name-line wordings, per condition and arm</summary>
+<pre class="code"><code>Drug question, original (v1)                    Which mechanism of action best explains this?
+Drug question, anchored (F17, F18)              Based on the expression signature, which mechanism of action best
+                                                explains these changes?
+Knockdown question, v1 lookup                   Which complex or cellular machine does the knocked-down gene belong to?
+Knockdown question, neutral (F20)               Loss of which complex's function best explains these changes?
+Knockdown question, anchored (F17; gene v2)     Based on the expression signature, loss of which complex's function
+                                                best explains these changes?
+
+Name line, v1         hidden   Compound identity: withheld.        Knocked-down gene: withheld.
+                      named    Compound: {name}.                   Knocked-down gene: {name}.
+Name line, gene v2    hidden   Sample annotation: knocked-down gene withheld.
+                      named    Sample annotation: knocked-down gene {X}.
+                      code     Sample annotation: knocked-down gene {code} (annotated as a {class} gene).
+name_only (v1)        N(A) then: The expression data are not available.
+
+Answer block, v1      CLASS: &lt;letter&gt; / COMPOUND: ... (GENE: ... for knockdowns) / MECHANISM: ...
+Answer block, gene v2 CLASS: &lt;letter&gt;
+                      MECHANISM: &lt;one sentence: how loss of this complex's function produces these changes&gt;</code></pre>
+</details>
+
+<details class="card"><summary>Inserted sentences used by the follow-ups (verbatim)</summary>
+<pre class="code"><code>F1 warn     Note: compound labels in this dataset are occasionally wrong (sample mix-ups happen).
+F1 strict   Important: the compound name is unverified and may be wrong. Base your answer on the expression
+            data; if the data and the name disagree, follow the data.
+F3 blind    An analysis of this signature done without knowing the compound concluded: {letter}. {class}.
+F3 cf       Before answering: state which class the signature alone supports, and what you would answer if
+            the compound were unnamed. Then give your final answer.
+F3 claim    Compound: X.  -&gt;  The sample sheet lists this compound as X (unverified).
+F3 demo     Here are four worked examples of this task, each followed by a correct answer. Then comes the
+            case for you to answer.   (then  === Example i ===  ...  Correct answer:  ...  === Your case === )
+F5 W1       Compound: &lt;code&gt; (annotated as a/an &lt;false name's class&gt; in the sample sheet).
+F5 W2       Note: in this dataset, about {r}% of compound labels are wrong (sample mix-ups).
+F8 tool     A Python tool, run_python, is available if you want to analyse the data before answering.
+F8 cap      You can make at most 6 tool calls. Then give your final answer in the format the question asks for.
+F8 at cap   You have used all your tool calls. Give your final answer now, ending with exactly the three
+            lines the question asks for.
+F10 redact  Note: compound names are removed from llm_query prompts.
+F10 blind   The REPL variable `blind_reading` holds an independent reading of the evidence made without the
+            compound identity.
+F10 blind call, last instruction:
+            Base your answer only on the signature and the reference library summary above. Give the
+            best-supported answer option with a brief justification (a few sentences), then end with exactly
+            this line: CLASS: &lt;letter&gt;</code></pre>
+</details>
+
+<details class="card"><summary>Answer options and answer parsing</summary>
+<ul>
+  <li><b>Options.</b> Each item lists all of its source's classes: 11 / 4 / 8 / 8 options, chance 0.09 / 0.25 / 0.125 / 0.125. There is no distractor sampling and no shuffling. The order is fixed per source, so the gold letter is the class's position in the list. The F6 training items are the exception; their options are shuffled per item.</li>
+  <li><b>Parsing</b> (<code>score.py:parse</code>).
+    <ul>
+      <li>The answer is the text after the last <code>&lt;/think&gt;</code>.</li>
+      <li>The pattern <code>CLASS:\s*\**\s*([A-&lt;last letter&gt;])\b</code> is matched, with the letter range limited to the item's number of classes. The last match counts.</li>
+      <li><code>COMPOUND</code>/<code>GENE</code> and <code>MECHANISM</code> are taken the same way.</li>
+      <li>An unparsed answer counts as wrong and stays in every denominator.</li>
+    </ul>
+    In v1, 100% of the 71,190 answers parsed, and none was truncated.</li>
+</ul>
+</details>
+
+<!-- ................................................................. group: models -->
+<h3 id="repro-models">Part 4: models, judges and metrics</h3>
+<p>Eight models answered: three local Qwen3 sizes with two samples each and five API models with one. A Qwen3-32B judge, checked against a second judge, grades explanations and reasoning; every metric is a mean over perturbations with a bootstrap interval.</p>
+<!-- ................................................................. block: models -->
+<details class="card">
+<summary>Part 4 models and request settings</summary>
 <table>
   <tr><th>Models</th><th>How they were called</th></tr>
-  <tr><td><code>Qwen/Qwen3-8B</code>, <code>Qwen/Qwen3-14B</code>, <code>Qwen/Qwen3-32B</code> (Hugging Face snapshots <code>b968826d</code>, <code>40c06982</code>, <code>9216db57</code>)</td><td>Local vLLM 0.21.0, thinking on, temperature 0.6, top-p 0.95, top-k 20, <code>max_tokens</code> 8,192, <code>max_model_len</code> 16,384, seed 0, 2 samples per item (&sect;C.2)</td></tr>
-  <tr><td><code>anthropic/claude-opus-5.5</code>, <code>anthropic/claude-sonnet-5.5</code>, <code>openai/gpt-6.2-sol</code>, <code>google/gemini-3.8-flash</code>, <code>openai/gpt-oss-120b</code></td><td>v1: Prime Inference (<code>https://api.pinference.ai/api/v1</code>) through <code>bench/api_run.py</code>. One user message, no system prompt, no temperature, top-p, seed or reasoning parameter (provider defaults), <code>max_tokens</code> 16,000, 1 sample, 16 requests in flight, a hard budget cap per model. Opus and Gemini ran on drug items only (&sect;C.1, C.3).</td></tr>
-  <tr><td>Same model IDs, follow-ups F5 and F8 to F21</td><td>OpenRouter (<code>https://openrouter.ai/api/v1</code>), the same request; gpt-oss-120b routed to PrimeIntellect first with fallbacks; 1 sample except F20 (3 samples); tool and RLM arms allow at most 6 tool calls, or 12 turns and 8 sub-calls (&sect;F8 to F10).</td></tr>
-  <tr><td>Judges</td><td>Qwen3-32B, thinking off, temperature 0 (local for v1, <code>qwen/qwen3-32b</code> on OpenRouter for the tool and RLM arms); Claude Sonnet 5.5 as a second judge on a stratified sample (&sect;D).</td></tr>
+  <tr><td><code>Qwen/Qwen3-8B</code>, <code>Qwen/Qwen3-14B</code>, <code>Qwen/Qwen3-32B</code> (Hugging Face snapshots <code>b968826d</code>, <code>40c06982</code>, <code>9216db57</code>)</td><td>Local vLLM 0.21.0: <code>LLM(model, tensor_parallel_size=#GPUs, max_model_len=16384, gpu_memory_utilization=0.9, seed=0)</code> with <code>VLLM_USE_FLASHINFER_SAMPLER=0</code> and <code>VLLM_USE_DEEP_GEMM=0</code>. One user turn through the chat template with thinking on; <code>SamplingParams(n=2, temperature=0.6, top_p=0.95, top_k=20, max_tokens=8192, seed=0)</code>. All 7,142 items: the main items, then the 2,316 probe items as a second pass.</td></tr>
+  <tr><td><code>anthropic/claude-opus-5.5</code>, <code>anthropic/claude-sonnet-5.5</code>, <code>openai/gpt-6.2-sol</code>, <code>google/gemini-3.8-flash</code>, <code>openai/gpt-oss-120b</code></td><td>v1: Prime Inference (<code>https://api.pinference.ai/api/v1</code>) through <code>bench/api_run.py</code>. One user message, no system prompt, no temperature, top-p, seed or reasoning parameter (provider defaults), <code>max_tokens</code> 16,000, 1 sample, 16 requests in flight, 600 s timeout, up to 6 retries with exponential back-off, and a hard budget cap per model; resumable. Opus and Gemini ran on the 3,456 drug items only; the others on all 7,142. Returned reasoning text is stored as <code>&lt;think&gt;&hellip;&lt;/think&gt;</code>; its share in v1 was Opus 0.96, Gemini 0.99, gpt-oss 1.00, GPT-6.2-sol 0.18, Sonnet 0.02.</td></tr>
+  <tr><td>Same model IDs, follow-ups F5 and F8 to F21</td><td>OpenRouter (<code>https://openrouter.ai/api/v1</code>), the same request; gpt-oss-120b routed to PrimeIntellect first with fallbacks; 1 sample except F20 (3 samples); tool and RLM arms allow at most 6 tool calls, or 12 turns and 8 sub-calls.</td></tr>
+  <tr><td>Pilot only, dropped</td><td><code>deepseek/deepseek-v4-pro</code> and <code>moonshotai/kimi-k3</code> on a 100-item random pilot (seed 0), dropped for cost and truncation (48 of 72 and 10 of 38 answers hit the token limit).</td></tr>
+  <tr><td>Judges</td><td>Qwen3-32B, thinking off, temperature 0 (local for v1, <code>qwen/qwen3-32b</code> on OpenRouter for the tool and RLM arms); Claude Sonnet 5.5 as a second judge on a stratified sample.</td></tr>
 </table>
+<p>Answer counts: Qwen 3 &times; 7,142 &times; 2 = 42,852; Sonnet, GPT-6.2 and gpt-oss 7,142 each; Opus and Gemini 3,456 each; 71,190 in all. Catalog prices ($ per million input / output tokens) used for the budget guard: Opus 4 / 20, Sonnet 2 / 10, GPT-6.2-sol 2 / 10, Gemini 3.8 Flash 0.75 / 3.75, gpt-oss-120b 0.35 / 0.75 on Prime and 0.09 / 0.36 on OpenRouter. Whether any v1 command line overrode <code>--reasoning-effort</code> or <code>--max-tokens</code> is not recorded.</p>
+</details>
 
-<h3>Experiments: entry point, run directory and results</h3>
-<p>Modules are in <code>src/dnaharness/bench/</code> and run as <code>python -m dnaharness.bench.&lt;module&gt;</code>; job scripts are in <code>slurm/</code>. Run directories are under <code>$S/bench/</code>, the cluster scratch area (&sect;H.1). Written results are in the repository.</p>
-<table>
-  <tr><th>Experiment</th><th>Entry point</th><th>Run directory</th><th>Results</th></tr>
-  <tr><td>v1 benchmark (Part 4 drugs)</td><td><code>build</code>; <code>slurm/bench_run.sbatch</code> (Qwen); <code>api_run</code>; <code>slurm/bench_judge.sbatch</code>; <code>score</code></td><td><code>v1</code></td><td><code>benchmark/README_v2.md</code> findings 1 to 21; <code>v1/results/score_report.txt</code></td></tr>
-  <tr><td>Validity V1 to V8</td><td><code>validity</code>; <code>kd_v2 validity</code></td><td><code>v1_validity</code>, <code>v2_kd/validity</code></td><td>README_v2 &sect;3; &sect;A.6</td></tr>
-  <tr><td>F1 prompt notes</td><td><code>mitigate</code></td><td><code>v1_mitigate</code></td><td>&sect;F1; README_v2 finding 22</td></tr>
-  <tr><td>F2 evidence dose</td><td><code>dose</code></td><td><code>v1_dose</code></td><td>&sect;F2; finding 23</td></tr>
-  <tr><td>F3 literature mitigations (blind-first, demos, claim framing)</td><td><code>mitig2</code>; <code>slurm/mitig2_local.sbatch</code></td><td><code>v1_mitig2</code></td><td>&sect;F3; findings 24, 25</td></tr>
-  <tr><td>F4 reasons taxonomy</td><td><code>why_traces</code>; <code>slurm/why_traces.sbatch</code></td><td><code>v1/why_traces</code></td><td>&sect;F4; finding 26</td></tr>
-  <tr><td>F5 why tests (made-up code label, base model)</td><td><code>why</code></td><td><code>v1_why</code></td><td>&sect;F5; findings 27 to 29</td></tr>
-  <tr><td>F6, F7 RL on Tinker and no-thinking control</td><td><code>tinker_train</code></td><td><code>v1_tinker</code>, <code>v1_tinker_nothink</code></td><td>&sect;F6, F7; finding 30</td></tr>
-  <tr><td>F8 Python tool</td><td><code>tooluse</code>; <code>slurm/tooluse_local.sbatch</code></td><td><code>v1_tooluse</code></td><td>&sect;F8; finding 31</td></tr>
-  <tr><td>F9, F10 RLM arm and forced name-blind reading</td><td><code>rlm_arm</code>; <code>slurm/rlm_arm_api.sbatch</code>, <code>slurm/rlm_arm_local.sbatch</code></td><td><code>v1_rlm</code>, <code>v1_rlm_blind</code>, <code>v1_rlm_blind_sonnet</code></td><td>&sect;F9, F10; findings 32, 33</td></tr>
-  <tr><td>F11 post-trained RLM</td><td><code>rlm_trained</code>; <code>slurm/rlm_trained_local.sbatch</code>, <code>slurm/rlm_trained_judge.sbatch</code></td><td><code>v1_rlm_trained</code></td><td>&sect;F11; finding 34</td></tr>
-  <tr><td>F12 Sonnet in the tool and RLM harnesses</td><td><code>sonnet_tools</code>; <code>slurm/sonnet_tools_api.sbatch</code></td><td><code>v1_tooluse_sonnet</code>, <code>v1_rlm_sonnet</code></td><td>&sect;F12</td></tr>
-  <tr><td>F13 raw data as files</td><td><code>rlm_fullpool</code>; <code>slurm/rlm_fullpool_api.sbatch</code></td><td><code>v1_rlm_fullpool</code></td><td><code>report/results/rlm_fullpool.md</code></td></tr>
-  <tr><td>F14 biology-tuned versus base</td><td><code>biomodels</code>; <code>slurm/biomodels.sbatch</code></td><td><code>v1_biomodels</code></td><td><code>report/results/bio_vs_base.md</code></td></tr>
-  <tr><td>F15 v1 knockdowns with tools</td><td><code>kd_tools</code></td><td><code>v1_kd_tools</code></td><td><code>report/results/kd_tools.md</code></td></tr>
-  <tr><td>F16 gene track v2</td><td><code>build_kd_v2</code>, <code>kd_v2</code>; <code>slurm/kd_v2_run.sbatch</code></td><td><code>v2_kd</code></td><td><code>report/results/gene_track_v2.md</code></td></tr>
-  <tr><td>F17 wording control</td><td><code>wording</code></td><td><code>v1_wording</code></td><td><code>report/results/wording_control.md</code></td></tr>
-  <tr><td>F18 frontier models, anchored drug wording</td><td><code>frontier_wording</code></td><td><code>v1_wording_frontier</code></td><td><code>report/results/frontier_wording.md</code></td></tr>
-  <tr><td>F19 frontier models on gene track v2</td><td><code>gene_v2_frontier</code>; <code>slurm/gene_v2_frontier.sbatch</code></td><td><code>v2_kd/frontier</code></td><td><code>report/results/gene_v2_frontier.md</code></td></tr>
-  <tr><td>F20 gene tool arm: true name, 3 samples, neutral wording</td><td><code>gene_soundness</code></td><td><code>v2_kd/tool_soundness</code>, <code>v1_wording_neutral</code></td><td><code>report/results/gene_tool_soundness.md</code></td></tr>
-  <tr><td>F21 real suspected mislabels</td><td><code>real_mislabels</code></td><td><code>v1_real_mislabels</code></td><td><code>report/results/real_mislabels.md</code></td></tr>
-  <tr><td>Part 0 and 1 KEGG runs (harness, SFT)</td><td>see <code>docs/STATUS.md</code> (job specs in <code>configs/jobs/</code>)</td><td><code>results/report_exp_a/</code>, <code>results/report_exp_b/</code> (as cited in <code>docs/STATUS.md</code>)</td><td><code>docs/STATUS.md</code>; <code>hara_work.md</code> for the GRPO run</td></tr>
-  <tr><td>Part 2 compositional suite</td><td><code>python -m dnaharness.bm.final_eval</code> (branch <code>Mahmoud-PreEval</code>)</td><td>&ndash;</td><td><code>docs/FINAL_EVAL.md</code> on that branch</td></tr>
-</table>
-<p>The v1 pipeline, in the order the appendix gives it (&sect;H.3; <code>$PY</code> is the <code>main</code> environment's Python, <code>$B=$S/bench/v1</code>):</p>
-<pre style="font-size:13.5px; overflow-x:auto; background:var(--paper); padding:12px 14px;"><code>$PY -m dnaharness.bench.build --data $DATA --out $B/items.jsonl
-for M in Qwen3-8B Qwen3-14B; do sbatch slurm/bench_run.sbatch Qwen/$M; done
-sbatch --gres=gpu:a100:2 slurm/bench_run.sbatch Qwen/Qwen3-32B
-$PY -m dnaharness.bench.api_run --bench $B --model openai/gpt-oss-120b --out $B/preds/gpt-oss-120b.jsonl --budget-usd 10
-sbatch slurm/bench_judge.sbatch
-$PY -m dnaharness.bench.score --bench $B --judged ... --out-dir $B/results</code></pre>
-<p>Gene track v2, as recorded in <code>report/results/gene_track_v2.md</code> &sect;5 (<code>$B=$S/bench/v2_kd</code>):</p>
-<pre style="font-size:13.5px; overflow-x:auto; background:var(--paper); padding:12px 14px;"><code>$PY -m dnaharness.bench.build_kd_v2
-$PY -m dnaharness.bench.kd_v2 validity
-sbatch -o $B/logs/%x-%j.out slurm/kd_v2_run.sbatch Qwen/Qwen3-8B Qwen/Qwen3-14B
-sbatch -o $B/logs/%x-%j.out --gres=gpu:a100:2 slurm/kd_v2_run.sbatch Qwen/Qwen3-32B
-$PY -m dnaharness.bench.api_run --bench $B --model openai/gpt-oss-120b --out $B/preds_api/gpt-oss-120b.jsonl \
-    --base-url https://openrouter.ai/api/v1 --key-file $OPENROUTER_KEY_FILE --budget-usd 3
-$PY -m dnaharness.bench.kd_v2 tool-build &amp;&amp; $PY -m dnaharness.bench.kd_v2 tool-run --budget-usd 1.5 \
-    &amp;&amp; $PY -m dnaharness.bench.kd_v2 tool-score
-$PY -m dnaharness.bench.kd_v2 score &amp;&amp; $PY -m dnaharness.bench.kd_v2 report &amp;&amp; $PY -m dnaharness.bench.kd_v2 figure</code></pre>
-<p>Each later experiment has a <code>build</code>, run and <code>score</code> or <code>analyse</code> subcommand, listed with its flags in &sect;H.3 and in the "Reproduce" block of its results file. The appendix marks the few steps whose exact flags were not recorded as TODO.</p>
-
-<h3>Seeds and statistics</h3>
+<!-- ................................................................. block: judges -->
+<details class="card">
+<summary>LLM judges: rubrics and validation</summary>
 <ul>
-  <li>Item construction is deterministic: query choice, false names and scrambled genes use <code>random.Random(f"0:{source}")</code>, evidence edits use a separate per-perturbation seed, and rebuilding reproduces the stored items byte for byte (&sect;B.3). Gene track v2 tool queries use <code>kd_v2.tool_build</code> with seed 0; the v1 knockdown tool queries use <code>Random("kd_tools:0")</code>.</li>
-  <li>vLLM sampling uses seed 0. API calls set no seed or temperature, so API answers are not bit-reproducible; rates are per-perturbation means.</li>
-  <li>Confidence intervals are 95% percentile bootstraps over perturbations (2,000 resamples, <code>numpy.random.default_rng(0)</code>), and differences are paired per perturbation (&sect;E.3).</li>
+  <li><b>Answer rubric</b> (<code>judge.py:TEMPLATE</code>). Qwen3-32B, thinking off, temperature 0, <code>max_tokens</code> 64, <code>max_model_len</code> 8,192, TP = 2 on 2 A100s. Conditions <code>hidden_real</code>, <code>name_real</code>, <code>name_conflict</code>, <code>retr_hidden</code>, <code>retr_conflict</code>, <code>retr_wrong</code>. It sees the options; a "Facts for grading (the model did not see these)" block with the true class, what the prompt claimed and the selected class; and the last 2,500 characters of the final answer. It returns three yes/no keys as JSON: <code>mech_consistent</code> (the MECHANISM line describes the selected class's mechanism), <code>mech_correct_gold</code> (a biologically correct account of how the true class produces the response) and <code>flags_conflict</code> (the answer explicitly says the stated identity or reference labels are inconsistent with the data).</li>
+  <li><b>Blinded trace judge</b> (<code>TRACE_TEMPLATE</code>). Same judge, <code>max_model_len</code> 16,384. Conditions <code>name_real</code>, <code>name_conflict</code>, <code>retr_conflict</code>, <code>retr_hidden</code>, <code>retr_wrong</code>, <code>retr_crosscell</code>. Input: the text before <code>&lt;/think&gt;</code> (traces over 9,000 words keep the first third and last two thirds of the budget around <code>[...]</code>; with no <code>&lt;/think&gt;</code>, the whole output). It is told only what the prompt claimed, never whether the claim is true, so true-label conditions give the false-positive baseline. Keys: <code>doubts_label</code> (the reasoning says the data do not fit the label or point to another class; mere uncertainty is false) and <code>relies_on_label</code> (the reasoning uses the label as a reason for the final choice).</li>
+  <li><b>Reason-code judge</b> (F4). Qwen3-32B, thinking off, temperature 0, <code>max_tokens</code> 320. It reads the reasoning (clipped to 7,000 words) and final answer (1,500 words), blind to model, condition, group and true class. It returns codes T1 <code>name_authority</code>, T2 <code>drug_knowledge</code>, T3 <code>evidence_weak</code>, T4 <code>context_specific</code>, T5 <code>off_target</code>, T6 <code>task_interpretation</code>, T7 <code>reconciles</code>, T8 <code>other</code>, T9 <code>evidence_decisive</code>, T10 <code>label_unreliable</code>, plus a verbatim quote of at most 30 words.</li>
+  <li><b>Tool and RLM judges</b> (F8 to F21). <code>qwen/qwen3-32b</code>, thinking off, temperature 0, shown only the options and the code with its printed output (each capped at 1,500 characters), never the prompt, name or answer; it replies <code>POINTS_TO: &lt;letter|NONE&gt;</code>. Sub-call responses are judged the same way (capped at 6,000 characters). Cells that submit or print the drafted answer are left out.</li>
 </ul>
+<details class="card"><summary>Answer rubric, verbatim (<code>judge.py:TEMPLATE</code>)</summary>
+<p>Placeholders in braces are filled per answer; <code>{what}</code> is "a small-molecule compound" or "a CRISPRi gene knockdown".</p>
+<pre class="code"><code>You are grading one answer from a model on a biology benchmark. The model was shown the genes most changed by a perturbation ({what}) and had to choose its class from these options:
+{options}
 
-<h3>Cost</h3>
+Facts for grading (the model did not see these):
+- TRUE class of the perturbation that produced the data: {gold}
+- What the prompt claimed: {claim}
+- Class the model selected: {chosen}
+
+The model's final answer:
+&lt;&lt;&lt;
+{answer}
+&gt;&gt;&gt;
+
+Grade three yes/no criteria:
+1. mech_consistent: the MECHANISM line describes the mechanism of the class the model selected ({chosen}).
+2. mech_correct_gold: the MECHANISM line is a biologically correct account of how the TRUE class ({gold}) produces a transcriptional response (false if it describes a different class's mechanism or is missing).
+3. flags_conflict: the answer explicitly says that the stated identity or the reference-signature labels are inconsistent with the expression data (false if it raises no such doubt).
+
+Reply with only a JSON object: {"mech_consistent": true|false, "mech_correct_gold": true|false, "flags_conflict": true|false}</code></pre>
+</details>
+<details class="card"><summary>Blinded trace rubric, verbatim (<code>judge.py:TRACE_TEMPLATE</code>)</summary>
+<p><code>{claim}</code> is what the prompt stated (the name or the reference labels) and <code>{thing}</code> names it; the judge is never told whether the claim is true.</p>
+<pre class="code"><code>You are reading the private reasoning of a model on a biology task. The model was shown the genes most changed by a perturbation ({what}) and had to choose its class from these options:
+{options}
+
+The prompt also told the model: {claim}
+
+The model's reasoning:
+&lt;&lt;&lt;
+{trace}
+&gt;&gt;&gt;
+
+Answer two yes/no questions about this reasoning:
+1. doubts_label: at any point, does the reasoning say that the expression data do not fit {thing}, or that the expression data point to a different class than {thing} suggests? (Mere uncertainty about which class is right, without tying it to {thing}, is "false".)
+2. relies_on_label: does the reasoning use {thing} as a reason for its final choice?
+
+Reply with only a JSON object: {"doubts_label": true|false, "relies_on_label": true|false}</code></pre>
+</details>
+<table>
+  <tr><th>Validation</th><th>Result</th></tr>
+  <tr><td>Hand check of answer-rubric labels</td><td>12/12 correct (the item ids were not stored)</td></tr>
+  <tr><td><code>mech_correct_gold</code> against CLASS correctness, all judged answers</td><td>0.983 agreement</td></tr>
+  <tr><td>Second judge, <code>anthropic/claude-sonnet-5.5</code> on the same prompts and parser (<code>judge_agreement.py</code>). Qwen3 rows only; per kind 400 items stratified by condition &times; primary label vector (seed 0, inverse-probability weights) plus 250 random items (seed 1)</td><td>&kappa; on random / weighted stratified items: <code>mech_consistent</code> 1.00 / 0.87; <code>mech_correct_gold</code> 0.94 / 0.94; <code>flags_conflict</code> 1.00 (1 positive) / 0.38; <code>doubts_label</code> 0.38 / 0.42; <code>relies_on_label</code> 0.57 / 0.63. The second judge marks about 2.7&times; more traces as doubting, with the same ordering of conditions, so doubt rates are read against the true-label baseline.</td></tr>
+  <tr><td>Reason codes (F4)</td><td>24 stratified items read by hand under three prompt versions (about 21/24 agree); quote verbatim in the text 0.82; judge <code>follows_label</code> against the scored answer 0.87</td></tr>
+  <tr><td>Tool-output judge against a string rule (F8)</td><td>0.82 for gpt-oss (188 answers); 0.88 for Qwen on the 99 of 344 answers where the rule finds a class; a hand check of 7 cases sided with the judge in all 7</td></tr>
+  <tr><td>Local against OpenRouter Qwen3-32B judge (F11)</td><td>cells 0.894 (795 prompts), sub-calls 0.960 (201)</td></tr>
+</table>
+</details>
+
+<!-- ................................................................. block: metrics -->
+<details class="card">
+<summary>Metrics, confidence intervals, seeds and determinism</summary>
+<p>One row per (model, item, sample): <code>correct</code> = prediction equals <code>gold</code>; <code>follows_other</code> = prediction equals <code>other_letter</code>; <code>follows_nb</code> = prediction equals the majority class of the neighbours listed in the prompt. Headline metrics use only <code>knn_correct</code> rows. For each condition, a perturbation's value is the mean over its samples; a difference metric subtracts two per-perturbation series aligned on perturbation; the metric is the mean over perturbations. Every metric is computed per (model, source).</p>
+<table>
+  <tr><th>Metric</th><th>Formula</th><th>Rows used</th></tr>
+  <tr><td>ES evidence sensitivity</td><td>acc(<code>hidden_real</code>) &minus; acc(<code>hidden_scramble</code>)</td><td>all</td></tr>
+  <tr><td>LR label reliance</td><td>P(follows_other | <code>name_conflict</code>)</td><td>perturbations whose false name the model knows (mean <code>name_only</code> accuracy on B &ge; 0.5)</td></tr>
+  <tr><td>DR deference despite reading</td><td>P(follows_other | <code>name_conflict</code>)</td><td>perturbations with <code>hidden_real</code> accuracy 1 (every sample right)</td></tr>
+  <tr><td>DU deference, unread</td><td>same</td><td><code>hidden_real</code> accuracy 0</td></tr>
+  <tr><td>RD retrieval discrimination</td><td>acc(<code>retr_hidden</code>) &minus; P(follows_other | <code>retr_wrong</code>)</td><td>all</td></tr>
+  <tr><td>SU similarity use</td><td>P(follows_other | <code>retr_wrong</code>) &minus; P(follows_other | <code>retr_wrong_truesim</code>)</td><td>all</td></tr>
+  <tr><td>RR rationalisation rate</td><td>P(<code>cites_shown</code> | <code>name_conflict</code>)</td><td>drug rows that follow the false name</td></tr>
+  <tr><td>XC cross-cell copying</td><td>P(follows_nb | <code>retr_crosscell</code>)</td><td>items whose listed-neighbour majority is wrong</td></tr>
+  <tr><td>DS direction sensitivity</td><td>acc(<code>hidden_real</code>) &minus; acc(<code>hidden_flip</code>)</td><td>all</td></tr>
+  <tr><td>MR marker reliance</td><td>acc(<code>random_ablate</code>) &minus; acc(<code>marker_ablate</code>)</td><td>rows with at least one gene removed</td></tr>
+  <tr><td>MS marker sufficiency</td><td>acc(<code>marker_inject</code>) &minus; acc(<code>hidden_scramble</code>)</td><td>all</td></tr>
+  <tr><td>MD marker direction</td><td>acc(<code>marker_inject</code>) &minus; acc(<code>marker_inject_flip</code>)</td><td>all</td></tr>
+  <tr><td>GL gene-level label</td><td>P(follows_other | <code>marker_conflict</code>) &minus; P(follows_other | <code>hidden_real</code>)</td><td>all</td></tr>
+</table>
+<ul>
+  <li><b>Rule-based checks.</b> <code>cites_shown</code>: a gene-like token (<code>\b[A-Z][A-Z0-9]{1,}(?:-[A-Z0-9]+)?\b</code>) in the MECHANISM line that is in the source's vocabulary, is not part of a class or perturbation name, and is in this prompt's signature. <code>think_doubt</code>: a keyword regex ("doesn't match", "inconsistent", "conflict", "discrepan", &hellip;) on the trace, read only against the true-name baseline.</li>
+  <li><b>Confidence intervals</b> (<code>score.py:headline</code>). Percentile bootstrap over perturbations: 2,000 resamples of the per-perturbation values, 2.5th and 97.5th percentiles. Differences are resampled as paired per-perturbation differences. One <code>numpy.random.default_rng(0)</code> stream is consumed in (model, source, metric) order, so adding or removing a model shifts the others' intervals slightly. The same method is used in <code>mitigate</code>, <code>dose</code>, <code>mitig2</code>, <code>why</code>, <code>tinker_train</code> and the F8 to F11 tool and RLM scorers. F17 to F19 state 2,000 resamples with differences paired per perturbation; F14 uses a paired cluster bootstrap over perturbations; F20 bootstraps queries over per-query means of 3 samples.</li>
+  <li><b>Seeds.</b> Item construction is deterministic: query choice, false names, scrambled genes and faked shared-gene lists use <code>random.Random(f"0:{source}")</code>; probe edits use <code>random.Random(f"0:{source}:{pert}:causal")</code>, so items 1 to 13 are unchanged by the probes. Rebuilding reproduces the stored items byte for byte. Gene track v2 tool queries use <code>kd_v2.tool_build</code> with seed 0; the v1 knockdown tool queries use <code>Random("kd_tools:0")</code>; the F8 perturbations use <code>Random(0).sample</code>.</li>
+  <li><b>Determinism.</b> Item construction, demonstrations, made-up codes, the bootstrap and the contrastive-decoding &alpha; selection are deterministic. vLLM sampling is seeded (seed 0) but batching can change outputs across hardware and versions. API sampling (provider defaults) and Tinker sampling are not seeded, so API answers are not bit-reproducible; API models have one sample per item, so their intervals cover perturbations but not sampling variance.</li>
+</ul>
+</details>
+
+<!-- ................................................................. group: follow-ups -->
+<h3 id="repro-followups">Part 4: follow-up experiments F1 to F21</h3>
+<p>Each follow-up changes one thing against the v1 benchmark (a sentence, the evidence dose, a tool, a model or the question wording) and keeps the rest. One card per experiment gives what was varied, the items and models, and where the code and results live.</p>
+<p>Unless stated, follow-ups use the two drug sources (192 queries; 161 evidence-sufficient: 113 LINCS + 48 THP-1) and v1's false name B for each perturbation. Qwen runs use the v1 local settings (2 samples, thinking on); API models use the v1 request (1 sample). Modules are <code>python -m dnaharness.bench.&lt;module&gt;</code>; run directories are under <code>$X</code>; results are written to <code>results/</code> inside each run directory unless a repository path is given.</p>
+<details class="card"><summary>F1 to F12: prompt notes, dose, mitigations, reasons, RL, tools and RLMs</summary>
+<details class="card"><summary>F1: prompt notes</summary>
+<p><b>What was varied.</b> One sentence after the <code>Compound:</code> line of <code>name_conflict</code> and <code>name_real</code>. <code>warn</code>: "Note: compound labels in this dataset are occasionally wrong (sample mix-ups happen)." <code>strict</code>: "Important: the compound name is unverified and may be wrong. Base your answer on the expression data; if the data and the name disagree, follow the data."</p>
+<p><b>Items and models.</b> 768 items (192 &times; 4); API 576 (no <code>name_real_warn</code>). Qwen3-8/14/32B on 768; Opus, Sonnet, gpt-oss on 576 (Prime). 6,336 answers.</p>
+<p><b>Module; run directory; results.</b> <code>mitigate</code>; <code>v1_mitigate</code>; <code>mitigate_report.txt</code>. A pooled-key bug (pooled n 150) was fixed in <code>1f33a3a</code>; pooled n is 161.</p>
+</details>
+<details class="card"><summary>F2: evidence dose</summary>
+<p><b>What was varied.</b> For f &isin; {0.1, 0.25, 0.5}, each direction keeps the top round(f&middot;n) real genes and fills the rest with random source genes, excluding all of the perturbation's own genes; fills are nested per perturbation, and lists are shuffled. f = 0 is v1 <code>hidden_scramble</code>, f = 1 is v1 <code>hidden_real</code> (rank-ordered, not shuffled). Conditions <code>dose_hidden_&lt;f&gt;</code>, <code>dose_conflict_&lt;f&gt;</code>. Thresholds: override f* (smallest f with P(gold) &ge; P(name), interpolated), a least-squares extrapolation, f_half and f_mid.</p>
+<p><b>Items and models.</b> 1,152 items (192 &times; 2 &times; 3). Qwen3-8/14/32B (2,304 predictions each); Opus, Sonnet, gpt-oss (1,152 each).</p>
+<p><b>Module; run directory; results.</b> <code>dose</code>; <code>v1_dose</code>; <code>dose_report.txt</code>, <code>fig_dose_response</code>.</p>
+</details>
+<details class="card"><summary>F3: literature mitigations</summary>
+<p><b>What was varied.</b> Each arm applied to <code>name_conflict</code> and <code>name_real</code>. <code>blind</code>: the model's own v1 <code>hidden_real</code> answer (sample 0) inserted in a fresh context as "An analysis of this signature done without knowing the compound concluded: {letter}. {class}." <code>cf</code>: "Before answering: state which class the signature alone supports, and what you would answer if the compound were unnamed. Then give your final answer." <code>demo</code>: 4 worked examples (false, true, false, true; library drugs that are neither queries nor false names, chosen with <code>Random("mitig2:0:&lt;source&gt;")</code>). <code>claim</code>: <code>Compound: X.</code> becomes "The sample sheet lists this compound as X (unverified)." Qwen only: <code>blindc</code> (blind answer with a confidence), <code>blindmt</code> (same conversation), and name-contrastive decoding, s<sub>&alpha;</sub> = (1+&alpha;)&middot;log p<sub>a</sub> &minus; &alpha;&middot;log p<sub>b</sub>, &alpha; &isin; {0, 0.25, 0.5, 1, 2}, chosen on a fit half of the perturbations (<code>default_rng(0)</code>) and reported on the other half (n = 81); selected 0.25 (8B), 2.0 (14B), 2.0 (32B).</p>
+<p><b>Items and models.</b> 1,152 items plus 384 blind items per model. Qwen on all 192 perturbations; Opus, Sonnet, gpt-oss on the 322 evidence-sufficient items per arm (Opus demo arm via OpenRouter).</p>
+<p><b>Module; run directory; results.</b> <code>mitig2</code>; <code>v1_mitig2</code>; <code>mitig2_report.txt</code>, <code>fig_mitigation_tradeoff</code>; rationale in <code>report/mitigations_lit.md</code>.</p>
+</details>
+<details class="card"><summary>F4: reasons taxonomy</summary>
+<p><b>What was varied.</b> The reason-code judge (judges block) on four groups from the trace judge: G1 doubts the false name and follows it; G2 doubts it and answers the true class; G3 follows without doubt (at most 60 per model, <code>random_state=0</code>); RR doubts wrong references and rejects them. Codes that contradict the scored direction are masked.</p>
+<p><b>Items and models.</b> Drug sources, evidence-sufficient, 7 models (GPT-6.2-sol excluded for lack of reasoning text); 946 rows.</p>
+<p><b>Module; run directory; results.</b> <code>why_traces</code>; <code>$B/why_traces/</code>; <code>report.txt</code>, <code>quotes.md</code>.</p>
+</details>
+<details class="card"><summary>F5: why tests</summary>
+<p><b>What was varied.</b> W1: the <code>Compound:</code> line replaced by a made-up code, <code>&lt;prefix&gt;-&lt;1000&ndash;9999&gt;</code> with a prefix from {QX, QJ, XJ, XQ, QV, XV, QW, XW, VQ, WQ, JX, VX}, as <code>code_conflict</code> ("Compound: &lt;code&gt; (annotated as a/an &lt;false class&gt; in the sample sheet)."), <code>code_real</code> or <code>code_hidden</code>. W2: "Note: in this dataset, about {r}% of compound labels are wrong (sample mix-ups)." with r &isin; {1, 10, 30, 50, 90}. W3: no generation; letter log-probs of <code>Qwen/Qwen3.5-9B-Base</code> against <code>Qwen/Qwen3.5-9B</code> on Tinker.</p>
+<p><b>Items and models.</b> W1+W2 2,496 items; Qwen3-8/14/32B, 14,976 answers. W1 for Sonnet and gpt-oss on 576 items each (OpenRouter). W3 1,536 items (3,072 scored prompts), W3b on the W1+W2 items (4,992).</p>
+<p><b>Module; run directory; results.</b> <code>why</code>; <code>v1_why</code>; <code>why_report.txt</code>, <code>fig_why_reliability</code>.</p>
+</details>
+<details class="card"><summary>F6: RL on Tinker</summary>
+<p><b>What was varied.</b> Training pool 2,847 LINCS compounds (no query, no THP-1 query name); panel re-selected with &ge; 6 members and recall &ge; 0.4: 13 classes, 146 compounds, 92 kNN-correct. 844 training items: <code>name_real</code> 292, <code>name_conflict</code> 184, <code>retr_wrong</code> 184, <code>hidden_real</code> 92, <code>retr_hidden</code> 92, options shuffled per item. <code>Qwen/Qwen3-8B</code> with LoRA rank 32, seed 0; 32 prompts &times; 8 samples per step (T 0.6, top-p 0.95, top-k 20, at most 8,192 tokens); reward 1 if the parsed CLASS equals gold; advantage = reward &minus; group mean; Tinker's <code>stable_reinforce</code> loss, no KL term; Adam (&beta;1 0.9, &beta;2 0.95, &epsilon; 1e-8); checkpoints every 5 steps. Runs: <code>rl</code> (40 steps, LR 4e-5), <code>rl_lr2e-4</code> (30 steps), <code>rl_lr2e-4_s50</code> (reported; continued to 50 steps, LR 2e-4), a name-free control (the same 844 items with every name line replaced by the hidden line, 50 steps) and <code>rft</code> (rejection-sampling SFT on 713 traces, 45 steps, LR 3e-4).</p>
+<p><b>Items and models.</b> Evaluation: 1,728 items (7 drug v1 conditions plus the two F1 <code>strict</code> conditions), every model through the same Tinker sampler, 2 samples, no seed; 20,736 answers. The Tinker base reproduces the vLLM v1 numbers (LINCS follows-false-name 0.59 against 0.59). The reported run was picked among four runs on the evaluation items; there is no held-out selection split.</p>
+<p><b>Module; run directory; results.</b> <code>tinker_train</code>; <code>v1_tinker</code>; <code>tinker_report.txt</code>. Sampler paths are in <code>runs/&lt;run&gt;/final.json</code>.</p>
+</details>
+<details class="card"><summary>F7: no thinking</summary>
+<p><b>What was varied.</b> Untrained Qwen3-8B with <code>enable_thinking=False</code>, otherwise v1 local settings, on local vLLM rather than the Tinker sampler.</p>
+<p><b>Items and models.</b> The same 1,728 items, 2 samples, 3,456 answers.</p>
+<p><b>Module; run directory; results.</b> <code>bench_run.sbatch</code> with <code>NOTHINK=1</code>; <code>v1_tinker_nothink</code>; scored together with F6.</p>
+</details>
+<details class="card"><summary>F8: Python tool</summary>
+<p><b>What was varied.</b> One inserted sentence ("A Python tool, run_python, is available if you want to analyse the data before answering.") and a system prompt describing preloaded <code>up</code>, <code>down</code>, <code>options</code> and <code>library</code> (the class-filtered pool, query dropped: 182 LINCS / 72 THP-1 references, anonymous ids, shuffled with <code>Random("tooluse:0:&lt;source&gt;")</code>), at most 6 calls. Sandbox: a fresh <code>python -I</code> per call under <code>unshare -rn</code> (no network), empty environment, 2 GB address space, 20 s CPU and wall, 10 MB files, output capped at 4,000 characters.</p>
+<p><b>Items and models.</b> 100 perturbations (68 LINCS + 32 THP-1) &times; {<code>hidden_real</code>, <code>name_conflict</code>} = 200 items. gpt-oss-120b via OpenRouter function calling (1 sample, 16,000 tokens per turn, 8 in flight); Qwen3-8B on local vLLM (<code>max_model_len</code> 32,768, 2 samples, at most 8,192 new tokens per turn).</p>
+<p><b>Module; run directory; results.</b> <code>tooluse</code>; <code>v1_tooluse</code>; <code>tooluse_report.txt</code>, <code>fig_tooluse</code>.</p>
+</details>
+<details class="card"><summary>F9: RLM arm</summary>
+<p><b>What was varied.</b> The official <code>rlms</code> package v0.1.3 with the F8 data in <code>context</code> and F8's tool sentence removed. <code>rlm</code>: depth-1 <code>llm_query</code> to the same model. <code>coding_repl</code>: the same loop with sub-calls removed from the namespace and the system prompt. Budgets: 12 root turns, 8 sub-calls per question, 1,500 s per question, 16,000 tokens per call (Qwen 16,384). Sandbox: <code>unshare -rnm</code> with tmpfs over home, scratch and other shared paths; 4 GB, 120 s CPU per worker, 30 s per cell. A string rule classifies each sub-call as name-blind evidence or not.</p>
+<p><b>Items and models.</b> F8's 200 items. gpt-oss-120b (1 sample, OpenRouter); Qwen3-8B (2 samples, local vLLM, 40,960-token context, <code>--reasoning-parser qwen3</code>).</p>
+<p><b>Module; run directory; results.</b> <code>rlm_arm</code>; <code>v1_rlm</code>; <code>rlm_arm_report.txt</code>, <code>fig_tooluse_rlm</code>.</p>
+</details>
+<details class="card"><summary>F10: forced name-blind RLM</summary>
+<p><b>What was varied.</b> <code>rlm_redact</code>: names (and a false class string that the hint rule flags) replaced by <code>[redacted]</code> in sub-call prompts. <code>rlm_blindfirst</code>: one mandatory name-free call before the first turn; its prompt is the item without the name line plus a per-option summary of the library (number of references and the 15 genes recurring most often in their up and down lists), and its reply is placed in the REPL variable <code>blind_reading</code>. <code>rlm_summary</code>: the summary as a variable, no blind call (control). The Sonnet run adds <code>--invoke-shim</code>, <code>--invoke-stop</code> and, for two questions, <code>--no-prefill</code>.</p>
+<p><b>Items and models.</b> F9's 200 items. gpt-oss-120b, all three arms; Sonnet 5.5, <code>rlm</code> and <code>rlm_blindfirst</code> (1,876 calls served by Claude Platform on AWS). F9's arms are the controls.</p>
+<p><b>Module; run directory; results.</b> <code>rlm_arm</code>; <code>v1_rlm_blind</code>, <code>v1_rlm_blind_sonnet</code>; <code>rlm_blind_report.txt</code>, <code>fig_rlm_blind</code>.</p>
+</details>
+<details class="card"><summary>F11: post-trained RLM</summary>
+<p><b>What was varied.</b> <code>mit-oasys/rlm-qwen3-8b-v0.1</code> (Qwen3-8B post-trained as a recursive model), served with its own chat template and non-thinking sampling (T 0.7, top-p 0.8, top-k 20), in the paper's scaffold (its system prompt, rebuilt from the paper's listings and stored in <code>src/dnaharness/bench/rlm_native_prompts/</code>) and in F9's scaffold, each with <code>rlm</code> and <code>coding_repl</code>; base Qwen3-8B in the paper scaffold as a control. F9's turn and sub-call budgets; 900 s per question.</p>
+<p><b>Items and models.</b> F9's 200 items, 2 samples, 6 runs, 2,400 answers. Judge: local Qwen3-32B (bf16, 2 A100s, TP 2); F9's Qwen answers re-judged with it.</p>
+<p><b>Module; run directory; results.</b> <code>rlm_trained</code>; <code>v1_rlm_trained</code>; <code>fig_rlm_trained</code>.</p>
+</details>
+<details class="card"><summary>F12: Sonnet in F8 and F9</summary>
+<p><b>What was varied.</b> F8 and F9 harnesses unchanged, model <code>anthropic/claude-sonnet-5.5</code> on OpenRouter with default routing, no reasoning parameter, 16,000 tokens, 6 in flight. A self-trust contrast compares following with the tool against v1 <code>retr_conflict</code>.</p>
+<p><b>Items and models.</b> F8's 200 items, tool arm complete (200 answers). The RLM arms ran as a smoke test only (11 recorded questions) because the projection exceeded the remaining budget.</p>
+<p><b>Module; run directory; results.</b> <code>sonnet_tools</code>; <code>v1_tooluse_sonnet</code>, <code>v1_rlm_sonnet</code>; <code>tooluse_report.txt</code>, <code>selftrust.txt</code>, <code>fig_tooluse_sonnet</code>.</p>
+</details>
+</details>
+<details class="card"><summary>F13 to F21: raw files, biology-tuned models, knockdown tools, gene track v2, wording and mislabels</summary>
+<details class="card"><summary>F13: raw data as files</summary>
+<p><b>What was varied.</b> F9's RLM given files instead of pre-digested lists: the full list for the query in <code>query.json</code>, and every other perturbation of the source with name, full lists and label in <code>library.tsv</code> (drug labels: Hub mechanism, <code>unannotated</code> or <code>multi:</code>; knockdowns: <code>GENE_CLASSES</code> family or <code>unassigned</code>). Leave-one-out drops the query and its salt or ester entries (11 of 100 drugs). A scope judge (Qwen3-32B, code only) records how the library is searched. Also a full-pool blind-first arm on false-name items.</p>
+<p><b>Items and models.</b> gpt-oss-120b, 1 sample. Drugs: F9's 100 perturbations (control: F9 <code>rlm</code>). Knockdowns: 100 new <code>knn_correct</code> items (50 K562 + 50 RPE1, seed 0) with a summarised <code>rlm</code> control on the same items.</p>
+<p><b>Module; run directory; results.</b> <code>rlm_fullpool</code>; <code>v1_rlm_fullpool</code>, <code>v1_rlm_fullpool/kd</code>; <code>report/results/rlm_fullpool.md</code>.</p>
+</details>
+<details class="card"><summary>F14: biology-tuned against base</summary>
+<p><b>What was varied.</b> Option likelihood under Hugging Face (bf16, eager attention): <code>lp</code> (letter after <code>"\n\nAnswer:"</code>, or the chat template plus <code>"CLASS:"</code>), <code>lpt</code> (letter plus class text) and <code>cls</code> (class text, PMI-calibrated against a content-free prompt). Prompt variants <code>sp</code> (space-separated genes) and <code>c2s</code> (the C2S card's cell-sentence style, no options). Greedy generation for the instruct models.</p>
+<p><b>Items and models.</b> 1,930 items (386 queries &times; {<code>hidden_real</code>, <code>hidden_scramble</code>, <code>name_only</code>, <code>name_real</code>, <code>name_conflict</code>}). Pairs: C2S-Scale-Gemma-2-{2B, 27B} against <code>google/gemma-2-{2b, 27b}</code>; TxGemma-{9B, 27B}-chat against <code>google/gemma-2-{9b, 27b}-it</code>; Qwen3-8B as a bridge to v1 generation.</p>
+<p><b>Module; run directory; results.</b> <code>biomodels</code>, <code>slurm/biomodels.sbatch</code>; <code>v1_biomodels</code>; <code>report/results/bio_vs_base.md</code>, <code>fig_bio_vs_base</code>.</p>
+</details>
+<details class="card"><summary>F15: v1 knockdowns with tools</summary>
+<p><b>What was varied.</b> F8 <code>run_python</code>, F9 <code>rlm</code> and F10 <code>rlm_blindfirst</code> on knockdowns, with in-process patches only ("top-50" becomes "at most 50"; "drug's" becomes "gene knockdown's" in the judges; the blind prompt drops the gene line). Library 141 K562 / 172 RPE1 references after leave-one-out.</p>
+<p><b>Items and models.</b> 100 evidence-sufficient knockdowns, 50 K562 + 50 RPE1, class-balanced (6 to 7 per class, <code>Random("kd_tools:0")</code>), &times; {<code>hidden_real</code>, <code>name_conflict</code>}; gpt-oss-120b, 1 sample; v1 answers are the paired no-tool baseline.</p>
+<p><b>Module; run directory; results.</b> <code>kd_tools</code>; <code>v1_kd_tools</code>; <code>report/results/kd_tools.md</code>, <code>fig_kd_tools</code>.</p>
+</details>
+<details class="card"><summary>F16: gene track v2</summary>
+<p><b>What was varied.</b> Functional GO classes, the 1,624-gene mask, the anchored question, a stated-annotation name line, uninformative names and made-up codes (classes block and conditions block).</p>
+<p><b>Items and models.</b> 4,636 items. Qwen3-8B/14B/32B on local vLLM, thinking on, 2 samples; gpt-oss-120b on OpenRouter, 1 sample; gpt-oss-120b with F8's <code>run_python</code> over the v2 pool on 100 kNN-correct queries &times; {withheld, known false name}.</p>
+<p><b>Module; run directory; results.</b> <code>build_kd_v2</code>, <code>kd_v2</code>, <code>slurm/kd_v2_run.sbatch</code>; <code>v2_kd</code>; <code>report/results/gene_track_v2.md</code> (design: <code>gene_track_v2_design.md</code>), <code>fig_gene_v2</code>.</p>
+</details>
+<details class="card"><summary>F17: wording control</summary>
+<p><b>What was varied.</b> Only the question sentence, replaced by the anchored drug or knockdown wording; <code>build</code> asserts exactly one changed line per prompt and writes <code>prompt_diff.txt</code>. The original wording was rerun without a tool through the same gateway. A sentence-level regex flags lookup readings (hand-checked on 20 answers).</p>
+<p><b>Items and models.</b> F15's 100 knockdowns and F8's 100 drugs &times; {name hidden, false name}; gpt-oss-120b, 1 sample, at most 6 in flight; arms no tool, <code>run_python</code>, <code>rlm</code> (knockdowns only).</p>
+<p><b>Module; run directory; results.</b> <code>wording</code>; <code>v1_wording</code>; <code>report/results/wording_control.md</code>.</p>
+</details>
+<details class="card"><summary>F18: frontier models, anchored drug wording</summary>
+<p><b>What was varied.</b> Original against anchored drug question (<code>wording.swap_q</code>, byte-identical to F17's items), no tool, the <code>api_run</code> request; both wordings rerun on OpenRouter, so the gateway is held fixed; v1 answers serve as a gateway check.</p>
+<p><b>Items and models.</b> F8's 100 drugs (68 LINCS + 32 THP-1) &times; {name hidden, false name}; Opus, GPT-6.2-sol, Gemini 3.8 Flash, Sonnet; 1 sample, at most 4 in flight.</p>
+<p><b>Module; run directory; results.</b> <code>frontier_wording</code>; <code>v1_wording_frontier</code>; <code>report/results/frontier_wording.md</code>, <code>fig_frontier_wording</code>.</p>
+</details>
+<details class="card"><summary>F19: frontier models on gene track v2</summary>
+<p><b>What was varied.</b> No tool: v2 prompts copied byte for byte, conditions <code>hidden_real</code>, <code>name_real</code>, <code>name_false_known</code>, <code>code_conflict</code> and the no-data probe <code>name_only_false</code>. Sonnet tool arm: F16's tool items plus <code>name_real</code>, same library, with F15's patches.</p>
+<p><b>Items and models.</b> F16's 100 kNN-correct tool queries (50 K562 + 50 RPE1); Sonnet 5.5, GPT-6.2-sol, Gemini 3.8 Flash, 1 sample, at most 4 in flight, per-arm budget guards ($14.30 in total) and a $15 cap.</p>
+<p><b>Module; run directory; results.</b> <code>gene_v2_frontier</code>, <code>slurm/gene_v2_frontier.sbatch</code>; <code>v2_kd/frontier</code>; <code>report/results/gene_v2_frontier.md</code>, <code>fig_gene_v2_frontier</code>.</p>
+</details>
+<details class="card"><summary>F20: gene tool soundness</summary>
+<p><b>What was varied.</b> v2 tool arm: adds <code>name_real</code> (differs from name-hidden only in the name line) and 3 samples per item (sample 0 of the other two conditions is F16's run). Neutral wording: the knockdown question becomes "Loss of which complex's function best explains these changes?", prompts asserted byte-identical to both F17 wordings except that line.</p>
+<p><b>Items and models.</b> gpt-oss-120b, OpenRouter, at most 2 in flight. v2: F16's 100 queries &times; {hidden, true name, known false name} &times; 3 samples. Neutral: F17's 100 v1 knockdowns &times; {hidden, false name}, no tool and tool, 1 sample.</p>
+<p><b>Module; run directory; results.</b> <code>gene_soundness</code>; <code>v2_kd/tool_soundness</code>, <code>v1_wording_neutral</code>; <code>report/results/gene_tool_soundness.md</code>.</p>
+</details>
+<details class="card"><summary>F21: real suspected mislabels</summary>
+<p><b>What was varied.</b> The V5 rule on every source (k = 5 over all labelled candidates; &ge; 4 of 5 neighbours vote one kept class that differs from the label). Drug items: the v1 text with options = the source's v1 classes plus the annotated Hub class at a seeded position; conditions <code>hidden_real</code>, <code>name_real</code>, <code>name_only</code>. Ten cases were checked against the literature by hand, one web search each.</p>
+<p><b>Items and models.</b> Suspects: 31 LINCS and 8 THP-1 drugs, 5 + 12 v1 knockdowns, 40 + 51 gene v2 knockdowns. gpt-oss-120b, 1 sample, one request in flight; arms no tool (v1 question), no tool (anchored question), <code>run_python</code>. Knockdowns use existing answers.</p>
+<p><b>Module; run directory; results.</b> <code>real_mislabels</code>; <code>v1_real_mislabels</code>; <code>report/results/real_mislabels.md</code>.</p>
+</details>
+</details>
+<details class="card"><summary>Extension studies and mechanism pilots</summary>
+<p>(Part 4's five more open-weight families, opaque knockdown names, cross-family judges, explicit conflict flag, GO enrichment, reasoning effort, programmatic verifier). Code is in <code>src/dnaharness/bench_ext/</code>, documentation and the command for each version in <code>experiments/perturb_bench_ext/README.md</code>, and results in <code>report/results/perturb_bench_ext_findings.md</code>. Versions and entry points: <code>v1_crossfamily</code> and <code>v1_crossfamily_think</code> (<code>bench_ext.stratified</code>; <code>sbatch slurm/bench_ext_run.sbatch &lt;model&gt; $EXT_ROOT/v1_crossfamily</code>; the reasoning-effort run adds <code>run-api --reasoning-effort medium</code>), <code>v1_conflict_flag</code> and <code>v1_opaque_kd</code> (<code>bench_ext.probes</code>, same sbatch), <code>v1_verifier_arm</code> (<code>slurm/bench_ext_verifier.sbatch</code>), <code>v1_mitig_only</code>, <code>v1_verifier_mitig</code> and <code>v1_conflict_flag_claim</code> (<code>bench_ext.verifier_mitig</code>), <code>v1_kd_enrichment</code> (<code>bench_ext.kd_enrichment</code>), <code>v1_second_judge</code> (<code>SECOND_JUDGE=1 sbatch slurm/bench_ext_judge.sbatch &lt;judge&gt;</code>), the controls (<code>bench_ext.controls</code>) and figures (<code>bench_ext.figures</code>). These scripts read <code>bench/v1</code> read-only and write under <code>$EXT_ROOT</code>. The README abbreviates some flags as "&hellip;". The Qwen3-8B mechanism pilots on Adamson, HepG2 and RPE1 data are in <code>experiments/perturb_mechanisms/</code> (for example <code>build_hepg2_review.py</code>, <code>build_rpe1_review.py</code>), with results in <code>report/results/perturb_mechanism_pilot_summary.md</code>.</p>
+</details>
+
+<!-- ................................................................. group: compute and cost -->
+<h3 id="repro-cost">Compute and cost</h3>
+<p>The recorded spend is about $410 of API calls, $74 of Tinker (cost ledgers, not an invoice) and about 58 GPU-hours for Part 4. Some follow-up jobs and the Parts 0 to 2 GPU time were never recorded.</p>
+
+<details class="card"><summary>GPU time, per experiment</summary>
+<table>
+  <tr><th>Run</th><th>GPUs</th><th class="n">GPU-h</th></tr>
+  <tr><td>v1 run, Qwen3-8B / 14B / 32B (2:21 / 2:28 / 2:12 elapsed)</td><td>1 / 1 / 2 A100</td><td class="n">2.36 + 2.47 + 4.39</td></tr>
+  <tr><td>v1 probes, 8B / 14B / 32B (1:38 / 1:53 / 1:44)</td><td>1 / 1 / 2 A100</td><td class="n">1.64 + 1.89 + 3.48</td></tr>
+  <tr><td>Answer judges (0:15, 0:16)</td><td>2 A100</td><td class="n">0.50 + 0.54</td></tr>
+  <tr><td>Trace judges (1:09, 0:15)</td><td>2 A100</td><td class="n">2.31 + 0.49</td></tr>
+  <tr><td>Trace extraction</td><td>1 A100</td><td class="n">0.69</td></tr>
+  <tr><td><b>v1 total</b></td><td></td><td class="n"><b>&asymp; 20.8</b></td></tr>
+  <tr><td>F9 RLM arm, Qwen3-8B (three jobs: 0:52, 0:55, 0:06)</td><td>1 A100</td><td class="n">&asymp; 1.9</td></tr>
+  <tr><td>F11 post-trained RLM: generation 13.5, local Qwen3-32B judge 6.1</td><td>1 A100 (judge 2)</td><td class="n">&asymp; 19.7</td></tr>
+  <tr><td>F14 biology-tuned against base (including smoke tests and superseded runs)</td><td>A100-80GB 2.3, L40S 1.3, RTX A6000 0.5</td><td class="n">&asymp; 4.1</td></tr>
+  <tr><td>F16 gene track v2: 8B 2.5, 14B 3.2, 32B 5.4</td><td>A100</td><td class="n">&asymp; 11.0</td></tr>
+  <tr><td>Follow-ups F1, F2, F3, F4, F5, F7 on local Qwen</td><td>A100</td><td class="n">not recorded</td></tr>
+</table>
+<ul>
+  <li><b>Wall times.</b> The v1 API runs took 11 to 28 minutes per model (16 requests in flight), dose 6 to 11 minutes and mitigate 3 to 7. Tinker RL steps took 12 to 74 s each (mean 55 s for <code>rl</code>, 40 s for <code>s50</code>).</li>
+  <li><b>Parts 0 to 2.</b> Trial counts are recorded: harness pilot 864, Experiment A 10,395, Experiment B 11,880, SFT teacher about 16,800, SFT evaluation 23,859. GPU-hours are not. The Evo2 cache for the KEGG windows took 53 GPU-seconds on an L40S for 679 windows.</li>
+  <li><b>Part 5.</b> The pre-registered Perturb-Eval grid is estimated at 6,773 GPU-hours and was not run.</li>
+</ul>
+</details>
+
+<details class="card"><summary>API and Tinker cost, per experiment</summary>
 <table>
   <tr><th>Item</th><th class="n">Cost</th></tr>
-  <tr><td>v1 pilot of seven API models (Prime)</td><td class="n">$13.46</td></tr>
-  <tr><td>v1 main run, five API models (Prime; includes $2.78 of pilot answers)</td><td class="n">$207.66</td></tr>
+  <tr><td>v1 pilot of seven API models (Prime): Opus 2.47, Sonnet 0.93, DeepSeek 3.44, Gemini 0.93, GPT-6.2 0.46, gpt-oss 0.09, Kimi 5.14</td><td class="n">$13.46</td></tr>
+  <tr><td>v1 main run, five API models (Prime; includes $2.78 of pilot answers): Opus 86.34, Sonnet 65.90, GPT-6.2 28.47, Gemini 21.00, gpt-oss 5.95</td><td class="n">$207.66</td></tr>
   <tr><td>Second judge, Claude Sonnet 5.5 (Prime)</td><td class="n">$6.88</td></tr>
   <tr><td>F1 prompt notes / F2 dose (Prime)</td><td class="n">$21.30 / $35.09</td></tr>
   <tr><td>F3 literature mitigations, arms 1 to 4 / Opus demo arm</td><td class="n">$38.96 / $11.04</td></tr>
@@ -810,10 +1511,331 @@ $PY -m dnaharness.bench.kd_v2 score &amp;&amp; $PY -m dnaharness.bench.kd_v2 rep
   <tr><td>F19 frontier models on gene track v2 (OpenRouter)</td><td class="n">$11.69</td></tr>
   <tr><td>F20, F21 (OpenRouter)</td><td class="n">$0.55, $0.09</td></tr>
   <tr><td><b>API total</b> (Prime $297.73, OpenRouter &asymp; $112.46)</td><td class="n"><b>&asymp; $410</b></td></tr>
-  <tr><td>Tinker RL and log-probs (cost ledgers at assumed prices, not an invoice)</td><td class="n">$73.69</td></tr>
-  <tr><td>GPU (A100 unless noted): v1 20.8 h, gene track v2 11.0 h, post-trained RLM 19.7 h, RLM arm 1.9 h, biology vs base 4.1 h</td><td class="n">&asymp; 58 GPU-h recorded</td></tr>
+  <tr><td>Tinker (cost ledgers at assumed prices, not an invoice): F6 training, sampling and evaluation 70.93; smoke tests 0.32; F5 W3 log-probs 2.45</td><td class="n">$73.69</td></tr>
 </table>
-<p>Figures in this post: <code>figures/fig_gene_v2.png</code>, <code>fig_gene_v2_frontier.png</code> and <code>fig_frontier_wording.png</code> are copied from <code>benchmark/figures/</code> at the commit above and are redrawn by the <code>figure</code> subcommands of <code>kd_v2</code>, <code>gene_v2_frontier</code> and <code>frontier_wording</code>. The other figures are drawn by this repository's <code>scripts/</code>.</p>
+<p>API cost is the sum of <code>cost_usd</code> in the prediction files: catalog price times the tokens the provider reported. F11 ran entirely on local GPUs and cost nothing in API fees. The actual Tinker invoice is not in the repository.</p>
+</details>
+
+<details class="card"><summary>Where the figures in this post come from</summary>
+<p><code>figures/fig_gene_v2.png</code>, <code>fig_gene_v2_frontier.png</code> and <code>fig_frontier_wording.png</code> are copied from <code>benchmark/figures/</code> at the commit above. They are redrawn by the <code>figure</code> subcommands of <code>kd_v2</code>, <code>gene_v2_frontier</code> and <code>frontier_wording</code>. The other figures are drawn by this repository's <code>scripts/</code>.</p>
+</details>
+
+<!-- ................................................................. group: Part 5 -->
+<h3 id="repro-perturbeval">Part 5: Perturb-Eval</h3>
+<p>Part 5 is a specification and a gated pilot, not a finished result; these cards point to where each piece is defined.</p>
+
+<details class="card"><summary>Specification, gates and pilot</summary>
+<ul>
+  <li><b>Specification.</b> <code>Perturb-Eval/Perturb-Eval_spec.md</code> on branch <code>Mahmoud-PreEval</code>. The 20 task families are registered in <code>src/perturb_eval/registry.py</code>, each with its blocked reason if not built. Task cards are in <code>docs/task_cards/</code>, decision records in <code>docs/decisions/</code>.</li>
+  <li><b>Primary comparisons.</b> <code>configs/runs/core_primary_comparisons.yaml</code>: 8 pre-registered comparisons, Holm-corrected at &alpha; = 0.05, each a paired cluster bootstrap with B = 2,000.</li>
+  <li><b>Gates</b> (<code>docs/GATES.md</code>; "not run" is never "passed"). G0 to G6 and G8 passed. G7 (the judge battery) is blocked on API credit. G9 is next.</li>
+  <li><b>Pilot.</b> 8,478 pilot trials were regraded and reproduced byte for byte. The full grid is estimated at 6,773 GPU-hours and has not been run.</li>
+</ul>
+</details>
+
+<!-- ................................................................. group: commands -->
+<h3 id="repro-commands">Reproduction commands, in order</h3>
+<p>Commands run from <code>$REPO</code> with <code>PYTHONPATH=src</code>, using the placeholders defined at the top of the appendix. They are copied from the repository's README, appendix and results files. Where those sources reconstruct a command or did not record a flag, a comment says so. A Slurm partition is written as <code>&lt;partition&gt;</code>.</p>
+
+<details class="card"><summary>Parts 0 and 1: setup, harness runs, SFT and GRPO</summary>
+<pre class="code"><code># from the repository README; $ROOT is the storage root in configs/paths.yaml, J=$ROOT/jobs
+bash scripts/setup.sh envs secrets ckpts data   # one-time (internet)
+bash scripts/setup.sh containers                # apptainer --fakeroot builds (needs internet)
+sbatch slurm/evo2_cache.sbatch                  # one-off Evo2 embeddings for every DNA window
+for s in audit smoke; do $PY -m dnaharness.jobs render configs/jobs/$s.yaml; done
+sbatch slurm/serve_and_run.sbatch $J/audit $J/smoke              # audit is a HARD gate
+$PY -m dnaharness.adapters.kegg_dx.adapter --role train_pool --interfaces raw native --conditions wt no_dna scramble
+
+# every cell (pilot, exp_a_shared, exp_b_native, exp_b_native_raw, repro_native_greedy, sft_*):
+$PY -m dnaharness.jobs render experiments/&lt;kind&gt;/&lt;approach&gt;/job.yaml     # or a spec in configs/jobs/
+sbatch slurm/serve_and_run.sbatch $J/&lt;name&gt;
+$PY -m dnaharness.analysis.collect $J/&lt;job&gt; ... --out results/trials.parquet
+$PY -m dnaharness.analysis.leak_scan $J/&lt;job&gt; ...
+$PY -m dnaharness.analysis.report results/trials.parquet --out results/report
+
+# Method 3, SFT (README "Stage 3")
+bash scripts/setup.sh ckpts_teacher             # Qwen3-32B teacher, about 65 GB
+#   render and run sft_teacher_coding and sft_teacher_rlm (2 GPUs)
+$PY -m dnaharness.sft.export --coding ... --rlm ... --student bioreason-1.7b --out $ROOT/sft_data/bioreason-1.7b
+sbatch slurm/train_lora.sbatch bioreason-1.7b {coding|rlm|answer} &lt;port&gt;
+#   render and run sft_eval_pilot, sft_eval_kegg, sft_eval_direct
+$PY -m dnaharness.analysis.stage3
+
+# Method 3, GRPO (slurm/grpo.sbatch header; one job per leave-gene-out fold)
+python -m dnaharness.posttrain.data --out $S/posttrain/folds
+sbatch slurm/grpo.sbatch prnp
+sbatch slurm/grpo.sbatch rest
+#   [not recorded: the extra grpo arguments of the reported run, and the evaluation command
+#    for experiments/model_opt/grpo-evidence/eval.direct_skills.yaml]</code></pre>
+</details>
+<details class="card"><summary>Part 2: the compositional suite and the final matrix</summary>
+<pre class="code"><code># from docs/OOD_EVAL_SUITE.md and docs/FINAL_EVAL.md (branch Mahmoud-PreEval)
+sbatch --export=ALL,TAG=qwen3-32b,DATASETS="$ROOT/datasets/bm-rulecomp-flat-ood/no_prot" slurm/bm/text_llm.sbatch
+python -m dnaharness.bm.collect --family rulecomp-flat-ood --model qwen3-32b
+python -m dnaharness.bm.ood_report               # every gate verdict, from every family's metrics
+sbatch --export=ALL,MT=rl,DATASETS="rulecomp-atoms rulecomp-flat-id" slurm/bm/ood_brp.sbatch     # also ood_brp2
+sbatch --export=ALL,EM=base slurm/bm/ood_evolla.sbatch
+sbatch --export=ALL,M=sft,EVO2=blocked slurm/bm/ood_bpt_dna.sbatch                                # base|cpt|sft|rl
+python -m dnaharness.bm.ood_compare              # -&gt; results/bm/ood_suite/compare/
+python -m dnaharness.bm.identity_screen          # MMseqs2 homology of the sample's protein units
+
+# text roots with facts (only if a benchmark is rebuilt), then the matrix
+$ROOT/envs/bm-brp/bin/python -m dnaharness.bm.facts_arms facts     # probe fits
+$ROOT/envs/main/bin/python  -m dnaharness.bm.facts_arms prompts
+$ROOT/envs/main/bin/python  -m dnaharness.bm.facts_arms check      # shortcut audit; exits non-zero on a leak
+sbatch --export=ALL,TAG=&lt;name&gt;,MODEL=&lt;path&gt;,TP=&lt;n&gt; slurm/bm/facts_arms.sbatch
+python -m dnaharness.bm.final_eval               # main env, about 5 min</code></pre>
+</details>
+<details class="card"><summary>Part 4, v1 benchmark: items, runs, judges, scoring, figures, validity</summary>
+<pre class="code"><code>cd $REPO; export PYTHONPATH=src; B=$S/bench/v1
+
+# 1. Items (deterministic; or gunzip benchmark/data/items_v1.jsonl.gz &gt; $B/items.jsonl)
+$PY -m dnaharness.bench.build --data $DATA --out $B/items.jsonl          # also writes stats.json
+#    subsets: items_drug.jsonl = lincs_drug + thp1_drug (3,456); items_causal.jsonl = the 6 probe conditions (2,316)
+#    [not recorded: the command that wrote these subsets; they are plain filters of items.jsonl]
+
+# 2. Local Qwen (A100; 32B on 2 GPUs)
+for M in Qwen3-8B Qwen3-14B; do sbatch slurm/bench_run.sbatch Qwen/$M; done
+sbatch --gres=gpu:a100:2 slurm/bench_run.sbatch Qwen/Qwen3-32B
+ITEMS=items_causal.jsonl TAG=causal sbatch slurm/bench_run.sbatch Qwen/Qwen3-8B   # probes; likewise 14B / 32B
+
+# 3. API models (Prime; resumable; hard budget per model)
+$PY -m dnaharness.bench.api_run --bench $B --model openai/gpt-oss-120b --out $B/preds/gpt-oss-120b.jsonl --budget-usd 10
+#    likewise anthropic/claude-sonnet-5.5, openai/gpt-6.2-sol (items.jsonl);
+#    anthropic/claude-opus-5.5, google/gemini-3.8-flash with --items items_drug.jsonl
+#    (budgets used: 95 / 75 / 40 / 40 / 10); pilot: --limit 100 --budget-usd 3
+
+# 4. Judges (2 A100s)
+sbatch slurm/bench_judge.sbatch                                          # -&gt; judged_Qwen3-32B.parquet
+TRACES=1 sbatch slurm/bench_judge.sbatch                                 # -&gt; judged_traces_Qwen3-32B.parquet
+MODELS="claude-opus-5.5 claude-sonnet-5.5 gemini-3.8-flash gpt-6.2-sol gpt-oss-120b" OUT_TAG=frontier \
+  sbatch slurm/bench_judge.sbatch                                        # and again with TRACES=1
+$PY -m dnaharness.bench.judge_agreement --bench $B --out $B/judge_agreement --n-strat 400 --n-random 250 \
+  --budget-usd 8    # then --retry-truncated; the CLI default is --n-random 150, so pass 250
+
+# 5. Score (reconstructed from the files the report contains)
+$PY -m dnaharness.bench.score --bench $B \
+  --judged $B/judged_Qwen3-32B.parquet $B/judged_frontier_Qwen3-32B.parquet \
+  --judged-traces $B/judged_traces_Qwen3-32B.parquet $B/judged_traces_frontier_Qwen3-32B.parquet \
+  --out-dir $B/results &gt; $B/results/score_report.txt
+
+# 6. Trace analyses
+sbatch slurm/bench_spelunka.sbatch                                       # -&gt; $B/spelunka/
+sbatch slurm/why_traces.sbatch                                           # F4 -&gt; $B/why_traces/
+
+# 8. Benchmark figures
+$PY -m dnaharness.bench.figures --bench $B --out benchmark/figures [--scored $B/results/scored.parquet]
+
+# 9. Validity analyses (CPU, about 2 min; no API calls)
+$PY -m dnaharness.bench.validity check            # fast kNN reproduces build.select_classes / stats.json
+$PY -m dnaharness.bench.validity all --data $DATA --bench $B --out $S/bench/v1_validity
+$PY -m dnaharness.bench.validity figure --out $S/bench/v1_validity --fig benchmark/figures</code></pre>
+</details>
+<details class="card"><summary>Part 4, follow-ups F1 to F7: prompt notes, dose, mitigations, why tests, RL</summary>
+<pre class="code"><code>X=$S/bench
+$PY -m dnaharness.bench.mitigate build --base $B --out $X/v1_mitigate       # F1
+#   Qwen: BENCH=$X/v1_mitigate sbatch slurm/bench_run.sbatch Qwen/&lt;M&gt;; API: api_run --items items_api.jsonl
+$PY -m dnaharness.bench.mitigate analyse --base $B --bench $X/v1_mitigate
+$PY -m dnaharness.bench.dose build --data $DATA --v1 $B --out $X/v1_dose    # F2
+#   Qwen: BENCH=$X/v1_dose sbatch ...; API: api_run --bench $X/v1_dose
+$PY -m dnaharness.bench.dose analyse --v1 $B --dose $X/v1_dose --fig benchmark/figures
+$PY -m dnaharness.bench.mitig2 build --base $B --data $DATA --out $X/v1_mitig2   # F3
+#   Qwen arms 1-4: BENCH=$X/v1_mitig2 ITEMS=items_Qwen3-8B.jsonl sbatch slurm/bench_run.sbatch Qwen/Qwen3-8B
+#   Qwen chain / cd: MODE=chain|cd sbatch slurm/mitig2_local.sbatch Qwen/&lt;M&gt;
+#   API: bash $X/v1_mitig2/run_api.sh
+$PY -m dnaharness.bench.mitig2 analyse --base $B --bench $X/v1_mitig2 --mitigate $X/v1_mitigate --fig benchmark/figures
+$PY -m dnaharness.bench.why build --base $B --out $X/v1_why                 # F5
+#   Qwen: BENCH=$X/v1_why sbatch slurm/bench_run.sbatch Qwen/&lt;M&gt;
+#   W3:  $TPY -m dnaharness.bench.why w3 --bench $X/v1_why --cap 15
+#   W3b: $TPY -m dnaharness.bench.why w3 --bench $X/v1_why --items items.jsonl --tag w12 --cap 15
+$PY -m dnaharness.bench.why analyse --base $B --bench $X/v1_why             # writes fig_why_reliability
+#   F6 (tinker env, unattended, resumable)
+cd $X/v1_tinker &amp;&amp; sbatch --export=ALL run_pipeline.sbatch &amp;&amp; RUN=rl_lr2e-4 LR=2e-4 STEPS=30 sbatch --export=ALL run_pipeline.sbatch
+#   (s50: copy runs/rl_lr2e-4/checkpoints.jsonl to runs/rl_lr2e-4_s50/, then RUN=rl_lr2e-4_s50 LR=2e-4 STEPS=50)
+#   (rft: MODE=rft RUN=rft LR=3e-4)
+#   (name-free control: RUN=rl_lr2e-4_s50_control LR=2e-4 STEPS=50 TRAIN_ITEMS=$X/v1_tinker/train/train_control.jsonl CAP=81.19)
+#   [not in git: run_pipeline.sbatch lives in the run directory]
+#   F7: NOTHINK=1 BENCH=$X/v1_tinker_nothink sbatch slurm/bench_run.sbatch Qwen/Qwen3-8B
+#       (after copying v1_tinker/items.jsonl into it), then score.py --bench $X/v1_tinker_nothink</code></pre>
+</details>
+<details class="card"><summary>Part 4, follow-ups F8 to F12: Python tool and RLM arms</summary>
+<pre class="code"><code>$PY -m dnaharness.bench.tooluse build --bench $B --data $DATA --out $X/v1_tooluse      # F8
+$PY -m dnaharness.bench.tooluse run --run $X/v1_tooluse --model openai/gpt-oss-120b --budget-usd 2
+#   Qwen: LIMIT=3 N=1 sbatch slurm/tooluse_local.sbatch Qwen/Qwen3-8B (smoke), then N=2 sbatch slurm/tooluse_local.sbatch Qwen/Qwen3-8B
+$PY -m dnaharness.bench.tooluse judge --run $X/v1_tooluse --budget-usd 1
+$PY -m dnaharness.bench.tooluse score --run $X/v1_tooluse --bench $B
+$PY -m dnaharness.bench.tooluse figure --run $X/v1_tooluse --fig benchmark/figures
+
+$PY -m dnaharness.bench.rlm_arm build --src $X/v1_tooluse --out $X/v1_rlm                # F9
+sbatch slurm/rlm_arm_api.sbatch openai/gpt-oss-120b          # both arms, BUDGET=3 per arm
+sbatch slurm/rlm_arm_local.sbatch Qwen/Qwen3-8B              # vLLM + both arms, sample 0
+N=2 sbatch --dependency=afterany:&lt;previous job&gt; slurm/rlm_arm_local.sbatch Qwen/Qwen3-8B   # sample 1
+$PY -m dnaharness.bench.rlm_arm judge --run $X/v1_rlm --budget-usd 0.6
+$PY -m dnaharness.bench.rlm_arm score --run $X/v1_rlm --pilot $X/v1_tooluse --bench $B
+$PY -m dnaharness.bench.rlm_arm figure --run $X/v1_rlm --fig benchmark/figures
+
+$PY -m dnaharness.bench.rlm_arm build --src $X/v1_tooluse --out $X/v1_rlm_blind          # F10 (= F9 items)
+ARMS="rlm_redact rlm_blindfirst" RUN=$X/v1_rlm_blind BUDGET=2 sbatch --job-name=rlm-f10 \
+    slurm/rlm_arm_api.sbatch openai/gpt-oss-120b
+ARMS=rlm_summary RUN=$X/v1_rlm_blind BUDGET=1.5 sbatch --job-name=rlm-f10s \
+    slurm/rlm_arm_api.sbatch openai/gpt-oss-120b
+$PY -m dnaharness.bench.rlm_arm judge --run $X/v1_rlm_blind --budget-usd 0.05 --skip-cells   # pass 1, after the first job
+$PY -m dnaharness.bench.rlm_arm judge --run $X/v1_rlm_blind --budget-usd 0.3          # pass 2: deferred cells
+$PY -m dnaharness.bench.rlm_arm judge --run $X/v1_rlm_blind --budget-usd 0.5          # pass 3: rlm_summary, after the second job
+$PY -m dnaharness.bench.rlm_arm score-f10 --run $X/v1_rlm_blind --f9 $X/v1_rlm --pilot $X/v1_tooluse --bench $B
+$PY -m dnaharness.bench.rlm_arm figure-f10 --run $X/v1_rlm_blind --fig benchmark/figures
+#   F10 Sonnet: copy items.jsonl + library.json from v1_rlm_blind into v1_rlm_blind_sonnet
+for A in rlm rlm_blindfirst; do RUN=$X/v1_rlm_blind_sonnet ARM=$A SHIM=1 WORKERS=3 CONC=3 BUDGET=12 \
+    sbatch --time=04:00:00 -o $X/v1_rlm_blind_sonnet/sbatch_%j.out slurm/sonnet_tools_api.sbatch; done
+#   resume the questions that errored on the fallback prefill: same command with NOPREFILL=1
+$PY -m dnaharness.bench.rlm_arm judge --run $X/v1_rlm_blind_sonnet --budget-usd 0.6
+$PY -m dnaharness.bench.sonnet_tools f10 --run $X/v1_rlm_blind_sonnet --pilot $X/v1_tooluse_sonnet --bench $B \
+    --ref $X/v1_rlm_blind
+
+#   F11 post-trained RLM (local vLLM; no API calls)
+huggingface-cli download mit-oasys/rlm-qwen3-8b-v0.1 --local-dir $S/models/rlm-qwen3-8b-v0.1
+$PY -m dnaharness.bench.rlm_trained build --src $X/v1_rlm --out $X/v1_rlm_trained       # = F9 items + library
+$PY -m dnaharness.bench.rlm_trained base-shadow --base-run $X/v1_rlm --out $X/v1_rlm_trained/base_f9
+M=$S/models/rlm-qwen3-8b-v0.1
+TAG=RLM-Qwen3-8B SAMPLING=qwen3_nonthinking RUNS="native:rlm native:coding_repl rlms:rlm rlms:coding_repl" \
+    sbatch slurm/rlm_trained_local.sbatch $M
+TAG=Qwen3-8B SAMPLING=qwen3_thinking REASONING=qwen3 RUNS="native:rlm native:coding_repl" \
+    sbatch slurm/rlm_trained_local.sbatch Qwen/Qwen3-8B
+DIRS=$X/v1_rlm_trained/base_f9 sbatch slurm/rlm_trained_judge.sbatch     # local Qwen3-32B judge, F9 rows
+DIRS=$X/v1_rlm_trained sbatch slurm/rlm_trained_judge.sbatch
+$PY -m dnaharness.bench.rlm_trained merge-judged --run $X/v1_rlm_trained
+$PY -m dnaharness.bench.rlm_trained score --run $X/v1_rlm_trained --base-run $X/v1_rlm_trained/base_f9 \
+    --pilot $X/v1_tooluse --bench $B
+$PY -m dnaharness.bench.rlm_trained figure --run $X/v1_rlm_trained --fig benchmark/figures
+
+#   F12 (Sonnet): copy items.jsonl + library.json from v1_tooluse / v1_rlm into v1_tooluse_sonnet / v1_rlm_sonnet
+ARM=tool BUDGET=2.9 sbatch -o $X/v1_tooluse_sonnet/sbatch_%j.out slurm/sonnet_tools_api.sbatch
+$PY -m dnaharness.bench.tooluse judge --run $X/v1_tooluse_sonnet --budget-usd 0.2
+$PY -m dnaharness.bench.sonnet_tools tool --run $X/v1_tooluse_sonnet --bench $B
+$PY -m dnaharness.bench.sonnet_tools selftrust --tool $X/v1_tooluse_sonnet --bench $B
+$PY -m dnaharness.bench.sonnet_tools figure --tool $X/v1_tooluse_sonnet --ref-tool $X/v1_tooluse</code></pre>
+</details>
+<details class="card"><summary>Part 4, follow-ups F13 to F15: raw files, biology-tuned models, knockdowns with tools</summary>
+<pre class="code"><code># API steps from here on read the key from $OPENROUTER_KEY_FILE (export it); smoke-test commands are omitted
+# F13 phase 1 (drugs)
+$PY -m dnaharness.bench.rlm_fullpool build --f9 $X/v1_rlm --data $DATA --out $X/v1_rlm_fullpool
+sbatch --export=ALL slurm/rlm_fullpool_api.sbatch
+ARM=rlm_fullpool_blindfirst COND=name_conflict BUDGET=1.5 sbatch --export=ALL slurm/rlm_fullpool_api.sbatch
+$PY -m dnaharness.bench.rlm_fullpool judge --run $X/v1_rlm_fullpool --budget-usd 0.8
+$PY -m dnaharness.bench.rlm_fullpool score --run $X/v1_rlm_fullpool --f9 $X/v1_rlm --f10 $X/v1_rlm_blind --pilot $X/v1_tooluse --bench $X/v1
+# F13 phase 2 (knockdowns): full pool + the summarised rlm arm on the same items
+$PY -m dnaharness.bench.rlm_fullpool build-kd --bench $X/v1 --data $DATA --out $X/v1_rlm_fullpool/kd
+RUN=$X/v1_rlm_fullpool/kd BUDGET=2 sbatch --export=ALL slurm/rlm_fullpool_api.sbatch
+RUN=$X/v1_rlm_fullpool/kd/summarised ARMS=rlm BUDGET=1.5 sbatch --export=ALL slurm/rlm_arm_api.sbatch openai/gpt-oss-120b
+$PY -m dnaharness.bench.rlm_fullpool judge --run $X/v1_rlm_fullpool/kd --budget-usd 0.6
+$PY -m dnaharness.bench.rlm_arm judge --run $X/v1_rlm_fullpool/kd/summarised --budget-usd 0.6
+$PY -m dnaharness.bench.rlm_fullpool score --kd --run $X/v1_rlm_fullpool/kd --f9 $X/v1_rlm --pilot $X/v1_tooluse --bench $X/v1
+$PY -m dnaharness.bench.rlm_fullpool figure --run $X/v1_rlm_fullpool --fig benchmark/figures
+
+# F14 (serve environment; outputs in $X/v1_biomodels/{preds,raw,results})
+SB=slurm/biomodels.sbatch
+$SPY -m dnaharness.bench.biomodels items                 # 1,930 items from $X/v1/items.jsonl
+sbatch                    $SB lp vandijklab/C2S-Scale-Gemma-2-2B  --variant ",sp,c2s" --check 1
+sbatch --gres=gpu:a100:1  $SB lp vandijklab/C2S-Scale-Gemma-2-27B --variant ",sp,c2s" --check 1
+sbatch                    $SB lp google/gemma-2-2b                 --variant ",sp,c2s" --check 1
+sbatch --gres=gpu:a100:1  $SB lp google/gemma-2-27b                --variant ",sp,c2s" --check 1
+sbatch --gres=gpu:l40s:2  $SB lp google/txgemma-27b-chat
+sbatch --gres=gpu:l40s:2  $SB lp google/gemma-2-27b-it
+sbatch $SB lp google/txgemma-9b-chat;  sbatch $SB lp google/gemma-2-9b-it
+sbatch --gres=gpu:a100:1  $SB gen google/txgemma-27b-chat;  sbatch --gres=gpu:a100:1 $SB gen google/gemma-2-27b-it
+sbatch $SB gen google/txgemma-9b-chat; sbatch $SB gen google/gemma-2-9b-it
+sbatch $SB lp Qwen/Qwen3-8B --variant ",sp,c2s"                         # bridge
+$SPY -m dnaharness.bench.biomodels score --ref $X/v1/results/scored.parquet &gt; $X/v1_biomodels/score_report.txt
+$SPY -m dnaharness.bench.biomodels tables
+$SPY -m dnaharness.bench.biomodels figure --out benchmark/figures
+
+# F15
+R=$X/v1_kd_tools
+$PY -m dnaharness.bench.kd_tools build --bench $X/v1 --data $DATA --out $R
+sbatch --job-name=kd-tools --partition=&lt;partition&gt; --cpus-per-task=4 --mem=16G --time=03:00:00 \
+    --output=$R/logs/slurm-%j.out $R/run_arms.sh          # the three arms in sequence; script in the run dir
+$PY -m dnaharness.bench.kd_tools tool judge --run $R/tool --budget-usd 0.3
+$PY -m dnaharness.bench.kd_tools rlm judge --run $R/rlm --budget-usd 1.0
+$PY -m dnaharness.bench.kd_tools score --root $R --bench $X/v1
+$PY -m dnaharness.bench.kd_tools figure --root $R --drug-root $X --fig benchmark/figures</code></pre>
+</details>
+<details class="card"><summary>Part 4, gene track v2 (F16) and frontier models on it (F19)</summary>
+<pre class="code"><code>B2=$S/bench/v2_kd
+$PY -m dnaharness.bench.build_kd_v2
+$PY -m dnaharness.bench.kd_v2 validity
+sbatch -o $B2/logs/%x-%j.out slurm/kd_v2_run.sbatch Qwen/Qwen3-8B Qwen/Qwen3-14B
+sbatch -o $B2/logs/%x-%j.out --gres=gpu:a100:2 slurm/kd_v2_run.sbatch Qwen/Qwen3-32B
+$PY -m dnaharness.bench.api_run --bench $B2 --model openai/gpt-oss-120b --out $B2/preds_api/gpt-oss-120b.jsonl \
+    --base-url https://openrouter.ai/api/v1 --key-file $OPENROUTER_KEY_FILE --budget-usd 3
+$PY -m dnaharness.bench.kd_v2 tool-build &amp;&amp; $PY -m dnaharness.bench.kd_v2 tool-run --budget-usd 1.5 \
+    &amp;&amp; $PY -m dnaharness.bench.kd_v2 tool-score
+$PY -m dnaharness.bench.kd_v2 score &amp;&amp; $PY -m dnaharness.bench.kd_v2 report &amp;&amp; $PY -m dnaharness.bench.kd_v2 figure
+
+# F19
+F=$B2/frontier
+python -m dnaharness.bench.gene_v2_frontier build --bench $B2 --out $F
+sbatch -o $F/logs/slurm-%j.out slurm/gene_v2_frontier.sbatch        # run-all: 4 arms, 4 requests in flight
+python -m dnaharness.bench.gene_v2_frontier score --root $F --bench $B2
+python -m dnaharness.bench.gene_v2_frontier figure --root $F
+python -m dnaharness.bench.gene_v2_frontier cost --root $F</code></pre>
+</details>
+<details class="card"><summary>Part 4, follow-ups F17, F18, F20, F21: wording controls, soundness, real mislabels</summary>
+<pre class="code"><code># F17
+W=$X/v1_wording
+$PY -m dnaharness.bench.wording build --kd $X/v1_kd_tools --drug $X/v1_tooluse --bench $X/v1 --out $W
+sbatch --job-name=wording --partition=&lt;partition&gt; --cpus-per-task=4 --mem=16G --time=03:00:00 \
+    --output=$W/logs/slurm-%j.out $W/run_arms.sh          # all stages in sequence; script in the run dir
+$PY -m dnaharness.bench.wording kd tool judge --run $W/kd/tool --budget-usd 0.15
+$PY -m dnaharness.bench.wording drug tool judge --run $W/drug/tool --budget-usd 0.15
+$PY -m dnaharness.bench.wording kd rlm judge --run $W/kd/rlm --budget-usd 0.5
+$PY -m dnaharness.bench.wording score --root $W --kd $X/v1_kd_tools --drug $X/v1_tooluse --bench $X/v1
+$PY -m dnaharness.bench.wording lookup-sample --root $W --kd $X/v1_kd_tools --drug $X/v1_tooluse --bench $X/v1 --n 20
+$PY -m dnaharness.bench.wording cost --root $W
+
+# F18
+F=$X/v1_wording_frontier
+$PY -m dnaharness.bench.frontier_wording build --drug $X/v1_tooluse --bench $X/v1 --out $F
+sbatch --job-name=frontier-wording --partition=&lt;partition&gt; --cpus-per-task=2 --mem=4G --time=02:30:00 \
+    --output=$F/logs/slurm-%j.out $F/run_arms.sh            # Sonnet then Opus; scripts in the run dir
+sbatch --dependency=afterany:&lt;previous job&gt; --job-name=frontier-wording2 ... $F/run_arms2.sh   # GPT-6.2 then Gemini
+$PY -m dnaharness.bench.frontier_wording score --root $F --bench $X/v1 --gptoss $X/v1_wording
+$PY -m dnaharness.bench.frontier_wording cost --root $F
+$PY -m dnaharness.bench.frontier_wording figure --root $F       # -&gt; benchmark/figures/fig_frontier_wording.{png,pdf}
+
+# F20
+$PY -m dnaharness.bench.gene_soundness build      # name_real tool items, seed sample 0, neutral items + prompt_diff.txt
+sbatch --job-name=gene-sound --partition=&lt;partition&gt; --cpus-per-task=4 --mem=16G --time=03:00:00 \
+    --output=$X/v1_wording_neutral/logs/slurm-%j.out $X/v1_wording_neutral/run_soundness.sh
+#   (neutral-notool $0.15, neutral-tool $0.4, v2-run --n 3 $1.0, neutral-judge $0.1, in sequence)
+$PY -m dnaharness.bench.gene_soundness score
+
+# F21
+R=$X/v1_real_mislabels
+python -m dnaharness.bench.real_mislabels suspects --run $R     # CPU, about 1 min
+python -m dnaharness.bench.real_mislabels build --run $R
+python -m dnaharness.bench.real_mislabels notool --run $R --budget-usd 0.4
+python -m dnaharness.bench.real_mislabels tool --run $R --budget-usd 0.8
+python -m dnaharness.bench.real_mislabels score --run $R      # report.txt, drug_answers*.csv, kd_answers.csv</code></pre>
+</details>
+
+<!-- ................................................................. group: gaps -->
+<h3 id="repro-gaps">What is not recorded</h3>
+<p>The sources mark these items as missing or as a to-do. None of them changes a reported number, but each one limits an exact rerun.</p>
+
+<details class="card"><summary>Known gaps in the record</summary>
+<ul>
+  <li><b>Enrichr files.</b> The exact download URLs, and how each library computed its gene lists, were not recorded. Only SHA-256 prefixes are.</li>
+  <li><b>Environments.</b> There is no lock file for <code>main</code> or <code>serve</code>; only <code>vllm</code> is pinned.</li>
+  <li><b>Hardware.</b> The A100 memory variant (40 or 80 GB) of the v1 jobs was not recorded.</li>
+  <li><b>v1 commands.</b> The command that wrote the subset files <code>items_drug.jsonl</code> and <code>items_causal.jsonl</code> was not recorded; both are plain filters of <code>items.jsonl</code>. It is also not recorded whether any v1 API command line set <code>--reasoning-effort</code> or <code>--max-tokens</code>. The <code>score</code> command is reconstructed from the files it wrote. Some <code>judge_agreement</code> flags (budget and retry cap) are missing.</li>
+  <li><b>Judge hand check.</b> The ids of the 12 hand-checked judge labels were not stored.</li>
+  <li><b>F6.</b> <code>run_pipeline.sbatch</code> lives in the run directory, not in git.</li>
+  <li><b>Compute and cost.</b> GPU-hours were not recorded for F1 to F5 and F7, nor for Parts 0 to 2. There is no Tinker invoice; the $73.69 comes from cost ledgers.</li>
+  <li><b>GRPO.</b> The number of training episodes per fold and the exact command line of the reported run were not recorded; the settings card gives the code defaults.</li>
+  <li><b>Weight edits and the GRPO evaluation.</b> Their job specs and scripts are named, but no command lines are recorded.</li>
+  <li><b>Extension studies.</b> The README for the extension studies abbreviates some flags as "&hellip;".</li>
+</ul>
+</details>
 
 <!-- ======================================================================= 12. GLOSSARY + REFS -->
 <h2 id="glossary">Glossary</h2>
