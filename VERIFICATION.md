@@ -242,3 +242,16 @@ sensitivity +0.30 to -0.09); reasoning tokens (rationalization 0.48 to 0.71 for 
 kappa 0.974 to 0.989; direction flags 0.0 to 0.2% vs 16.8%). His knockdown paragraph's older numbers (frontier
 "69 to 96%", gpt-oss tool 0.86/0.12) were superseded by the gene track v2 text already on this branch (0.95 to 0.96;
 0.84/0.13 over three samples). The "97%" judge figure stays removed (see above).
+
+## References added 2026-12-09
+
+The draft note asking for model and benchmark citations is resolved. Twelve references were added, each confirmed
+from its publisher, arXiv, bioRxiv, or the release page: BioReason (arXiv 2505.23579, NeurIPS 2025), BioReason-Pro
+(bioRxiv 10.64898/2026.03.19.712954; authors from the Sciety listing), Evo 2 (Nature 652:1349-1361, 2026), ESM3
+(Science 387:850-858, 2025), Evolla (bioRxiv 10.1101/2025.01.05.630192), ChatNT (Nature Machine Intelligence 2025;
+the page title was checked at nature.com/articles/s42256-025-01047-1, no volume or pages found), Cell2Sentence (ICML
+2024) and C2S-Scale (bioRxiv 2025), CellGemma (DeepMind model page and Hugging Face weights), CellWhisperer (Nature
+Biotechnology 2025), and PertReason, CellChain and SigSpace (authors as in the project's report/motivation.md, titles
+and identifiers confirmed online). Every link resolves: the DOIs redirect, and pages that refuse scripted fetches
+(bioRxiv, science.org) were checked through the DOI resolver. The new Part 4 sentence on related benchmarks restates
+the positioning in report/motivation.md: no biology benchmark has tested a false name against real evidence.

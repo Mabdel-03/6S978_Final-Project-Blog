@@ -172,7 +172,7 @@
 
 <h3>The model: a DNA encoder turns letters into vectors that sit beside the question</h3>
 
-<p>A biological reasoning model has two parts. A <em>biology encoder</em>, a foundation model trained only on DNA, proteins or cells, converts the data into a sequence of embedding vectors. Those vectors are inserted into a language model's input next to the words of the question, and the language model writes the answer. BioReason pairs the Evo2 DNA encoder with the Qwen3 language model. BioReason-Pro, Evolla, ChatNT and Cell2Sentence share this design, and ESM3 is the protein counterpart of Evo2.</p>
+<p>A biological reasoning model has two parts. A <em>biology encoder</em>, a foundation model trained only on DNA, proteins or cells, converts the data into a sequence of embedding vectors. Those vectors are inserted into a language model's input next to the words of the question, and the language model writes the answer. <a href="#ref-bioreason">BioReason</a> pairs the <a href="#ref-evo2">Evo2</a> DNA encoder with the Qwen3 language model. <a href="#ref-bioreason-pro">BioReason-Pro</a>, <a href="#ref-evolla">Evolla</a>, <a href="#ref-chatnt">ChatNT</a> and <a href="#ref-c2s">Cell2Sentence</a> share this design, and <a href="#ref-esm3">ESM3</a> is the protein counterpart of Evo2.</p>
 
 <figure>
   <img src="figures/primer_brm.gif" alt="DNA passes through an encoder into embedding tokens that join word tokens in a language model">
@@ -389,7 +389,7 @@
 
 <h3>Cell language models such as CellGemma write the cell and the perturbation as text</h3>
 
-<p>CellGemma, released by Google during our project, brings language models to perturbation prediction. Like Cell2Sentence, it writes a cell as its genes ranked by activity, so the cell, the perturbation and the question all arrive as text.</p>
+<p><a href="#ref-cellgemma">CellGemma</a>, released by Google during our project, brings language models to perturbation prediction. Like Cell2Sentence, it writes a cell as its genes ranked by activity, so the cell, the perturbation and the question all arrive as text.</p>
 
 <figure>
   <img src="figures/cellgemma_task.png" alt="A CellGemma prompt with a ranked gene list for the cell, a perturbation and a question">
@@ -422,7 +422,7 @@
 
 <h3>Our benchmark inverts the task: the model reads a signature and names the drug's mechanism</h3>
 
-<p>Instead of predicting a signature from a drug, the model sees a signature and must infer the mechanism: which class of drug produced it, or which protein complex the knocked-down gene belongs to. It also names the perturbation if it can and writes a one-sentence mechanism. The first version of the benchmark has 386 query perturbations and 7,142 items from four sources. A second gene track (below) adds 269 knockdowns and 4,636 items built so that the gene's name cannot give the answer away.</p>
+<p>Instead of predicting a signature from a drug, the model sees a signature and must infer the mechanism: which class of drug produced it, or which protein complex the knocked-down gene belongs to. It also names the perturbation if it can and writes a one-sentence mechanism. The first version of the benchmark has 386 query perturbations and 7,142 items from four sources. A second gene track (below) adds 269 knockdowns and 4,636 items built so that the gene's name cannot give the answer away. Related benchmarks ask the forward question with knowledge-graph reasoning paths (<a href="#ref-pertreason">PertReason</a>), test how models use evidence across biological scales with identities masked (<a href="#ref-cellchain">CellChain</a>), or have an LLM agent match Tahoe-100M signatures to drugs and mechanisms (<a href="#ref-sigspace">SigSpace</a>). None of them sets a false name against evidence that is shown to determine the answer, which is the comparison this benchmark is built around.</p>
 
 <figure>
   <img src="figures/inverse_task.png" alt="An inverse item: a list of up and down genes and a choice of drug mechanisms">
@@ -579,7 +579,7 @@
 
 <h3>Perturb-Eval tests four things: prediction, interpretation, mechanism and composition</h3>
 
-<p>Perturb-Eval asks whether a model uses biological inputs and mechanisms to predict perturbation outcomes that transfer across interventions, contexts and studies. Its four tracks are <em>prediction</em> of withheld measured outcomes, <em>interpretation</em> of an observed response, <em>mechanism</em> questions checked against curated evidence, and <em>synthetic</em> circuits with stated rules, where composition can be scored exactly. It has 20 task families and 11 held-out profiles. Each model runs through its native interface (CellGemma, Cell2Sentence, CellWhisperer and Qwen3), not a chat prompt pretending to be one.</p>
+<p>Perturb-Eval asks whether a model uses biological inputs and mechanisms to predict perturbation outcomes that transfer across interventions, contexts and studies. Its four tracks are <em>prediction</em> of withheld measured outcomes, <em>interpretation</em> of an observed response, <em>mechanism</em> questions checked against curated evidence, and <em>synthetic</em> circuits with stated rules, where composition can be scored exactly. It has 20 task families and 11 held-out profiles. Each model runs through its native interface (CellGemma, Cell2Sentence, <a href="#ref-cellwhisperer">CellWhisperer</a> and Qwen3), not a chat prompt pretending to be one.</p>
 
 <figure>
   <img src="figures/tracks2.png" alt="The four Perturb-Eval tracks with an example of each">
@@ -847,8 +847,19 @@ $PY -m dnaharness.bench.kd_v2 score &amp;&amp; $PY -m dnaharness.bench.kd_v2 rep
   <li>M. Wu et al. Contextualizing biological perturbation experiments through language (PerturbQA). ICLR, 2025.</li>
   <li>Bruno et al. The primary mechanism of cytotoxicity of the chemotherapeutic agent CX-5461 is topoisomerase II poisoning. <i>PNAS</i>, 2020 (PubMed 32041867).</li>
   <li>Gene Ontology 2023 gene-set libraries, via Enrichr (Ma&rsquo;ayan Lab).</li>
+  <li id="ref-bioreason">A. Fallahpour et al. BioReason: Incentivizing Multimodal Biological Reasoning within a DNA-LLM Model. NeurIPS, 2025. <a href="https://arxiv.org/abs/2505.23579">arXiv:2505.23579</a>.</li>
+  <li id="ref-bioreason-pro">A. Fallahpour et al. BioReason-Pro: Advancing Protein Function Prediction with Multimodal Biological Reasoning. <i>bioRxiv</i>, 2026. <a href="https://doi.org/10.64898/2026.03.19.712954">doi:10.64898/2026.03.19.712954</a>.</li>
+  <li id="ref-evo2">G. Brixi et al. Genome modelling and design across all domains of life with Evo 2. <i>Nature</i> 652:1349&ndash;1361, 2026. <a href="https://doi.org/10.1038/s41586-026-10176-5">doi:10.1038/s41586-026-10176-5</a> (preprint: <a href="https://doi.org/10.1101/2025.02.18.638918">bioRxiv, 2025</a>).</li>
+  <li id="ref-esm3">T. Hayes et al. Simulating 500 million years of evolution with a language model (ESM3). <i>Science</i> 387:850&ndash;858, 2025. <a href="https://doi.org/10.1126/science.ads0018">doi:10.1126/science.ads0018</a>.</li>
+  <li id="ref-evolla">X. Zhou et al. Decoding the Molecular Language of Proteins with Evolla. <i>bioRxiv</i>, 2025. <a href="https://doi.org/10.1101/2025.01.05.630192">doi:10.1101/2025.01.05.630192</a>.</li>
+  <li id="ref-chatnt">B. P. de Almeida, G. Richard, H. Dalla-Torre et al. A multimodal conversational agent for DNA, RNA and protein tasks (ChatNT). <i>Nature Machine Intelligence</i>, 2025. <a href="https://www.nature.com/articles/s42256-025-01047-1">nature.com/articles/s42256-025-01047-1</a> (preprint: <a href="https://doi.org/10.1101/2024.04.30.591835">bioRxiv, 2024</a>).</li>
+  <li id="ref-c2s">D. Levine et al. Cell2Sentence: Teaching Large Language Models the Language of Biology. ICML (PMLR 235), 2024. <a href="https://proceedings.mlr.press/v235/levine24a.html">proceedings.mlr.press/v235/levine24a</a>. Scaled version: C2S-Scale, Scaling Large Language Models for Next-Generation Single-Cell Analysis. <i>bioRxiv</i>, 2025. <a href="https://doi.org/10.1101/2025.04.14.648850">doi:10.1101/2025.04.14.648850</a>.</li>
+  <li id="ref-cellgemma">Google DeepMind. CellGemma, released December 2026. Model page <a href="https://deepmind.google/models/gemma/cellgemma/">deepmind.google/models/gemma/cellgemma</a>; weights <a href="https://huggingface.co/google/cellgemma-e4b">huggingface.co/google/cellgemma-e4b</a>.</li>
+  <li id="ref-cellwhisperer">M. Schaefer, P. Peneder et al. Multimodal learning enables chat-based exploration of single-cell data (CellWhisperer). <i>Nature Biotechnology</i>, 2025. <a href="https://doi.org/10.1038/s41587-025-02857-9">doi:10.1038/s41587-025-02857-9</a>.</li>
+  <li id="ref-pertreason">D. Kim, Y. Gao, Y. Yang, Y. Shen. PertReason: A Knowledge-Grounded Benchmark and Framework for Cell-State-Conditioned Mechanistic Reasoning of Perturbation Effects. <a href="https://arxiv.org/abs/2607.18777">arXiv:2607.18777</a>, 2026 (listed at NeurIPS 2026 as PerturbReason).</li>
+  <li id="ref-cellchain">X. Xia et al. CellChain: Benchmarking Cross-Scale Evidence Use for Perturbation Reasoning. <a href="https://arxiv.org/abs/2610.16346">arXiv:2610.16346</a>, 2026.</li>
+  <li id="ref-sigspace">R. Khurana, I. Mangla, G. Palla, S. Sanghi, D. Merico. SigSpace: an LLM-based agent for drug response signature interpretation. NeurIPS 2025 Workshop on AI Virtual Cells and Instruments. <a href="https://doi.org/10.64898/2025.12.02.691945">doi:10.64898/2025.12.02.691945</a>.</li>
 </ol>
-<div class="todo"><b>Draft note:</b> add citations for BioReason, BioReason-Pro, Evo2, ESM3, Evolla, ChatNT, CellGemma, Cell2Sentence, CellWhisperer, and the related benchmarks (PertReason, CellChain, SigSpace) once their exact references are confirmed.</div>
 
 </main>
 
