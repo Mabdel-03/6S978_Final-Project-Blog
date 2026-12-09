@@ -2,17 +2,15 @@
 
 _Hara Moraitaki, Lester Heredia, Mahmoud Abdelmoneum. Front page. The full post is [index.html](index.html)._
 
-**Starting question.** Can we engineer biological reasoning models, through their harness or weights, to better use their biological input?
-
-**What a biological reasoning model is.** A biology encoder turns DNA, protein or cell data into vectors that a language model reads beside the question, as in BioReason (Evo2 DNA encoder, Qwen3 language model).
+**Starting question.** Biological reasoning models pass DNA, protein or cell data through a biology encoder into a language model, which should answer from that data. Can we engineer them to do so, and how would we know?
 
 ![Animation: DNA letters pass through a biology encoder into embedding tokens, which join the word tokens of a question inside a language model that writes an answer.](figures/primer_brm.gif)
 
-**Part 0. The problem.** If BioReason reads its DNA, shuffling it should hurt. On KEGG (naming a variant's disease) it scores 0.55 with real DNA and 0.57 shuffled, replicating [Fang et al. (2026)](https://arxiv.org/abs/2610.00898).
+**Part 0. The problem.** A correct answer does not show that the input was read. On KEGG, BioReason (Evo2 encoder, Qwen3) names a DNA variant's disease at 0.55 accuracy with real DNA and 0.57 with shuffled letters, replicating [Fang et al. (2026)](https://arxiv.org/abs/2610.00898). Models ignoring their data fail where they matter most: new variants, drugs or cells no text describes.
 
 ![Animation: the DNA is shuffled and removed. BioReason's KEGG accuracy is 0.55 with intact DNA, 0.57 with shuffled DNA and 0.38 with no DNA.](figures/mirage.gif)
 
-**Part 1. Three engineering methods.** Models that ignore their input cannot aid biological prediction, so we intervened on BioReason's harness (code that calls the model), weights and training objective. Success required higher accuracy and a larger drop when DNA is shuffled. None succeeded.
+**Part 1. Three engineering methods.** We intervened on BioReason's harness (code that calls the model), weights and training objective. Success required higher accuracy and a larger drop when DNA is shuffled. None succeeded.
 
 ![Animation: a biological reasoning model diagram with three interventions highlighted in turn. 1, a recursive harness around the whole call: accuracy fell from 0.55 to 0.13. 2, hand edits to the projector and language model weights: 0 of 5 edits passed the rule. 3, fine-tuning and RL with a reward loop: the benefit from DNA was erased.](figures/methods.gif)
 
