@@ -533,6 +533,26 @@ def fit(path, x, y, w, h):
     return x + (w - iw) / 2, y, iw, ih
 
 
+# Public-facing text pass (2026-12-08): the same substitutions applied live by public_text.py. Notes untouched.
+from public_text import EDITS as _EDITS
+
+
+def _fix(v):
+    if isinstance(v, str):
+        for _sid, _eid, _old, _new in _EDITS:
+            v = v.replace(_old, _new)
+        return v
+    if isinstance(v, list):
+        return [_fix(x) for x in v]
+    if isinstance(v, tuple):
+        return tuple(_fix(x) for x in v)
+    if isinstance(v, dict):
+        return {k: (x if k == "notes" else _fix(x)) for k, x in v.items()}
+    return v
+
+
+slides[:] = [_fix(_s) for _s in slides]
+
 for _s in slides:
     if _s.get("img"):
         _s["img"] = "slides/figures_csail/" + _s["img"].rsplit("/", 1)[-1]
@@ -593,8 +613,7 @@ def build_spec(sl):
     elif k == "contents":
         extra.append(bg_req(sid, BG))
         left = [f"Part {i}     {n}" for i, (n, _) in enumerate(PARTS)]
-        els = [dict(id=f"{sid}_t", type="text", x=0.5, y=0.4, w=9, h=0.98, text="The talk in six parts, each "
-                    "prompted by the result of the one before", size=24, bold=True, color=INK, font=HFONT),
+        els = [dict(id=f"{sid}_t", type="text", x=0.5, y=0.4, w=9, h=0.98, text="Outline", size=24, bold=True, color=INK, font=HFONT),
                dict(id=f"{sid}_parts", type="text", x=0.5, y=1.5, w=9.0, h=3.2, text="\n".join(left), size=17,
                     color=INK, font=BFONT, space_below=12)]
         pos = 0
