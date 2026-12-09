@@ -54,7 +54,7 @@ the earlier "394 words" commit. The HTML front page section counts the same 399.
 | KEGG: 37 options, 165 variants, genome-dependent cohort | `docs/STATUS.md:29`; `README.md:184` | verified |
 | PRNP on chromosome 20 | `README.md:195` | verified |
 | Fang et al. ran six models | `third_party/bio-mirage/README.md:19` | verified |
-| BioReason sided with the text 97.9% | only in a secondary summary, `/home/hmor/projects/aieng/rlm_kegg/report/rlm_kegg_report.html:205` | unverifiable (check against the paper) |
+| BioReason sided with the text 97.9% | only in a secondary summary, a local RLM-on-KEGG report outside both repositories (`rlm_kegg_report.html:205`) | unverifiable (check against the paper) |
 | BioReason-Pro sided with the text 99.7% | no source found | unverifiable |
 | Rerun: 0.55 / 0.57 / 0.38; sampled decoding, 3 seeds × 165 | `docs/STATUS.md:157,153,121` | verified |
 
